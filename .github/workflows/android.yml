@@ -10,7 +10,8 @@ jobs:
   android:
     if: contains(github.event.head_commit.message, '[android]')
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
+    env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
@@ -21,13 +22,13 @@ jobs:
       - name: The phone, from the Android tools that GitHub's machine already has
         run: |
           B="$ANDROID_HOME/cmdline-tools/latest/bin"; I="$(cat image.txt)"; ls "$ANDROID_HOME/licenses"
-          "$B/sdkmanager" --list 2>/dev/null < /dev/null | grep -o 'system-images;android-3[4-9][^ ]*google_apis[^ ]*x86_64' | sort -u
           time "$B/sdkmanager" emulator platform-tools "$I" < /dev/null | grep -v '%' | tail -5
-          echo no | "$B/avdmanager" create avd -n phone -k "$I" -d pixel_7 --force | tail -2
+          mkdir -p "$ANDROID_AVD_HOME"; echo no | "$B/avdmanager" create avd -n phone -k "$I" -d pixel_7 --force | tail -2
       - name: Start it
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"; S=$(date +%s)
           nohup emulator -avd phone -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -no-metrics -memory 4096 > emulator.log 2>&1 &
-          timeout 300 adb wait-for-device; for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done; echo "SAY android seconds to start $(( $(date +%s) - S ))"; tail -3 emulator.log
+          for i in $(seq 1 80); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; pgrep -f qemu-system > /dev/null || [ $i -lt 4 ] || break; sleep 3; done
+          echo "SAY android seconds to start $(( $(date +%s) - S ))"; tail -25 emulator.log; adb devices; adb shell getprop sys.boot_completed | grep -q 1
       - run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"; pip install -q websocket-client==1.8.0 pillow==11.0.0; timeout 480 python -B android.py
