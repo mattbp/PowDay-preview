@@ -10,7 +10,9 @@ sh = lambda c, **k: adb("shell", c, **k)
 say = lambda *a: print("SAY android", *a, flush=True)
 n = 0
 def look(what):
-    global n; time.sleep(1); n += 1; im = Image.open(io.BytesIO(adb("exec-out", "screencap", "-p", raw=True))).convert("RGB"); im = im.resize((im.width // 2, im.height // 2)); b = io.BytesIO(); im.save(b, "JPEG", quality=70); print("PIC", f"android-{n:02d}-{what}", base64.b64encode(b.getvalue()).decode(), flush=True)
+    global n; time.sleep(1); n += 1; raw = adb("exec-out", "screencap", "-p", raw=True); p = raw.find(b"\x89PNG")
+    if p < 0: say("MISS picture", what, raw[:200]); return
+    im = Image.open(io.BytesIO(raw[p:])).convert("RGB"); im = im.resize((im.width // 2, im.height // 2)); b = io.BytesIO(); im.save(b, "JPEG", quality=70); print("PIC", f"android-{n:02d}-{what}", base64.b64encode(b.getvalue()).decode(), flush=True)
 class Tab:
     def __init__(s):
         for _ in range(40):
