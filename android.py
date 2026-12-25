@@ -1,18 +1,19 @@
 """A real Android in an emulator, with its own Chrome, opens the live preview. Taps and swipes go through adb, as a finger's would.
 Sends nothing: the counter, the Feedback program and the bot check are sent nowhere. If Chrome shows its first-run terms, it stops there."""
-import base64, io, json, subprocess, sys, time, urllib.request
+import base64, io, json, os, subprocess, sys, time, urllib.request
 import websocket
 from PIL import Image
 LIVE, T0 = "https://mattbp.github.io/PowDay-preview/", time.time()
 def adb(*a, raw=False, t=60):
     r = subprocess.run(["adb", *a], capture_output=True, timeout=t); return r.stdout if raw else r.stdout.decode(errors="replace").strip() + r.stderr.decode(errors="replace").strip()
 sh = lambda c, **k: adb("shell", c, **k)
-say = lambda *a: print("SAY android", *a, flush=True)
+WHO = os.environ.get("WHO", "android")
+say = lambda *a: print("SAY", WHO, *a, flush=True)
 n = 0
 def look(what):
     global n; time.sleep(1); n += 1; raw = adb("exec-out", "screencap", "-p", raw=True); p = raw.find(b"\x89PNG")
     if p < 0: say("MISS picture", what, raw[:200]); return
-    im = Image.open(io.BytesIO(raw[p:])).convert("RGB"); im = im.resize((im.width // 2, im.height // 2)); b = io.BytesIO(); im.save(b, "JPEG", quality=70); print("PIC", f"android-{n:02d}-{what}", base64.b64encode(b.getvalue()).decode(), flush=True)
+    im = Image.open(io.BytesIO(raw[p:])).convert("RGB"); im = im.resize((im.width // 2, im.height // 2)); b = io.BytesIO(); im.save(b, "JPEG", quality=70); print("PIC", f"{WHO}-{n:02d}-{what}", base64.b64encode(b.getvalue()).decode(), flush=True)
 class Tab:
     def __init__(s):
         for _ in range(40):
