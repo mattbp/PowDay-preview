@@ -35,10 +35,15 @@ def tap(sel, nth=0):
     b = tab.js(f"(() => {{ const e = document.querySelectorAll({json.dumps(sel)})[{nth}]; if (!e) return null; const v = e.getBoundingClientRect(); if (v.top < 60 || v.bottom > innerHeight - 60) e.scrollIntoView({{ block: 'center' }}); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }})()")
     if not b: say("MISS", sel); return False
     x, y = at(*b); sh(f"input tap {x} {y}"); time.sleep(1.2); return True
-def at(x, y): d = tab.js("[devicePixelRatio, innerHeight]"); return int(x * d[0]), int(BOTTOM - (d[1] - y) * d[0])
+def at(x, y):
+    d = tab.js("[devicePixelRatio, innerHeight]"); a = int(x * d[0]), int(BOTTOM - (d[1] - y) * d[0])
+    if not BOTTOM - d[1] * d[0] <= a[1] <= BOTTOM: raise ValueError(f"{int(x)}, {int(y)} is not on the screen")
+    return a
 def swipe(x0, y0, x1, y1, ms=350): a, b = at(x0, y0), at(x1, y1); sh(f"input swipe {a[0]} {a[1]} {b[0]} {b[1]} {ms}"); time.sleep(1)
 def step(f):
-    try: f()
+    try:
+        if f not in (hours, behind, back_closes): sh("cmd statusbar collapse"); tab.js("scrollTo(0, 0); for (const d of document.querySelectorAll('dialog[open]')) d.close()"); time.sleep(.6)
+        f()
     except Exception as e: say("MISS", f.__name__, str(e)[:200]); look("after-" + f.__name__)
 
 say(sh("getprop ro.build.version.release"), sh("getprop ro.product.model"), sh("wm size"), sh("wm density"))
@@ -67,14 +72,14 @@ def popup(): tap('li[data-id="crystal-mountain-wa"] .snow'); look("popup")
 def hours(): b = tab.js("(() => { const r = document.querySelector('#popup .scr').getBoundingClientRect(); return r.top + r.height * .8; })()"); swipe(W * .85, b, W * .15, b, 250); look("hours-swiped")
 def behind(): y = tab.js("scrollY"); r = tab.js("(() => { const r = document.querySelector('#popup').getBoundingClientRect(); return [r.top, r.bottom]; })()"); swipe(W * .3, r[1] - 40, W * .3, r[0] + 60, 300); say("list behind the popup moved from", y, "to", tab.js("scrollY")); look("popup-swiped-up")
 def back_closes():
-    sh("input keyevent 4"); time.sleep(1.5); say("after Back with a popup open: front", sh("dumpsys activity activities | grep -m1 topResumedActivity")[:140], "| popup open", tab.js("!!document.querySelector('#popup[open]')"), "| at", tab.js("location.href")); look("after-back")
+    sh("input keyevent 4"); time.sleep(1.5); at0 = tab.js("scrollY"); say("after Back with a popup open: front", sh("dumpsys activity activities | grep -m1 topResumedActivity")[:140], "| popup open", tab.js("!!document.querySelector('#popup[open]')"), "| at", tab.js("location.href")); look("after-back")
 def hold(): x, y = at(*tab.js("(() => { const r = document.querySelectorAll('#rows .snow')[1].getBoundingClientRect(); return [r.left + r.width * .3, r.top + r.height / 2]; })()")); sh(f"input swipe {x} {y} {x} {y} 900"); look("held-a-day"); tab.js("window.free = true")
 def the_map():
     tap("#ways [data-to=map]"); time.sleep(1); look("map"); r = tab.js("(() => { const r = document.querySelector('.board').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()"); tab.send("Input.synthesizePinchGesture", x=r[0], y=r[1], scaleFactor=2.2, gestureSourceType="touch"); time.sleep(1); look("map-pinched"); swipe(r[0], r[1], r[0] - 90, r[1] + 60); look("map-dragged"); say("page zoom after the pinch", tab.js("visualViewport.scale"))
 def picker(): tap("#ways [data-to=list]"); tap("#skier"); look("picker"); tab.js("[...document.querySelectorAll('#skiers button')].forEach(b => { if (b.textContent.includes('GreatDay')) b.id = 'pickGreat'; })"); tap("#pickGreat"); time.sleep(1); look("greatday")
-def feedback(): tap("#feedback"); look("feedback"); tap("#tellText"); time.sleep(2); look("feedback-keyboard"); say("page height with the keyboard", tab.js("[innerHeight, visualViewport.height]")); sh("input keyevent 4"); time.sleep(1); tap("#tell .x"); look("feedback-closed")
+def feedback(): tap("#feedback"); time.sleep(1.5); look("feedback"); say("tell", tab.js("[...document.querySelectorAll('dialog[open], #tell')].map(e => e.id + ' ' + e.innerText.slice(0, 300)).join(' | ')")); tap("#tellText"); time.sleep(2); look("feedback-keyboard"); say("page height with the keyboard", tab.js("[innerHeight, visualViewport.height]")); sh("input keyevent 4"); time.sleep(1); tap("#tell .x"); look("feedback-closed")
 def big_text():
-    global tab; sh("settings put system font_scale 1.3"); time.sleep(3); tab = Tab(); tab.js("location.hash = '#powday'"); tab.send("Page.reload"); time.sleep(5); look("large-text"); tap('li[data-id="crystal-mountain-wa"] .snow'); look("large-text-popup"); sh("input keyevent 4")
+    global tab; sh("settings put system font_scale 1.3"); time.sleep(3); tab = Tab(); tab.js("location.hash = '#powday'"); tab.send("Page.reload"); time.sleep(5); look("large-text"); say("text", tab.js("[getComputedStyle(document.documentElement).webkitTextSizeAdjust, getComputedStyle(document.querySelector('#rows .name')).fontSize, document.querySelector('#rows .name').getBoundingClientRect().height, innerWidth, devicePixelRatio]")); tap('li[data-id="crystal-mountain-wa"] .snow'); look("large-text-popup"); sh("input keyevent 4")
 def turned():
     global tab; sh("settings put system font_scale 1.0"); time.sleep(3); tab = Tab(); sh("settings put system accelerometer_rotation 0"); sh("settings put system user_rotation 1"); time.sleep(3); look("turned"); say("turned", tab.js("[innerWidth, innerHeight]")); sh("settings put system user_rotation 0"); time.sleep(2)
 for f in (the_list, filters, popup, hours, behind, back_closes, hold, the_map, picker, feedback, big_text, turned): step(f)
