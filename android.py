@@ -24,11 +24,20 @@ class Tab:
             time.sleep(1.5)
         raise SystemExit(f"no PowDay page in Chrome: {getattr(s, 'e', '')}")
     def send(s, m, **p):
+        try: return s.ask(m, **p)
+        except (websocket.WebSocketException, OSError): time.sleep(3); s.__init__(); return s.ask(m, **p) # Chrome starts its window again after a change of text size
+    def ask(s, m, **p):
         s.i += 1; s.w.send(json.dumps({"id": s.i, "method": m, "params": p}))
         while True:
             r = json.loads(s.w.recv())
             if r.get("id") == s.i: return r.get("result", r)
     def js(s, code): r = s.send("Runtime.evaluate", expression=code, returnByValue=True, awaitPromise=True); return r.get("result", {}).get("value", r.get("exceptionDetails", {}).get("text"))
+def fresh():
+    tab.send("Page.reload"); time.sleep(2)
+    for _ in range(20):
+        if tab.js("document.querySelectorAll('#rows .name').length > 5"): break
+        time.sleep(1)
+    time.sleep(1)
 def open_(path):
     sh(f"am start -a android.intent.action.VIEW -d '{LIVE}{path}' com.android.chrome"); time.sleep(3)
 def tap(sel, nth=0):
@@ -52,7 +61,7 @@ adb("root"); time.sleep(3); adb("wait-for-device"); sh("cmd uimode night yes"); 
 flags = 'chrome --disable-fre --no-first-run --no-default-browser-check --host-resolver-rules="MAP www.googletagmanager.com 127.0.0.1,MAP challenges.cloudflare.com 127.0.0.1,MAP powday-feedback.powday.workers.dev 127.0.0.1"'
 open("/tmp/flags", "w").write(flags); adb("push", "/tmp/flags", "/data/local/tmp/chrome-command-line"); sh("chmod 644 /data/local/tmp/chrome-command-line"); sh("am set-debug-app --persistent com.android.chrome"); sh("am force-stop com.android.chrome")
 t = time.time(); open_("?zip=98103#powday"); look("opened"); tab = Tab(); say("seconds from start to a PowDay tab", round(time.time() - t, 1), tab.js("navigator.userAgent"))
-tab.js("localStorage.setItem('powday.v1.toured', '1')"); tab.send("Page.reload"); time.sleep(5)
+tab.js("localStorage.setItem('powday.v1.toured', '1')"); fresh()
 say("rows", tab.js("document.querySelectorAll('#rows .name').length"), "view", tab.js("[innerWidth, innerHeight, devicePixelRatio, matchMedia('(prefers-color-scheme:dark)').matches, matchMedia('(hover:none)').matches]"), "ms to load", tab.js("Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd)"))
 def chromes_own():
     for _ in range(4):
@@ -81,10 +90,10 @@ def feedback(): tap("#feedback"); time.sleep(1.5); look("feedback"); say("list m
 def feedback_why():
     log = """(() => { window.L = []; const n = performance.now(), w = k => L.push(k + ' ' + Math.round(performance.now() - n) + 'ms y' + Math.round(scrollY) + ' seen ' + Math.round(visualViewport.height)); addEventListener('scroll', () => w('scroll')); visualViewport.addEventListener('resize', () => w('keyboard')); visualViewport.addEventListener('scroll', () => w('vv')); addEventListener('focusin', () => w('focus')); addEventListener('click', () => w('tap')); })()"""
     for name, set_, undo in (("as it is", "1", "1"), ("list held still", "document.documentElement.style.overflow = 'hidden'", "document.documentElement.style.overflow = ''"), ("page shrinks with the keyboard", "document.querySelector('meta[name=viewport]').content += ',interactive-widget=resizes-content'", "1")):
-        tab.js("location.hash = '#powday'"); tab.send("Page.reload"); time.sleep(5); tab.js("scrollTo(0, 300)"); time.sleep(.5); tab.js(log); tab.js(set_); tap("#feedback"); time.sleep(2); l = tab.js("L.join(' | ')"); look("why-" + name.split()[0]); sh("input keyevent 4"); time.sleep(1); tap("#tell .x"); tab.js(undo); say("Feedback,", name + ": from 300 to", tab.js("Math.round(scrollY)"), "::", l[:900])
+        tab.js("location.hash = '#powday'"); fresh(); tab.js("scrollTo(0, 300)"); time.sleep(.5); tab.js(log); tab.js(set_); tap("#feedback"); time.sleep(2); l = tab.js("L.join(' | ')"); look("why-" + name.split()[0]); sh("input keyevent 4"); time.sleep(1); tap("#tell .x"); tab.js(undo); say("Feedback,", name + ": from 300 to", tab.js("Math.round(scrollY)"), "::", l[:900])
 def big_text():
-    global tab; sh("settings put system font_scale 1.3"); time.sleep(3); tab = Tab(); tab.js("location.hash = '#powday'"); tab.send("Page.reload"); time.sleep(5); look("large-text"); say("larger text, if the page let Chrome size it", tab.js("(() => { const h = () => document.querySelector('#rows .name').getBoundingClientRect().height, a = h(); document.documentElement.style.webkitTextSizeAdjust = 'auto'; const b = h(); document.documentElement.style.webkitTextSizeAdjust = ''; return [a, b]; })()")); say("text", tab.js("[getComputedStyle(document.documentElement).webkitTextSizeAdjust, getComputedStyle(document.querySelector('#rows .name')).fontSize, document.querySelector('#rows .name').getBoundingClientRect().height, innerWidth, devicePixelRatio]")); tap('li[data-id="crystal-mountain-wa"] .snow'); look("large-text-popup"); sh("input keyevent 4")
+    global tab; sh("settings put system font_scale 1.3"); time.sleep(3); tab = Tab(); tab.js("location.hash = '#powday'"); fresh(); look("large-text"); say("larger text, if the page let Chrome size it", tab.js("(() => { const h = () => document.querySelector('#rows .name').getBoundingClientRect().height, a = h(); document.documentElement.style.webkitTextSizeAdjust = 'auto'; const b = h(); document.documentElement.style.webkitTextSizeAdjust = ''; return [a, b]; })()")); say("text", tab.js("[getComputedStyle(document.documentElement).webkitTextSizeAdjust, getComputedStyle(document.querySelector('#rows .name')).fontSize, document.querySelector('#rows .name').getBoundingClientRect().height, innerWidth, devicePixelRatio]")); tap('li[data-id="crystal-mountain-wa"] .snow'); look("large-text-popup"); sh("input keyevent 4")
 def turned():
     global tab; sh("settings put system font_scale 1.0"); time.sleep(3); tab = Tab(); sh("settings put system accelerometer_rotation 0"); sh("settings put system user_rotation 1"); time.sleep(3); look("turned"); say("turned", tab.js("[innerWidth, innerHeight]")); sh("settings put system user_rotation 0"); time.sleep(2)
-for f in (the_list, filters, popup, hours, behind, back_closes, hold, the_map, picker, feedback, big_text, turned, *([feedback_why] if os.path.exists('why.txt') else [])): step(f)
+for f in ([feedback_why] if os.path.exists('why.txt') else [the_list, filters, popup, hours, behind, back_closes, hold, the_map, picker, feedback, big_text, turned]): step(f)
 say("minutes in Chrome", round((time.time() - T0) / 60, 1))
