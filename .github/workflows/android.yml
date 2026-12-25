@@ -1,3 +1,4 @@
+# Android 36's image draws on GitHub's machines; 36.1 and 37.2 stop when they draw (tried Dec 25, 2026).
 # Only on the visitors' own branch: a real Android with its own Chrome opens the live preview. Publishes nothing, holds no key.
 name: Visitor on Android
 on:
@@ -9,17 +10,9 @@ concurrency: { group: android, cancel-in-progress: true }
 jobs:
   android:
     if: contains(github.event.head_commit.message, '[android]')
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: a37, image: "system-images;android-37.2;google_apis;x86_64", more: "-gpu swiftshader_indirect -feature -ReadColorBufferDma" }
-          - { name: a36, image: "system-images;android-36;google_apis;x86_64", more: "-gpu swiftshader_indirect" }
-          - { name: a361, image: "system-images;android-36.1;google_apis;x86_64", more: "-gpu swiftshader" }
-          - { name: a35, image: "system-images;android-35;google_apis;x86_64", more: "-gpu swiftshader_indirect" }
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    env: { ANDROID_AVD_HOME: /home/runner/avd, WHO: "${{ matrix.name }}", IMAGE: "${{ matrix.image }}", MORE: "${{ matrix.more }}" }
+    env: { ANDROID_AVD_HOME: /home/runner/avd, WHO: android, IMAGE: "system-images;android-36;google_apis;x86_64", MORE: "-gpu swiftshader_indirect -timezone America/Los_Angeles" }
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }

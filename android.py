@@ -1,6 +1,6 @@
 """A real Android in an emulator, with its own Chrome, opens the live preview. Taps and swipes go through adb, as a finger's would.
 Sends nothing: the counter, the Feedback program and the bot check are sent nowhere. If Chrome shows its first-run terms, it stops there."""
-import base64, io, json, os, subprocess, sys, time, urllib.request
+import base64, io, json, os, re, subprocess, sys, time, urllib.request
 import websocket
 from PIL import Image
 LIVE, T0 = "https://mattbp.github.io/PowDay-preview/", time.time()
@@ -49,9 +49,17 @@ open("/tmp/flags", "w").write(flags); adb("push", "/tmp/flags", "/data/local/tmp
 t = time.time(); open_("?zip=98103#powday"); look("opened"); tab = Tab(); say("seconds from start to a PowDay tab", round(time.time() - t, 1), tab.js("navigator.userAgent"))
 tab.js("localStorage.setItem('powday.v1.toured', '1')"); tab.send("Page.reload"); time.sleep(5)
 say("rows", tab.js("document.querySelectorAll('#rows .name').length"), "view", tab.js("[innerWidth, innerHeight, devicePixelRatio, matchMedia('(prefers-color-scheme:dark)').matches, matchMedia('(hover:none)').matches]"), "ms to load", tab.js("Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd)"))
+def chromes_own():
+    for _ in range(4):
+        x = sh("uiautomator dump /sdcard/ui.xml > /dev/null; cat /sdcard/ui.xml"); m = re.search(r'text="No thanks"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
+        if m: a = [int(v) for v in m.groups()]; say("Chrome asked about notifications: No thanks"); sh(f"input tap {(a[0] + a[2]) // 2} {(a[1] + a[3]) // 2}"); time.sleep(1.5); return
+        time.sleep(2)
+chromes_own()
 # where the page is on the screen: one touch, kept from the page
 H = int(sh("wm size").split("x")[-1]); tab.js("window.hit = null; for (const k of ['touchstart', 'click', 'pointerdown', 'pointerup']) addEventListener(k, e => { if (k === 'touchstart' && !window.hit) window.hit = e.touches[0].clientY; if (!window.free) { e.stopImmediatePropagation(); e.preventDefault(); } }, { capture: true, passive: false })")
-sh(f"input tap 20 {H // 2}"); time.sleep(1); hit = tab.js("window.hit"); d = tab.js("[devicePixelRatio, innerHeight]"); tab.js("window.free = true"); BOTTOM = H // 2 + (d[1] - (hit or 0)) * d[0]; say("touch", hit, "bottom of the page at", BOTTOM, "of", H)
+sh(f"input tap 20 {H // 2}"); time.sleep(1); hit = tab.js("window.hit"); d = tab.js("[devicePixelRatio, innerHeight]"); tab.js("window.free = true")
+if not hit: look("no-touch"); raise SystemExit("the page got no touch: something covers it")
+BOTTOM = H // 2 + (d[1] - (hit or 0)) * d[0]; say("touch", hit, "bottom of the page at", BOTTOM, "of", H)
 W = tab.js("innerWidth")
 def the_list(): look("list"); swipe(W / 2, 600, W / 2, 150); look("list-swiped"); tab.js("scrollTo(0, 0)"); time.sleep(.5)
 def filters(): b = tab.js("(() => { const r = document.querySelector('#all').getBoundingClientRect(); return r.top + r.height / 2; })()"); swipe(W * .8, b, W * .15, b); look("filters-swiped"); swipe(W * .15, b, W * .9, b)
@@ -63,9 +71,11 @@ def back_closes():
 def hold(): x, y = at(*tab.js("(() => { const r = document.querySelectorAll('#rows .snow')[1].getBoundingClientRect(); return [r.left + r.width * .3, r.top + r.height / 2]; })()")); sh(f"input swipe {x} {y} {x} {y} 900"); look("held-a-day"); tab.js("window.free = true")
 def the_map():
     tap("#ways [data-to=map]"); time.sleep(1); look("map"); r = tab.js("(() => { const r = document.querySelector('.board').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()"); tab.send("Input.synthesizePinchGesture", x=r[0], y=r[1], scaleFactor=2.2, gestureSourceType="touch"); time.sleep(1); look("map-pinched"); swipe(r[0], r[1], r[0] - 90, r[1] + 60); look("map-dragged"); say("page zoom after the pinch", tab.js("visualViewport.scale"))
-def picker(): tap("#ways [data-to=list]"); tap("#skier"); look("picker"); tap('#skiers [data-view="great"]'); time.sleep(1); look("greatday")
+def picker(): tap("#ways [data-to=list]"); tap("#skier"); look("picker"); tab.js("[...document.querySelectorAll('#skiers button')].forEach(b => { if (b.textContent.includes('GreatDay')) b.id = 'pickGreat'; })"); tap("#pickGreat"); time.sleep(1); look("greatday")
 def feedback(): tap("#feedback"); look("feedback"); tap("#tellText"); time.sleep(2); look("feedback-keyboard"); say("page height with the keyboard", tab.js("[innerHeight, visualViewport.height]")); sh("input keyevent 4"); time.sleep(1); tap("#tell .x"); look("feedback-closed")
-def big_text(): sh("settings put system font_scale 1.3"); time.sleep(2); tab.js("location.hash = '#powday'"); tab.send("Page.reload"); time.sleep(5); look("large-text"); tap('li[data-id="crystal-mountain-wa"] .snow'); look("large-text-popup"); sh("settings put system font_scale 1.0"); sh("input keyevent 4")
-def turned(): sh("settings put system accelerometer_rotation 0"); sh("settings put system user_rotation 1"); time.sleep(3); look("turned"); sh("settings put system user_rotation 0"); time.sleep(2)
+def big_text():
+    global tab; sh("settings put system font_scale 1.3"); time.sleep(3); tab = Tab(); tab.js("location.hash = '#powday'"); tab.send("Page.reload"); time.sleep(5); look("large-text"); tap('li[data-id="crystal-mountain-wa"] .snow'); look("large-text-popup"); sh("input keyevent 4")
+def turned():
+    global tab; sh("settings put system font_scale 1.0"); time.sleep(3); tab = Tab(); sh("settings put system accelerometer_rotation 0"); sh("settings put system user_rotation 1"); time.sleep(3); look("turned"); say("turned", tab.js("[innerWidth, innerHeight]")); sh("settings put system user_rotation 0"); time.sleep(2)
 for f in (the_list, filters, popup, hours, behind, back_closes, hold, the_map, picker, feedback, big_text, turned): step(f)
 say("minutes in Chrome", round((time.time() - T0) / 60, 1))
