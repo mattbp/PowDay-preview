@@ -1,0 +1,68 @@
+"""A real Android in an emulator, with its own Chrome, opens the live preview. Taps and swipes go through adb, as a finger's would.
+Sends nothing: the counter, the Feedback program and the bot check are sent nowhere. If Chrome shows its first-run terms, it stops there."""
+import base64, io, json, subprocess, sys, time, urllib.request
+import websocket
+from PIL import Image
+LIVE, T0 = "https://mattbp.github.io/PowDay-preview/", time.time()
+def adb(*a, raw=False, t=60):
+    r = subprocess.run(["adb", *a], capture_output=True, timeout=t); return r.stdout if raw else r.stdout.decode(errors="replace").strip() + r.stderr.decode(errors="replace").strip()
+sh = lambda c, **k: adb("shell", c, **k)
+say = lambda *a: print("SAY android", *a, flush=True)
+n = 0
+def look(what):
+    global n; time.sleep(1); n += 1; im = Image.open(io.BytesIO(adb("exec-out", "screencap", "-p", raw=True))).convert("RGB"); im = im.resize((im.width // 2, im.height // 2)); b = io.BytesIO(); im.save(b, "JPEG", quality=70); print("PIC", f"android-{n:02d}-{what}", base64.b64encode(b.getvalue()).decode(), flush=True)
+class Tab:
+    def __init__(s):
+        for _ in range(40):
+            try:
+                adb("forward", "tcp:9222", "localabstract:chrome_devtools_remote"); all = [p for p in json.load(urllib.request.urlopen("http://127.0.0.1:9222/json", timeout=5)) if p["type"] == "page" and "PowDay" in p["url"]]
+                if all: s.w = websocket.create_connection(all[0]["webSocketDebuggerUrl"], suppress_origin=True, timeout=20); s.i = 0; return
+            except Exception as e: s.e = e
+            time.sleep(1.5)
+        raise SystemExit(f"no PowDay page in Chrome: {getattr(s, 'e', '')}")
+    def send(s, m, **p):
+        s.i += 1; s.w.send(json.dumps({"id": s.i, "method": m, "params": p}))
+        while True:
+            r = json.loads(s.w.recv())
+            if r.get("id") == s.i: return r.get("result", r)
+    def js(s, code): r = s.send("Runtime.evaluate", expression=code, returnByValue=True, awaitPromise=True); return r.get("result", {}).get("value", r.get("exceptionDetails", {}).get("text"))
+def open_(path):
+    sh(f"am start -a android.intent.action.VIEW -d '{LIVE}{path}' com.android.chrome"); time.sleep(3)
+def tap(sel, nth=0):
+    b = tab.js(f"(() => {{ const e = document.querySelectorAll({json.dumps(sel)})[{nth}]; if (!e) return null; const v = e.getBoundingClientRect(); if (v.top < 60 || v.bottom > innerHeight - 60) e.scrollIntoView({{ block: 'center' }}); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }})()")
+    if not b: say("MISS", sel); return False
+    x, y = at(*b); sh(f"input tap {x} {y}"); time.sleep(1.2); return True
+def at(x, y): d = tab.js("[devicePixelRatio, innerHeight]"); return int(x * d[0]), int(BOTTOM - (d[1] - y) * d[0])
+def swipe(x0, y0, x1, y1, ms=350): a, b = at(x0, y0), at(x1, y1); sh(f"input swipe {a[0]} {a[1]} {b[0]} {b[1]} {ms}"); time.sleep(1)
+def step(f):
+    try: f()
+    except Exception as e: say("MISS", f.__name__, str(e)[:200]); look("after-" + f.__name__)
+
+say(sh("getprop ro.build.version.release"), sh("getprop ro.product.model"), sh("wm size"), sh("wm density"))
+say("chrome", [l.strip() for l in sh("dumpsys package com.android.chrome").splitlines() if "versionName" in l][:1])
+adb("root"); time.sleep(3); adb("wait-for-device"); sh("cmd uimode night yes"); sh("svc power stayon true")
+flags = 'chrome --disable-fre --no-first-run --no-default-browser-check --host-resolver-rules="MAP www.googletagmanager.com 127.0.0.1,MAP challenges.cloudflare.com 127.0.0.1,MAP powday-feedback.powday.workers.dev 127.0.0.1"'
+open("/tmp/flags", "w").write(flags); adb("push", "/tmp/flags", "/data/local/tmp/chrome-command-line"); sh("chmod 644 /data/local/tmp/chrome-command-line"); sh("am set-debug-app --persistent com.android.chrome"); sh("am force-stop com.android.chrome")
+t = time.time(); open_("?zip=98103#powday"); look("opened"); tab = Tab(); say("seconds from start to a PowDay tab", round(time.time() - t, 1), tab.js("navigator.userAgent"))
+tab.js("localStorage.setItem('powday.v1.toured', '1')"); tab.send("Page.reload"); time.sleep(5)
+say("rows", tab.js("document.querySelectorAll('#rows .name').length"), "view", tab.js("[innerWidth, innerHeight, devicePixelRatio, matchMedia('(prefers-color-scheme:dark)').matches, matchMedia('(hover:none)').matches]"), "ms to load", tab.js("Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd)"))
+# where the page is on the screen: one touch, kept from the page
+H = int(sh("wm size").split("x")[-1]); tab.js("window.hit = null; for (const k of ['touchstart', 'click', 'pointerdown', 'pointerup']) addEventListener(k, e => { if (k === 'touchstart' && !window.hit) window.hit = e.touches[0].clientY; if (!window.free) { e.stopImmediatePropagation(); e.preventDefault(); } }, { capture: true, passive: false })")
+sh(f"input tap 20 {H // 2}"); time.sleep(1); hit = tab.js("window.hit"); d = tab.js("[devicePixelRatio, innerHeight]"); tab.js("window.free = true"); BOTTOM = H // 2 + (d[1] - (hit or 0)) * d[0]; say("touch", hit, "bottom of the page at", BOTTOM, "of", H)
+W = tab.js("innerWidth")
+def the_list(): look("list"); swipe(W / 2, 600, W / 2, 150); look("list-swiped"); tab.js("scrollTo(0, 0)"); time.sleep(.5)
+def filters(): b = tab.js("(() => { const r = document.querySelector('#all').getBoundingClientRect(); return r.top + r.height / 2; })()"); swipe(W * .8, b, W * .15, b); look("filters-swiped"); swipe(W * .15, b, W * .9, b)
+def popup(): tap('li[data-id="crystal-mountain-wa"] .snow'); look("popup")
+def hours(): b = tab.js("(() => { const r = document.querySelector('#popup .scr').getBoundingClientRect(); return r.top + r.height * .8; })()"); swipe(W * .85, b, W * .15, b, 250); look("hours-swiped")
+def behind(): y = tab.js("scrollY"); r = tab.js("(() => { const r = document.querySelector('#popup').getBoundingClientRect(); return [r.top, r.bottom]; })()"); swipe(W * .3, r[1] - 40, W * .3, r[0] + 60, 300); say("list behind the popup moved from", y, "to", tab.js("scrollY")); look("popup-swiped-up")
+def back_closes():
+    sh("input keyevent 4"); time.sleep(1.5); say("after Back with a popup open: front", sh("dumpsys activity activities | grep -m1 topResumedActivity")[:140], "| popup open", tab.js("!!document.querySelector('#popup[open]')"), "| at", tab.js("location.href")); look("after-back")
+def hold(): x, y = at(*tab.js("(() => { const r = document.querySelectorAll('#rows .snow')[1].getBoundingClientRect(); return [r.left + r.width * .3, r.top + r.height / 2]; })()")); sh(f"input swipe {x} {y} {x} {y} 900"); look("held-a-day"); tab.js("window.free = true")
+def the_map():
+    tap("#ways [data-to=map]"); time.sleep(1); look("map"); r = tab.js("(() => { const r = document.querySelector('.board').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()"); tab.send("Input.synthesizePinchGesture", x=r[0], y=r[1], scaleFactor=2.2, gestureSourceType="touch"); time.sleep(1); look("map-pinched"); swipe(r[0], r[1], r[0] - 90, r[1] + 60); look("map-dragged"); say("page zoom after the pinch", tab.js("visualViewport.scale"))
+def picker(): tap("#ways [data-to=list]"); tap("#skier"); look("picker"); tap('#skiers [data-view="great"]'); time.sleep(1); look("greatday")
+def feedback(): tap("#feedback"); look("feedback"); tap("#tellText"); time.sleep(2); look("feedback-keyboard"); say("page height with the keyboard", tab.js("[innerHeight, visualViewport.height]")); sh("input keyevent 4"); time.sleep(1); tap("#tell .x"); look("feedback-closed")
+def big_text(): sh("settings put system font_scale 1.3"); time.sleep(2); tab.js("location.hash = '#powday'"); tab.send("Page.reload"); time.sleep(5); look("large-text"); tap('li[data-id="crystal-mountain-wa"] .snow'); look("large-text-popup"); sh("settings put system font_scale 1.0"); sh("input keyevent 4")
+def turned(): sh("settings put system accelerometer_rotation 0"); sh("settings put system user_rotation 1"); time.sleep(3); look("turned"); sh("settings put system user_rotation 0"); time.sleep(2)
+for f in (the_list, filters, popup, hours, behind, back_closes, hold, the_map, picker, feedback, big_text, turned): step(f)
+say("minutes in Chrome", round((time.time() - T0) / 60, 1))
