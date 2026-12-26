@@ -55,6 +55,22 @@ def w_top(p):
     p.js("(() => { document.head.insertAdjacentHTML('beforeend', '<style>#tourTop{position:fixed;top:0;left:0;right:0;height:6px;z-index:71;pointer-events:none;background:color-mix(in srgb,#03121e 85%,var(--bg))}</style>'); const t = document.createElement('div'); t.id = 'tourTop'; document.body.append(t); })()"); p.look("top-1", False)
     r = p.rect("#tour .next"); p.press(r[0] + r[2] / 2, r[1] + r[3] / 2); time.sleep(1.4); p.look("top-2", False)
     p.tap("#tour .end"); p.js("document.querySelector('#tourTop').remove()"); time.sleep(1.5); p.look("top-after", False)
+def w_search(p):
+    """iPhone: where is the search box while someone types, with a match, without one, and after the keyboard is put away? (Atlanta, Dec 26, iOS 26: behind the clock)"""
+    see = "(() => { const r = document.querySelector('#search').getBoundingClientRect(), v = visualViewport; return { list: Math.round(scrollY), seenFrom: Math.round(v.offsetTop), seen: Math.round(v.height), page: document.documentElement.scrollHeight, box: [Math.round(r.top), Math.round(r.bottom)], typed: document.querySelector('#search').value, rows: document.querySelectorAll('#rows>li').length }; })()"
+    for n in (1, 2, 3):
+        p.go("?zip=98103#powday"); p.say("search", n, "before", p.js(see)); p.tap("#search"); time.sleep(2); p.say("search", n, "tapped", p.js(see)); p.look(f"search-{n}-tapped", False)
+        p.keys("crystal" if n == 3 else "beach mo"); time.sleep(1.5); p.say("search", n, "typed", p.js(see)); p.look(f"search-{n}-typed", False); time.sleep(4); p.say("search", n, "6 seconds later", p.js(see))
+        p.js("document.activeElement.blur()"); time.sleep(2); p.say("search", n, "keyboard away", p.js(see)); p.look(f"search-{n}-away", False)
+def w_clock(p):
+    """the clock's bar 2, 5 and 15 seconds after the tour closes, with the line at the top edge and without it (#286)"""
+    p.dark(False); time.sleep(6)
+    for line in (True, False, True):
+        p.fresh(True); p.go("?zip=98103#powday"); time.sleep(2.5); w = ("line" if line else "asitis")
+        if line: p.js("(() => { document.head.insertAdjacentHTML('beforeend', '<style>#tourTop{position:fixed;top:0;left:0;right:0;height:6px;z-index:71;pointer-events:none;background:color-mix(in srgb,#03121e 85%,var(--bg))}</style>'); const t = document.createElement('div'); t.id = 'tourTop'; document.body.append(t); })()"); time.sleep(1.5)
+        p.look(f"clock-{w}-during", False); p.tap("#tour .end"); p.js("document.querySelector('#tourTop')?.remove()"); t = time.time()
+        for s in (2, 5, 15): time.sleep(max(0, s - (time.time() - t))); a = time.time() - t; p.look(f"clock-{w}-after-{s}", False); p.say("clock", w, "picture asked at", round(a, 1), "had at", round(time.time() - t, 1), "seconds after closing, tour gone:", p.js("!document.querySelector('#tour') || !document.querySelector('#tour').offsetHeight"))
+        p.js("localStorage.setItem('powday.v1.toured', '1')")
 # The same walk every night on one iPhone, beside the ten (Dec 25, 2026): shows when Safari starts to draw something differently. Don't change its steps; a new part of the page goes at the end
 MEASURE = """(() => { const out = {}, W = innerWidth, H = innerHeight; for (const q of %s) { const e = [...document.querySelectorAll(q)].find(e => { const r = e.getBoundingClientRect(); return r.width && r.height; }); if (!e) { out[q] = null; continue; } const r = e.getBoundingClientRect(), s = getComputedStyle(e); out[q] = [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), s.fontSize, s.color, s.backgroundColor]; } out.window = [W, H, document.documentElement.scrollWidth, Math.round(scrollY)]; return out; })()"""
 PARTS = ["header.top", "#skier", "#ways", "#search", "#all", "#region", "#pass", "#date", "#days", "#rows>li", "#rows>li .name", "#rows>li .star", "#rows>li .snow", "#feedback"]
@@ -82,5 +98,5 @@ def same_days(p):
     for n in (1, 2): p.tap("#popup .arr.r"); time.sleep(.8); same_look(p, f"arrow-{n}", "#popup", "#popup .arr.r", "#popup .sure", "#popup .blow", "#popup .heat", top=False)
 CHECKS = {
  "same": dict(dark=False, first=True, at=(47.66, -122.34), country="US", steps=[same_tour, same_kinds, same_popup, same_region, same_menus, same_tip, same_feedback, same_dark, same_days]),
- "live": dict(dark=False, steps=[w_tour, w_live]), "why": dict(steps=[w_feedback]), "last": dict(dark=False, steps=[w_tour, w_top]), "strip": dict(dark=False, steps=[w_strip]), "below": dict(dark=False, steps=[w_below]),
+ "glance": dict(dark=False, steps=[w_search, w_clock]), "live": dict(dark=False, steps=[w_tour, w_live]), "why": dict(steps=[w_feedback]), "last": dict(dark=False, steps=[w_tour, w_top]), "strip": dict(dark=False, steps=[w_strip]), "below": dict(dark=False, steps=[w_below]),
 }
