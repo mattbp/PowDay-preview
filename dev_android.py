@@ -1,6 +1,6 @@
 """A real Android in an emulator, with its own Chrome. Taps and swipes go through adb, as a finger's would.
 Chrome is told to find no counter, no Feedback program and no bot check, so nothing is sent. Its own first-run screens are skipped, and its notice about notifications gets a No thanks."""
-import json, re, subprocess, time, urllib.request
+import json, os, re, subprocess, time, urllib.request
 import websocket
 from visit import Device, LIVE
 def adb(*a, raw=False, t=60):
@@ -11,7 +11,7 @@ class Android(Device):
     def __init__(s):
         s.version = sh("getprop ro.build.version.release"); s.chrome = re.search(r"versionName=(\S+)", sh("dumpsys package com.android.chrome")).group(1)
         adb("root"); time.sleep(3); adb("wait-for-device"); sh("svc power stayon true"); sh("cmd uimode night yes")
-        flags = 'chrome --disable-fre --no-first-run --no-default-browser-check --host-resolver-rules="MAP www.googletagmanager.com 127.0.0.1,MAP challenges.cloudflare.com 127.0.0.1,MAP powday-feedback.powday.workers.dev 127.0.0.1"'
+        flags = 'chrome ' + os.environ.get('CHROME', '') + ' --disable-fre --no-first-run --no-default-browser-check --host-resolver-rules="MAP www.googletagmanager.com 127.0.0.1,MAP challenges.cloudflare.com 127.0.0.1,MAP powday-feedback.powday.workers.dev 127.0.0.1"'
         open("/tmp/flags", "w").write(flags); adb("push", "/tmp/flags", "/data/local/tmp/chrome-command-line"); sh("chmod 644 /data/local/tmp/chrome-command-line"); sh("am set-debug-app --persistent com.android.chrome"); sh("am force-stop com.android.chrome")
         sh(f"am start -a android.intent.action.VIEW -d '{LIVE}?zip=98103' com.android.chrome"); time.sleep(3); s.join(); s.ready(); time.sleep(3)
         s.press_words("No thanks", tries=3)

@@ -19,10 +19,10 @@ jobs:
       - run: for i in 0 1; do timeout 1500 v/bin/python -B visit.py desktop $i > d$i.txt 2>&1 & done; for i in 0 1 2 3 4 5 6 7; do timeout 1500 v/bin/python -B visit.py screen $i > s$i.txt 2>&1 & done; wait; cat d?.txt s?.txt
   android:
     if: contains(github.event.head_commit.message, '[round]') && contains(github.event.head_commit.message, 'android:')
-    strategy: { fail-fast: false, matrix: { n: [0, 1, 2, 3] } } # one phone for each visitor
+    strategy: { fail-fast: false, matrix: { include: [ { n: 0, gpu: swiftshader_indirect, flags: '--disable-gpu-rasterization' }, { n: 1, gpu: lavapipe, flags: '' }, { n: 2, gpu: swangle_indirect, flags: '' }, { n: 3, gpu: swiftshader_indirect, flags: '--disable-gpu-rasterization --disable-features=Vulkan,SkiaGraphite' } ] } } # one phone for each visitor
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    env: { ANDROID_AVD_HOME: /home/runner/avd, WHO: "android ${{ matrix.n }}", IMAGE: "system-images;android-36;google_apis;x86_64", MORE: "-gpu swiftshader_indirect -timezone America/Los_Angeles" }
+    env: { ANDROID_AVD_HOME: /home/runner/avd, WHO: "android ${{ matrix.n }}", IMAGE: "system-images;android-36;google_apis;x86_64", MORE: "-gpu ${{ matrix.gpu }} -timezone America/Los_Angeles", CHROME: "${{ matrix.flags }}" }
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
