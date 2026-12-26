@@ -1,0 +1,17 @@
+# Only on this mock-up's own branch: opens the page in Chromium and prints pictures. Publishes nothing, holds no key. Never merge.
+name: Look at the tips mock-up
+on:
+  push:
+    branches: [claude/project-thread-k5h7cy]
+permissions:
+  contents: read
+concurrency: { group: tips-look, cancel-in-progress: true }
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: pip install -q playwright==1.66.1 && playwright install --with-deps --only-shell chromium > /dev/null 2>&1
+      - run: python -B look.py
