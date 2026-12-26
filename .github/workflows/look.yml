@@ -14,4 +14,4 @@ jobs:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
       - run: pip install -q playwright==1.66.1 && playwright install --with-deps --only-shell chromium > /dev/null 2>&1
-      - run: for i in 0 1 2 3 4 5 6; do python -B look.py $i > "$RUNNER_TEMP/$i.txt" 2>&1 & done; python -B cause.py > "$RUNNER_TEMP/cause.txt" 2>&1; wait; cat "$RUNNER_TEMP"/*.txt
+      - run: python -B look.py

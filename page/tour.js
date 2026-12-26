@@ -1,5 +1,5 @@
 window.powdayTour = (() => {
-const CSS = "@font-face{font-family:\"Tour\";src:url(fonts/caveat-tour.woff2) format(\"woff2\");font-weight:700;font-display:swap}\n#tour{position:fixed;inset:0;z-index:70;color:#fff;--dim:#03121ed9;-webkit-user-select:none;user-select:none;pointer-events:none}\n#tour :is(button,.shade,.guard){pointer-events:auto}\n.art2{position:absolute;inset:0;width:100%;height:100%;stroke:none}\n.shade{fill:var(--dim);pointer-events:fill!important}.guard{fill:transparent;pointer-events:fill!important}\n#tour::after{content:\"\";position:absolute;inset:100% 0 auto;height:50vh;background:var(--dim)} \n.edge{stroke:#ffffff59;stroke-width:1.5}\n#tour .line,#tour .head{stroke:#fff;stroke-width:3.4}\n#tour .ring{stroke:var(--star);stroke-width:2.8}\n:is(#tour .line,#tour .head,#tour .ring){stroke-dasharray:1;animation:pen .42s .16s ease-out both}#tour .head{animation-duration:.16s;animation-delay:.54s}#tour .ring{animation-duration:.5s;animation-delay:.3s}\n@keyframes pen{from{stroke-dashoffset:1;opacity:0}12%{opacity:1}to{stroke-dashoffset:0}}\n.words{position:absolute;isolation:isolate;width:min(360px,calc(100vw - 36px));animation:words .3s .08s ease-out both}\n.words::before{content:\"\";position:absolute;z-index:-1;inset:-4px -10px;border-radius:22px;background:#03121ec7;box-shadow:0 0 14px 7px #03121ec7} \n.words h2{font:700 34px/1 \"Tour\",\"DM Sans\",sans-serif;letter-spacing:0;text-wrap:balance}\n.words p{margin-top:8px;font-size:17px;line-height:24px;color:#eaf4fb;text-wrap:pretty}\n@keyframes words{from{opacity:0;transform:translateY(6px)}}\n.turning :is(.words,.line,.head,.ring){animation:none!important;opacity:0}\n#tour .nav{position:absolute;display:flex;align-items:center;gap:14px;width:min(360px,calc(100vw - 36px))}\n#tour .nav button{height:46px;min-width:92px;padding:0 20px;border-radius:23px;font-size:16px;font-weight:700}\n#tour .prev{background:#0d2a3d;box-shadow:inset 0 0 0 1.5px #a9c3d4}#tour .prev:disabled{visibility:hidden}\n#tour .next{background:#fff;color:#08283f}\n#tour .count{flex:none;margin:auto;padding:3px 10px;border-radius:12px;background:#03121ec7;box-shadow:0 0 8px 4px #03121ec7;text-align:center;font-size:14px;font-weight:600;color:#cfe0ec;white-space:nowrap}\n#tour .end{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#0d2a3d;box-shadow:inset 0 0 0 1.5px #a9c3d4}\n#tour .end svg{stroke-width:1.9}\n#tour button:focus{outline:0}#tour.keys button:focus{outline:3px solid #ffc935;outline-offset:3px}\n@media(hover:hover){#tour .next:hover{background:#dcebf5}#tour :is(.prev,.end):hover{background:#1c4159}}\n@media(max-width:699px){#tour .nav{left:18px;right:18px;bottom:16px;width:auto}#tour .nav button{height:48px;min-width:104px}.words h2{font-size:32px}.words p{font-size:16.5px;line-height:23px}}\n\n.coming .art2,#tour.coming::after{animation:dim .55s ease-out both}.coming :is(.nav,.end){animation:dim .4s .35s ease-out both}.touring:has(.coming) #skiers{animation:dim .4s .2s ease-out both}\n.coming .words{animation-delay:.4s}#tour.coming .line{animation-delay:.55s}#tour.coming .head{animation-delay:.93s}\n@keyframes dim{from{opacity:0}}\n@media(prefers-reduced-motion:reduce){:is(#tour .line,#tour .head,#tour .ring),.words{animation:none!important}}\n#popup[open]:not(:modal){z-index:50}\n@media(max-width:399px) and (max-height:700px){.touring #skiers button>span:not(.n,.glyph){display:none}} \n@media(max-width:339px) and (max-height:600px){.words h2{font-size:28px}.words p{font-size:15.5px;line-height:21px}} \n@media(max-width:399px) and (max-height:600px){.touring #skiers button{padding-block:4px}.touring #skiers button .n{display:none}}";
+const CSS = "@font-face{font-family:\"Tour\";src:url(fonts/caveat-tour.woff2) format(\"woff2\");font-weight:700;font-display:swap}\n#tour{position:fixed;inset:0;z-index:70;color:#fff;--dim:#03121ed9;-webkit-user-select:none;user-select:none;pointer-events:none}\n#tour :is(button,.shade,.guard){pointer-events:auto}\n.art2{position:absolute;inset:0;width:100%;height:100%;stroke:none}\n.shade{fill:var(--dim);pointer-events:fill!important}.guard{fill:transparent;pointer-events:fill!important}\n#tourBelow{position:absolute;left:0;right:0;z-index:70;background:#03121ed9;pointer-events:none;animation:dim .55s ease-out both} \n.edge{stroke:#ffffff59;stroke-width:1.5}\n#tour .line,#tour .head{stroke:#fff;stroke-width:3.4}\n#tour .ring{stroke:var(--star);stroke-width:2.8}\n:is(#tour .line,#tour .head,#tour .ring){stroke-dasharray:1;animation:pen .42s .16s ease-out both}#tour .head{animation-duration:.16s;animation-delay:.54s}#tour .ring{animation-duration:.5s;animation-delay:.3s}\n@keyframes pen{from{stroke-dashoffset:1;opacity:0}12%{opacity:1}to{stroke-dashoffset:0}}\n.words{position:absolute;isolation:isolate;width:min(360px,calc(100vw - 36px));animation:words .3s .08s ease-out both}\n.words::before{content:\"\";position:absolute;z-index:-1;inset:-4px -10px;border-radius:22px;background:#03121ec7;box-shadow:0 0 14px 7px #03121ec7} \n.words h2{font:700 34px/1 \"Tour\",\"DM Sans\",sans-serif;letter-spacing:0;text-wrap:balance}\n.words p{margin-top:8px;font-size:17px;line-height:24px;color:#eaf4fb;text-wrap:pretty}\n@keyframes words{from{opacity:0;transform:translateY(6px)}}\n.turning :is(.words,.line,.head,.ring){animation:none!important;opacity:0}\n#tour .nav{position:absolute;display:flex;align-items:center;gap:14px;width:min(360px,calc(100vw - 36px))}\n#tour .nav button{height:46px;min-width:92px;padding:0 20px;border-radius:23px;font-size:16px;font-weight:700}\n#tour .prev{background:#0d2a3d;box-shadow:inset 0 0 0 1.5px #a9c3d4}#tour .prev:disabled{visibility:hidden}\n#tour .next{background:#fff;color:#08283f}\n#tour .count{flex:none;margin:auto;padding:3px 10px;border-radius:12px;background:#03121ec7;box-shadow:0 0 8px 4px #03121ec7;text-align:center;font-size:14px;font-weight:600;color:#cfe0ec;white-space:nowrap}\n#tour .end{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#0d2a3d;box-shadow:inset 0 0 0 1.5px #a9c3d4}\n#tour .end svg{stroke-width:1.9}\n#tour button:focus{outline:0}#tour.keys button:focus{outline:3px solid #ffc935;outline-offset:3px}\n@media(hover:hover){#tour .next:hover{background:#dcebf5}#tour :is(.prev,.end):hover{background:#1c4159}}\n@media(max-width:699px){#tour .nav{left:18px;right:18px;bottom:16px;width:auto}#tour .nav button{height:48px;min-width:104px}.words h2{font-size:32px}.words p{font-size:16.5px;line-height:23px}}\n\n.coming .art2{animation:dim .55s ease-out both}.coming :is(.nav,.end){animation:dim .4s .35s ease-out both}.touring:has(.coming) #skiers{animation:dim .4s .2s ease-out both}\n.coming .words{animation-delay:.4s}#tour.coming .line{animation-delay:.55s}#tour.coming .head{animation-delay:.93s}\n@keyframes dim{from{opacity:0}}\n@media(prefers-reduced-motion:reduce){:is(#tour .line,#tour .head,#tour .ring),.words{animation:none!important}}\n#popup[open]:not(:modal){z-index:50}\n@media(max-width:399px) and (max-height:700px){.touring #skiers button>span:not(.n,.glyph){display:none}} \n@media(max-width:339px) and (max-height:600px){.words h2{font-size:28px}.words p{font-size:15.5px;line-height:21px}} \n@media(max-width:399px) and (max-height:600px){.touring #skiers button{padding-block:4px}.touring #skiers button .n{display:none}}";
 
 const $ = id => document.getElementById(id);
 const still = matchMedia('(prefers-reduced-motion:reduce)');
@@ -85,7 +85,7 @@ function prepareTour() {
 }
 async function startTour(app, onEnd = () => {}) {
   if (now) return;
-  const el = document.createElement('div'), before = document.activeElement;
+  const el = document.createElement('div'), below = document.createElement('div'), before = document.activeElement;
   Object.assign(el, { id: 'tour', innerHTML: `<svg class="art2" aria-hidden="true"><path class="shade" fill-rule="evenodd"/><path class="guard"/><path class="edge"/></svg>
 <div class="words" aria-live="polite"><h2 id="tourTitle"></h2><p id="tourText"></p></div>
 <svg class="art2" aria-hidden="true"><path class="ring" pathLength="1"/><path class="line" pathLength="1"/><path class="head" pathLength="1"/></svg>
@@ -97,7 +97,11 @@ async function startTour(app, onEnd = () => {}) {
   now = { el, stop: end };
   scrollTo(0, 0);
   const letters = prepareTour();
-  document.body.append(el); el.classList.add('turning', 'coming'); document.body.classList.add('touring');
+  below.id = 'tourBelow'; document.body.append(below, el); under(); el.classList.add('turning', 'coming'); document.body.classList.add('touring');
+  function under() {
+    const top = scrollY + innerHeight, room = document.body.getBoundingClientRect().bottom + scrollY - top;
+    Object.assign(below.style, { top: `${top}px`, height: `${Math.max(0, Math.min(innerHeight / 2, room))}px` });
+  }
   function only(live) {
     for (const e of quieted) e.inert = false;
     quieted = [];
@@ -135,6 +139,7 @@ async function startTour(app, onEnd = () => {}) {
   function place(jump, calm) {
     const s = STOPS[i], phone = small();
     if (!s) return;
+    under();
     if (phone) nav.style.cssText = ''; // a window that was wide a moment ago
     if (s.row && !li?.isConnected) li = app.element(s.row(app));
     const high = words.offsetHeight + (phone ? 0 : nav.offsetHeight + 16);
@@ -199,7 +204,7 @@ async function startTour(app, onEnd = () => {}) {
     watch.disconnect(); cancelAnimationFrame(due); cancelAnimationFrame(moving);
     for (const [k, f] of Object.entries(on)) (k === 'resize' ? window : document).removeEventListener(k, f, true);
     for (const e of quieted) e.inert = false;
-    el.remove(); document.body.classList.remove('touring');
+    el.remove(); below.remove(); document.body.classList.remove('touring');
     await STOPS[i]?.done?.(app); app.moveOn();
     scrollTo(0, 0); app.paint();
     (before?.isConnected && before !== document.body ? before : $('skier')).focus({ preventScroll: true });
@@ -217,7 +222,8 @@ async function startTour(app, onEnd = () => {}) {
     },
     wheel: e => { if (!free(e) || Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.preventDefault(); },
     touchmove: e => { if (!free(e)) e.preventDefault(); },
-    resize: () => { if (low()) end(); else if (!busy) place(true); },
+    scroll: under,
+    resize: () => { if (low()) return end(); under(); if (!busy) place(true); },
     click: e => { // a view picked at the first stop shows behind the menu, which stays open
       if (STOPS[i]?.name === 'popup' && e.target.closest('#popup') && !e.target.closest('.hours')) return e.stopPropagation(); // it would close
       const b = STOPS[i]?.live === '#skiers' && e.target.closest('#skiers button');
