@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-build="c7780cfbd552" data-tour="tour.js?v=2b0a57235690" data-regions="regions.js?v=bcf09dc1bf0a" data-feedback="feedback.js?v=ed3c223acbc7" data-picture="picture.js?v=ebc48321a990">
+<html lang="en" data-build="7da57119069f" data-tour="tour.js?v=2b0a57235690" data-regions="regions.js?v=bcf09dc1bf0a" data-feedback="feedback.js?v=ed3c223acbc7" data-picture="picture.js?v=ebc48321a990">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PowDay: tips</title>
-<meta name="claude:search" content="A clickable mock-up of a ski resort list on real forecast data that explains numbers like 4+7". A tap on a resort opens its popup, and a small bubble beside the first such number says what is there by 9 AM and what comes by 4 PM. It comes back until it was seen. A button at the foot starts over as a new visitor.">
+<meta name="claude:search" content="A clickable mock-up of a ski resort list on real forecast data that explains numbers like 4+7". A tap on a resort opens its popup, and a small bubble beside one such number says what is there by 9 AM and what comes by 4 PM. It comes in the first five popups and then stops. A button at the foot starts over.">
 <meta name="description" content="Where the next powder day is: snow by day, wind, drive time and percent open for each ski resort.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#061a2a" media="(prefers-color-scheme: dark)">
 <!-- A test address with a ZIP code in it (?zip=) sends nothing: the tag would put the whole address in each message, whatever it is told -->
@@ -2563,7 +2563,7 @@ list.addEventListener('click', e => {
   const r = cell.getBoundingClientRect(), y = e.detail ? e.clientY : r.top + r.height / 2; // Enter key has no tap point
   fitPopup(y - popup.offsetHeight / 2);
   const spot = state.view === 'pow' && e.detail && document.elementsFromPoint ? [...li.querySelectorAll('.spot')].findIndex(s => { const b = s.getBoundingClientRect(); return e.clientX >= b.left && e.clientX < b.right; }) : -1;
-  offerTip(spot < 0 || spot > 3 ? null : spot + dayOffset(rowOf(id).date ?? state.date, state.date));
+  offerTwo(spot < 0 || spot > 3 ? null : spot + dayOffset(rowOf(id).date ?? state.date, state.date));
 });
 popup.addEventListener('click', e => {
   if (e.target.closest('.x')) return popup.close();
@@ -2579,7 +2579,7 @@ popup.addEventListener('click', e => {
     fillPopup(popup.dataset.id); popup.querySelector('.roll')?.focus({ preventScroll: true });
   } else if (popView === 'pow' && e.detail && e.target.closest('.wk')) { // the hours go to that day too
     const day = [...popup.querySelectorAll('.col')].findIndex(c => { const r = c.getBoundingClientRect(); return e.clientX >= r.left && e.clientX < r.right; }), d = rowOf(popup.dataset.id).days[day];
-    if (d && parts(d) && hintWas !== day) hintOn(day, false);
+    if (d && parts(d) && hintWas !== day) hintOn(twoTip(day), false);
   } else if (moving && e.target.closest('.hours,.wk')) return; // the hours and the week move, and don't close it
   else popup.close();
 });
@@ -2639,42 +2639,40 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') unsay(); });
 addEventListener('scroll', () => { if (shown && !pressed) unsay(); }, { passive: true });
 document.addEventListener('contextmenu', e => { if (pressed || (e.pointerType === 'touch' && e.target.closest('#rows,.chips'))) e.preventDefault(); });
 document.addEventListener('click', e => { if (pressed) { e.preventDefault(); e.stopPropagation(); pressed = false; } }, true);
-const TIPS = `${CONFIG.storageKey}.tips`, READ = 4000, TIMES = 3;
-let hint = null, hintDue = 0, hintClock = 0, hintWas = null; // hint: {el, day, own}, own when it came by itself. hintWas: the day it was about when this press began
-let tips = (() => { try { return +(localStorage.getItem(TIPS) ?? 0); } catch { return TIMES; } })(); // how often it has come. TIMES: never again. Without storage it would never end, so it never comes by itself
-const setTips = n => { tips = n; try { localStorage.setItem(TIPS, n); } catch { /* fine */ } tipsMoved?.(); };
-let tipsMoved = null;
-const twoOf = day => { const d = rowOf(popup.dataset.id).days[day]; return d && parts(d)?.am ? d : null; };
-function putHint() { // under the day's inches, and as far from the 24-hour switch as its point allows
+const TIPS = `${CONFIG.storageKey}.tips`;
+let hint = null, hintDue = 0, hintMoved = null; // hint: {name, el, own, under, clear, about}. own: it came by itself
+let tips = (() => { try { return JSON.parse(localStorage.getItem(TIPS)) ?? {}; } catch { return null; } })(); // {name: times}. null where the browser keeps nothing: there it would never end, so none comes by itself
+function setTip(name, n) { tips = { ...tips, [name]: n }; try { localStorage.setItem(TIPS, JSON.stringify(tips)); } catch { /* fine */ } hintMoved?.(); }
+const owed = ({ name, times }) => !!tips && !((tips[name] ?? 0) >= times);
+function putHint() {
   if (!hint) return;
-  const about = popup.querySelectorAll('.col')[hint.day]?.querySelector('.amount'); if (!about) return hintOff();
-  const r = about.getBoundingClientRect(), box = popup.getBoundingClientRect(), roll = popup.querySelector('.roll')?.getBoundingClientRect(), w = hint.el.offsetWidth, mid = r.left + r.width / 2, least = box.left + 4, most = box.right - w - 4;
-  let x = mid - w / 2; if (roll && x + w > roll.left - 6) x = Math.min(x, Math.max(roll.left - 6 - w, mid - w + 17));
-  x = Math.max(least, Math.min(x, most));
+  const about = hint.under(); if (!about) return hintOff();
+  const r = about.getBoundingClientRect(), box = hint.el.parentElement === popup ? popup.getBoundingClientRect() : { left: 4, right: document.documentElement.clientWidth - 4 }, free = hint.clear?.()?.getBoundingClientRect(), w = hint.el.offsetWidth, mid = r.left + r.width / 2;
+  let x = mid - w / 2; if (free && x + w > free.left - 6) x = Math.min(x, Math.max(free.left - 6 - w, mid - w + 17));
+  x = Math.max(box.left + 4, Math.min(x, box.right - w - 4));
   Object.assign(hint.el.style, { left: `${x}px`, top: `${r.bottom + 6}px` }); hint.el.style.setProperty('--tip', `${Math.max(14, Math.min(mid - x, w - 14))}px`);
 }
-function hintOn(day, own) {
+function hintOn(tip, own) {
   hintOff();
-  const el = Object.assign(document.createElement('div'), { id: 'hint', className: own ? 'first' : '', innerHTML: partsHTML(twoOf(day) ?? rowOf(popup.dataset.id).days[day], day === 0) }); el.setAttribute('role', 'status');
-  popup.append(el); hint = { el, day, own }; putHint();
-  if (!own) return setTips(TIMES); // they asked for it
-  setTips(tips + 1);
-  let on = 0; hintClock = setInterval(() => { if (!document.hidden && (on += 250) >= READ) { clearInterval(hintClock); setTips(TIMES); } }, 250);
+  const el = Object.assign(document.createElement('div'), { id: 'hint', className: own ? 'first' : '', innerHTML: tip.words() }); el.setAttribute('role', 'status');
+  (popup.open ? popup : document.body).append(el); hint = { ...tip, el, own }; putHint();
+  if (own) setTip(tip.name, (tips[tip.name] ?? 0) + 1);
 }
-function hintOff() { clearTimeout(hintDue); clearInterval(hintClock); hint?.el.remove(); hint = null; }
+function hintOff() { clearTimeout(hintDue); hint?.el.remove(); hint = null; }
+function offerTip(kind, find) { clearTimeout(hintDue); if (owed(kind)) hintDue = setTimeout(() => { if (hint || touring() || telling() || document.hidden) return; const tip = find(); if (tip) hintOn(tip, true); }, 500); }
+let hintWas = null; // what it was about when this press began, so a second press only puts it away
+document.addEventListener('pointerdown', e => { hintWas = hint?.about ?? null; if (hint ? !hint.el.contains(e.target) : hintDue) hintOff(); }, true);
+document.addEventListener('click', e => { if (hint?.el.contains(e.target)) { e.stopImmediatePropagation(); e.preventDefault(); hintOff(); } }, true);
+popup.addEventListener('close', hintOff); popup.addEventListener('scroll', putHint, { passive: true }); addEventListener('resize', putHint);
+const TWO = { name: 'two', times: 5 };
+const twoOf = day => { const d = rowOf(popup.dataset.id).days[day]; return d && parts(d)?.am ? d : null; };
+const twoTip = day => ({ ...TWO, about: day, words: () => partsHTML(rowOf(popup.dataset.id).days[day], day === 0), under: () => popup.querySelectorAll('.col')[day]?.querySelector('.amount'), clear: () => popup.querySelector('.roll') });
 function tipDay(pressed) {
   const line = [...popup.querySelectorAll('.sure>p')].findIndex(p => p.className === 'on');
   return [pressed, line, 1, 2, 3, 4, 5, 6, 7, 0].find(i => i != null && i >= 0 && twoOf(i)) ?? null;
 }
-function offerTip(pressed) {
-  clearTimeout(hintDue);
-  if (tips >= TIMES || popView !== 'pow' || touring() || telling()) return;
-  hintDue = setTimeout(() => { if (!popup.open || hint || touring() || telling()) return; const day = tipDay(pressed); if (day != null) hintOn(day, true); }, 500);
-}
-function hintTo(day) { if (!hint?.own || hint.day === day) return; if (!twoOf(day)) return hintOff(); hint.day = day; hint.el.innerHTML = partsHTML(twoOf(day), day === 0); putHint(); }
-document.addEventListener('pointerdown', e => { hintWas = hint?.day ?? null; if (hint && !hint.el.contains(e.target)) hintOff(); else if (!hint) clearTimeout(hintDue); }, true);
-popup.addEventListener('click', e => { if (hint?.el.contains(e.target)) { e.stopImmediatePropagation(); setTips(TIMES); hintOff(); } }, true);
-popup.addEventListener('close', hintOff); popup.addEventListener('scroll', putHint, { passive: true }); addEventListener('resize', putHint);
+const offerTwo = pressed => offerTip(TWO, () => { const day = popup.open && popView === 'pow' ? tipDay(pressed) : null; return day == null ? null : twoTip(day); });
+function hintTo(day) { if (hint?.name !== 'two' || !hint.own || hint.about === day) return; if (!twoOf(day)) return hintOff(); Object.assign(hint, twoTip(day)); hint.el.innerHTML = hint.words(); putHint(); }
 const LOOK = 12; // the example resort is one of the first few, so the list doesn't run off to find one
 const soon = (work, ms) => Promise.race([work, new Promise(r => setTimeout(r, ms))]);
 const touring = () => !!window.powdayTour?.touring();
@@ -2762,8 +2760,8 @@ if (back) { $('search').value = back.search; $('howto').open = back.howto; }
 document.head.insertAdjacentHTML('beforeend', `<style>${sunStyles()}${cloudStyles()}</style>`); document.body.insertAdjacentHTML('beforeend', trailsHTML());
 dress(); if (eight()) waiting();
 {
-  const say_ = tipsMoved = () => { $('says').textContent = !tips ? 'New visitor: open any resort' : tips >= TIMES ? 'Seen: it only comes on a tap on a number like 4+7"' : `Shown ${tips === 1 ? 'once' : 'twice'}, not long enough: it comes back`; };
-  say_(); $('again').addEventListener('click', () => { hintOff(); setTips(0); });
+  const count = hintMoved = () => { const n = tips?.two ?? 0; $('says').textContent = !n ? 'New visitor: open any resort' : n < TWO.times ? `Shown ${n} of ${TWO.times} times` : `Shown ${TWO.times} times, so it stops. Tap a number like 4+7" in a popup to see it`; };
+  count(); $('again').addEventListener('click', () => { hintOff(); setTip('two', 0); });
 }
 check();
 document.fonts?.ready.then(() => { if (state.order.length) paint(true); }); // until its font is there, a report's words can take more lines

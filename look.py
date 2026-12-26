@@ -25,7 +25,7 @@ HINT = """() => { const h = document.getElementById('hint'); if (!h) return null
 SAYS = "() => document.getElementById('says').innerText"; OPEN = "() => document.getElementById('popup').open"
 def tap(g, w, x, y): (g.touchscreen.tap if w < 700 else g.mouse.click)(x, y)
 SPOT = "([name, i]) => { const li = [...document.querySelectorAll('#rows li')].find(l => l.innerText.includes(name)); if (!li) return null; const r = li.querySelectorAll('.spot')[i].getBoundingClientRect(); return [r.left + r.width / 2, r.bottom - 6]; }"
-def go(g, w, name, i=2): tap(g, w, *g.evaluate(SPOT, [name, i])); g.wait_for_timeout(1300)
+def go(g, w, name, i=2): g.evaluate("n => [...document.querySelectorAll('#rows li')].find(l => l.innerText.includes(n)).scrollIntoView({ block: 'center' })", name); g.wait_for_timeout(120); tap(g, w, *g.evaluate(SPOT, [name, i])); g.wait_for_timeout(1300)
 def shut(g): g.locator("#popup .x").click(); g.wait_for_timeout(200)
 def good(tag, s, u='"', most=40):
     if not s: return ok(tag + " bubble is there", False)
@@ -34,14 +34,15 @@ def good(tag, s, u='"', most=40):
 def run(b, w, h, theme="dark"):
     tag = f"{w}{theme[0]}"; x, g = visit(b, w, h, theme); g.wait_for_timeout(1800); ok(tag + " none in the list", g.evaluate(HINT) is None); g.evaluate("scrollBy(0, 40)"); g.wait_for_timeout(1800); ok(tag + " none after a scroll", g.evaluate(HINT) is None)
     tap(g, w, *g.evaluate(SPOT, ["Crystal Mountain", 2])); g.wait_for_timeout(300); ok(tag + " not at once", g.evaluate(OPEN) and g.evaluate(HINT) is None); g.wait_for_timeout(1000); s = g.evaluate(HINT); good(tag, s); ok(tag + " by itself", s and s["own"] == "first"); pic(g, f"{tag}-first")
-    shut(g); ok(tag + " put away early comes back", "once" in g.evaluate(SAYS), g.evaluate(SAYS)); ok(tag + " gone with the popup", g.evaluate(HINT) is None)
-    go(g, w, "Stevens Pass", 1); s = g.evaluate(HINT); good(tag + " second", s); ok(tag + " the pressed day", s and s["day"] == 1, s); shut(g); go(g, w, "Mt. Baker", 2); s = g.evaluate(HINT); good(tag + " third", s); ok(tag + " Baker's pressed Sunday", s and s["day"] == 2, s)
-    g.wait_for_timeout(300); shut(g); go(g, w, "Stevens Pass", 1); ok(tag + " three times at most", g.evaluate(HINT) is None and "Seen" in g.evaluate(SAYS))
+    ok(tag + " only one bubble", g.evaluate("document.querySelectorAll('#hint').length") == 1); g.wait_for_timeout(4500); ok(tag + " it stays", g.evaluate(HINT)); shut(g); ok(tag + " gone with the popup, counted once", g.evaluate(HINT) is None and "1 of 5" in g.evaluate(SAYS), g.evaluate(SAYS))
+    go(g, w, "Stevens Pass", 1); s = g.evaluate(HINT); good(tag + " second", s); ok(tag + " the pressed day", s and s["day"] == 1, s)
+    tap(g, w, (s["box"][0] + s["box"][2]) / 2, (s["box"][1] + s["box"][3]) / 2); g.wait_for_timeout(1500); ok(tag + " a tap on it closes it for this popup", g.evaluate(HINT) is None and g.evaluate(OPEN)); shut(g)
+    go(g, w, "Mt. Baker", 2); s = g.evaluate(HINT); good(tag + " third", s); ok(tag + " Baker's pressed Sunday, though Saturday has one too", s and s["day"] == 2, s); shut(g)
+    tap(g, w, *g.evaluate(SPOT, ["Crystal Mountain", 1])); g.wait_for_timeout(150); shut(g); g.wait_for_timeout(700); ok(tag + " a popup closed at once doesn't count", "3 of 5" in g.evaluate(SAYS) and g.evaluate(HINT) is None, g.evaluate(SAYS))
+    go(g, w, "Stevens Pass", 1); ok(tag + " fourth", g.evaluate(HINT)); r = g.evaluate("() => { const r = document.querySelectorAll('#popup .col')[1].getBoundingClientRect(); return [r.left + r.width / 2, r.top + 14]; }"); tap(g, w, *r); g.wait_for_timeout(200); ok(tag + " a tap on its number puts it away", g.evaluate(HINT) is None); shut(g); g.close()
+    x, g = visit(b, w, h, x=x); ok(tag + " the count stays for the next visit", "4 of 5" in g.evaluate(SAYS), g.evaluate(SAYS)); go(g, w, "Crystal Mountain"); good(tag + " fifth", g.evaluate(HINT)); shut(g)
+    go(g, w, "Stevens Pass", 1); ok(tag + " none in the sixth", g.evaluate(HINT) is None and "stops" in g.evaluate(SAYS))
     r = g.evaluate("() => { const r = document.querySelectorAll('#popup .col')[1].getBoundingClientRect(); return [r.left + r.width / 2, r.top + 14]; }"); tap(g, w, *r); g.wait_for_timeout(1200); s = g.evaluate(HINT); good(tag + " on a tap", s); ok(tag + " asked for", s and s["own"] == ""); tap(g, w, *r); g.wait_for_timeout(200); ok(tag + " a second tap puts it away", g.evaluate(HINT) is None and g.evaluate(OPEN)); shut(g)
-    # seen after 4 seconds, or by a tap on it
-    g.evaluate("document.getElementById('again').click()"); go(g, w, "Crystal Mountain"); g.wait_for_timeout(1500); ok(tag + " not seen yet", "once" in g.evaluate(SAYS)); g.wait_for_timeout(2600); ok(tag + " seen after 4 seconds, and stays", "Seen" in g.evaluate(SAYS) and g.evaluate(HINT)); shut(g); go(g, w, "Stevens Pass"); ok(tag + " not again", g.evaluate(HINT) is None); shut(g)
-    g.evaluate("document.getElementById('again').click()"); go(g, w, "Crystal Mountain"); s = g.evaluate(HINT); tap(g, w, (s["box"][0] + s["box"][2]) / 2, (s["box"][1] + s["box"][3]) / 2); g.wait_for_timeout(200); ok(tag + " a tap on it: seen, popup stays", "Seen" in g.evaluate(SAYS) and g.evaluate(HINT) is None and g.evaluate(OPEN)); g.close()
-    x, g = visit(b, w, h, x=x); go(g, w, "Crystal Mountain"); ok(tag + " not in the next visit", g.evaluate(HINT) is None); shut(g)
     # the hours move by themselves while it stands: it goes along, or away
     g.evaluate("document.getElementById('again').click()"); go(g, w, "Mt. Baker", 1); d = []
     for k in range(12): g.evaluate("document.querySelector('#popup .scr').scrollLeft += 160"); g.wait_for_timeout(120); s = g.evaluate(HINT); d.append(s and [s["day"], s["amount"]])
