@@ -135,8 +135,17 @@ def w_below(p):
         p.fresh(True); p.go("?zip=98103#powday"); time.sleep(2.5)
         p.say("below", name, p.js("(() => { try { document.head.insertAdjacentHTML('beforeend', '<style>' + " + json.dumps(css) + " + '</style>'); " + run + " const a = getComputedStyle(document.querySelector('#tour'), '::after'); return [innerHeight, a.content, a.top, a.height, a.backgroundColor, document.documentElement.scrollHeight]; } catch (e) { return String(e); } })()")); p.look(name + "-step1", False)
         r = p.rect("#tour .next"); p.press(r[0] + r[2] / 2, r[1] + r[3] / 2); time.sleep(1.4); p.look(name + "-step2", False)
+def w_strip(p):
+    """The way that works at the bottom, on every step in light and dark, with a thin line at the top edge so the clock's bar goes dark too"""
+    css = BELOW["1-strip-in-the-page"][0] + "#tourTop{position:fixed;top:0;left:0;right:0;height:6px;z-index:69;pointer-events:none;background:color-mix(in srgb,#03121e 85%,var(--bg))}"
+    run = BELOW["1-strip-in-the-page"][1] + " const t = document.createElement('div'); t.id = 'tourTop'; document.body.append(t);"
+    for color, most in (("light", 7), ("dark", 2)):
+        p.dark(color == "dark"); p.fresh(True); p.go("?zip=98103#powday"); time.sleep(2.5); n = p.js("document.documentElement.scrollHeight")
+        p.say(color, p.js("(() => { try { document.head.insertAdjacentHTML('beforeend', '<style>' + " + json.dumps(css) + " + '</style>'); " + run + " return document.documentElement.scrollHeight; } catch (e) { return String(e); } })()"), "high, before", n); p.look(f"strip-{color}-1", False)
+        for i in range(2, most + 1):
+            r = p.rect("#tour .next"); p.press(r[0] + r[2] / 2, r[1] + r[3] / 2); time.sleep(1.4); p.look(f"strip-{color}-{i}", False); p.say(color, i, "list at", p.y(), "strip from", p.js("Math.round(document.querySelector('#tourBelow').getBoundingClientRect().top)"), "of", p.js("innerHeight"))
 VISITORS = {
- "below": dict(dark=False, steps=[w_below]), "why": dict(steps=[w_feedback]), "live": dict(dark=False, steps=[w_tour, w_live]),
+ "strip": dict(dark=False, steps=[w_strip]), "below": dict(dark=False, steps=[w_below]), "why": dict(steps=[w_feedback]), "live": dict(dark=False, steps=[w_tour, w_live]),
  "seattle": dict(steps=[s_list, s_headlines, s_popup, s_hold, s_map]),
  "boston": dict(dark=False, zone="America/New_York", first=True, steps=[b_first, b_tour, b_bluebird, b_region, b_search]),
  "denver": dict(zone="America/Denver", steps=[d_list, d_popup, d_pass, d_turn, d_map]),
