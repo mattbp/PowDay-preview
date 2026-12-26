@@ -43,7 +43,11 @@ class Device:
     def down(s): w, h = s.js("[innerWidth, innerHeight]"); s.drag(w / 2, h * .72, w / 2, h * .2); time.sleep(1)
     def hold(s, sel, nth=0): s.js(f"document.querySelectorAll({json.dumps(sel)})[{nth}]?.scrollIntoView({{ block: 'center' }})"); time.sleep(.5); r = s.rect(sel, nth); s.held(r[0] + r[2] * .3, r[1] + r[3] / 2)
     def y(s): return s.js("Math.round(scrollY)")
-    def persona(s, name): s.tap("#skier"); s.js(f"[...document.querySelectorAll('#skiers button')].forEach(b => {{ if (b.innerText.includes({json.dumps(name)})) b.id = 'pickOne'; }})"); s.tap("#pickOne"); s.js("document.querySelector('#pickOne')?.removeAttribute('id')")
+    def persona(s, name):
+        for _ in range(3):
+            if s.js("!document.querySelector('#skiers').hidden"): break
+            s.tap("#skier")
+        s.js(f"[...document.querySelectorAll('#skiers button')].forEach(b => {{ if (b.innerText.includes({json.dumps(name)})) b.id = 'pickOne'; }})"); s.tap("#pickOne"); s.js("document.querySelector('#pickOne')?.removeAttribute('id')")
     def close(s): s.js("document.querySelectorAll('dialog[open]').forEach(d => d.close())"); time.sleep(.5)
     def visit(s, name):
         v = visitors()[name]; s.who, s.n, s.clumsy, t = name, 0, 0, time.time(); s.say("visits on", s.about())

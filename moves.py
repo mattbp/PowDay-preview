@@ -36,7 +36,7 @@ def day(p, nth=0): p.hold(ROW + " .snow", nth); p.look("presses-a-day"); p.close
 @move
 def search(p, words, clear=True):
     """types it as they'd write it, mistakes and all"""
-    p.js("scrollTo(0, 0)"); p.js("document.querySelector('#search').value = ''"); p.tap("#search"); p.keys(words); time.sleep(1.6); p.names(f"searched '{words}'"); state(p, f"searched '{words}'"); p.look("search-" + "".join(c for c in words if c.isalnum())[:14])
+    p.js("scrollTo(0, 0)"); p.js("document.querySelector('#search').value = ''"); p.tap("#search"); p.keys(words) if words else p.js("document.querySelector('#search').dispatchEvent(new Event('input', { bubbles: true }))"); time.sleep(1.6); p.names(f"searched '{words}'"); state(p, f"searched '{words}'"); p.look("search-" + "".join(c for c in words if c.isalnum())[:14])
     if clear: p.js("(() => { const e = document.querySelector('#search'); e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); e.blur(); })()"); time.sleep(1)
 @move
 def kind(p, name):
@@ -58,7 +58,7 @@ def passes(p, *ids):
 @move
 def star(p, *nths):
     for n in nths: p.tap(ROW + " .star", n)
-    p.look("starred"); p.text("starred", "#rows>li [aria-pressed=true]", 200)
+    p.look("starred"); p.say("starred", p.js("[...document.querySelectorAll('#rows>li .star[aria-pressed=true]')].map(e => e.getAttribute('aria-label')).join(' / ')"))
 @move
 def sort(p, value): p.js("scrollTo(0, 0)"); p.js(f"(() => {{ const e = document.querySelector('#sort'); e.value = {json.dumps(value)}; e.dispatchEvent(new Event('change', {{ bubbles: true }})); }})()"); time.sleep(1.5); p.names("sorted by " + value); p.look("sorted-" + value)
 @move
