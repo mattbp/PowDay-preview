@@ -125,4 +125,4 @@ def number(p, n=1):
     """in an open popup, taps a day's number to ask what it means"""
     p.tap("#popup .col .amount", n); time.sleep(.6); tip(p, "after a tap on a number"); p.look("taps-a-number")
 @move
-def tips(p, on=False): p.js("scrollTo(0, 0)"); p.tap("#skier"); p.tap("#skiers .gear"); p.look("settings"); p.tap(f"#skiers [data-tips={'On' if on else 'Off'}]"); p.look("tips-" + ("on" if on else "off")); p.tap("#skier"); p.say("tips are kept as", p.js("JSON.parse(localStorage.getItem('powday.v1'))?.tips"), "shown so far", p.js("localStorage.getItem('powday.v1.tips')"))
+def tips(p, on=False): p.tap("#popup .x") if p.js("!!document.querySelector('#popup[open]')") else None; p.js("scrollTo(0, 0)"); p.tap("#skier"); p.tap("#skiers .gear"); p.look("settings"); p.tap(f"#skiers [data-tips={'On' if on else 'Off'}]"); p.look("tips-" + ("on" if on else "off")); p.tap("#skier"); p.say("tips are kept as", p.js("JSON.parse(localStorage.getItem('powday.v1'))?.tips"), "shown so far", p.js("localStorage.getItem('powday.v1.tips')"))
