@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="69d5029beeae" data-tour="tour.js?v=2b0a57235690" data-regions="regions.js?v=bcf09dc1bf0a" data-feedback="feedback.js?v=ed3c223acbc7" data-picture="picture.js?v=ebc48321a990">
+<html lang="en" data-build="81ca6b515c1a" data-tour="tour.js?v=2b0a57235690" data-regions="regions.js?v=bcf09dc1bf0a" data-feedback="feedback.js?v=ed3c223acbc7" data-picture="picture.js?v=ebc48321a990">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2716,7 +2716,7 @@ async function showAround() {
     const tour = await loadTour();
     if (!tour.roomForTour()) return upright.addEventListener('change', showAround, { once: true }); // a phone on its side
     if (touring()) return;
-    toured(); invite(false);
+    toured(); invite(false); moved = false; // a tip waits until they use the page themselves
     if (!state.sky) freshSky(); // for the counts in the menu
     const kept = { onlyFavorites: saved.onlyFavorites, onlySmall: saved.onlySmall, onlyHeadlines: saved.onlyHeadlines }, typed = $('search').value, { sort } = state, region = area?.now(), narrow = typed || sort || region || Object.values(kept).includes(true);
     if (narrow) { Object.assign(saved, { onlyFavorites: false, onlySmall: false, onlyHeadlines: false }); $('search').value = ''; state.sort = null; area?.set(null); show(); }
