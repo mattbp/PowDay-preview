@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="2ad8ad797dd0" data-tour="tour.js?v=2b0a57235690" data-regions="regions.js?v=bcf09dc1bf0a" data-feedback="feedback.js?v=ed3c223acbc7" data-picture="picture.js?v=ebc48321a990">
+<html lang="en" data-build="69d5029beeae" data-tour="tour.js?v=2b0a57235690" data-regions="regions.js?v=bcf09dc1bf0a" data-feedback="feedback.js?v=ed3c223acbc7" data-picture="picture.js?v=ebc48321a990">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1728,8 +1728,8 @@ function partsHTML(d, today = false) {
   const p = parts(d), u = snowUnit(), seen = today && wasSeen(d);
   if (p) return (p.am && said('dark', `${p.am}${u} ${seen ? 'reported' : 'by 9 AM'}`)) + said('light', p.am ? `${p.pm}${u} more by 4 PM` : `${p.pm}${u} from 9 AM to 4 PM`);
   if (d?.lo == null || d.gone || partly(d)) return '';
-  if (d.hi === 0) return 'No new snow';
-  return said('dark', seen ? `${range(d.report ?? d)} reported` : amount(d).includes('–') || !(d.pm < .5) ? `${range(d)} by 4 PM` : `${range(d)}, all by 9 AM`);
+  if (d.hi === 0) return seen ? 'No new snow reported' : 'No new snow';
+  return said('dark', seen ? `${range(d.report ?? d)} reported` : amount(d).includes('–') || d.hi < 1 || !(d.pm < .5) ? `${range(d)} by 4 PM` : `${range(d)} by 9 AM`);
 }
 const partLines = (row, on) => `<div class="parts">${row.days.map((d, i) => `<p style="--at:${i}"${i === on ? ' class="on"' : ''}><b>${dayName(row.date, i).slice(0, 3)}</b> ${partsHTML(d, i === 0)}</p>`).join('')}</div>`;
 const showPart = (popup, day) => popup.querySelectorAll('.parts>p').forEach((p, i) => p.classList.toggle('on', i === day));
@@ -2551,6 +2551,7 @@ function fillPopup(id) {
   const part = popup.dataset.part || (tappedDay ?? partDay(row, powDays(row)));
   $('popupBody').innerHTML = pow ? popupHTML(row, state.resorts[id], state.date, h ? hoursHTML(h, row) : waits ? waitingHTML : '', { ...extrasOf(row, file), counted: countedText(file?.lastCount), said: CONFIG.tipLook === 1 && row.date != null && row.days[0].ski ? partLines(row, +part) : '', sure: lines ? lines.html : waits ? waitingLine : confidentLine(row, confidentOf(row, state.resorts[id], file)) }) : skyPopupHTML(weekFor(id, popView), row, state.resorts[id], state.date, extrasOf(row, file));
   fitPopup();
+  if (CONFIG.tipLook === 1 && lines && !same && tappedDay != null || popup.dataset.part && lines) showLine(popup, +part); // both lines are about the day that was tapped
   const line = { told: told || lines?.day == null, inView: day => { showLine(popup, day); if (popup.dataset.part !== `${day}`) { popup.dataset.part = day; showPart(popup, day); } } };
   if (h) { if (popup.open) moving = runHours(popup, h, row.date, was, line); else ready = () => { moving = runHours(popup, h, row.date, null, line); }; }
   if (!current && row.date != null) readReport(id).then(() => { if (popup.open && popup.dataset.shown === `${popView} ${id}`) fillPopup(id); });
@@ -2676,7 +2677,8 @@ function offerTip() {
 }
 const waitTip = () => { clearTimeout(hintDue); if (!tipped) hintDue = setTimeout(offerTip, 1500); };
 const doneTip = () => { if (hintKey === 'tip' && Date.now() - hintAt > 1500) learned(); };
-addEventListener('scroll', () => { if (!touring()) moved = true; if (hint && Date.now() - hintAt > 150) { doneTip(); hintOff(); } waitTip(); }, { passive: true });
+for (const type of ['wheel', 'touchmove', 'keydown']) addEventListener(type, () => { if (!touring()) moved = true; }, { passive: true, capture: true }); // their own move, not one that the page or the tour makes
+addEventListener('scroll', () => { if (hint && Date.now() - hintAt > 150) { doneTip(); hintOff(); } waitTip(); }, { passive: true });
 let hintWas = null; // what the bubble was about when this tap began
 document.addEventListener('pointerdown', e => { if (!touring()) moved = true; hintWas = hintKey; if (hint) { if (hintKey === 'tip') learned(); if (!hint.contains(e.target)) hintOff(); } waitTip(); }, true);
 document.addEventListener('click', e => { if (hint?.contains(e.target)) { e.preventDefault(); e.stopPropagation(); hintOff(); } }, true);
