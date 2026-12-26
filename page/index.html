@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="312f9cbe49c4" data-tour="tour.js?v=2b0a57235690" data-regions="regions.js?v=bcf09dc1bf0a" data-feedback="feedback.js?v=ed3c223acbc7" data-picture="picture.js?v=ebc48321a990">
+<html lang="en" data-build="950b7dbe3fdc" data-tour="tour.js?v=2b0a57235690" data-regions="regions.js?v=bcf09dc1bf0a" data-feedback="feedback.js?v=ed3c223acbc7" data-picture="picture.js?v=ebc48321a990">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2673,7 +2673,7 @@ function tipDay(pressed) {
   return [pressed, line, 1, 2, 3, 4, 5, 6, 7, 0].find(i => i != null && i >= 0 && twoOf(i)) ?? null;
 }
 const offerTwo = pressed => offerTip(TWO, () => { const day = popup.open && popView === 'pow' ? tipDay(pressed) : null; return day == null ? null : twoTip(day); });
-function hintTo(day) { if (hint?.name !== 'two' || !hint.own || hint.about === day) return; if (!twoOf(day)) return hintOff(); Object.assign(hint, twoTip(day)); hint.el.innerHTML = hint.words(); putHint(); }
+function hintTo(day) { if (hint?.name !== 'two' || !hint.own || hint.about === day || !twoOf(day)) return; Object.assign(hint, twoTip(day)); hint.el.innerHTML = hint.words(); putHint(); }
 const LOOK = 12; // the example resort is one of the first few, so the list doesn't run off to find one
 const soon = (work, ms) => Promise.race([work, new Promise(r => setTimeout(r, ms))]);
 const touring = () => !!window.powdayTour?.touring();

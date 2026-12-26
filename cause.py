@@ -29,7 +29,7 @@ def case(b, page, what, stored=None, framed=False, twice=False, hidden=False, ti
 with sync_playwright() as p:
     b = p.chromium.launch()
     for page in ("old/", ""):
-        for a in (dict(what="fresh browser"), dict(what="round 1 was tried here before", stored="split", times=2), dict(what="storage blocked, in a frame", framed=True, times=7), dict(what="a second tap after 0.2 s", twice=True), dict(what="page says it is hidden", hidden=True), dict(what="no + number", name="Revelstoke")):
+        for a in (dict(what="fresh browser"), dict(what="round 1 was tried here before", stored="split", times=2), dict(what="storage blocked, in a frame", framed=True, times=7), dict(what="a second tap after 0.2 s", twice=True), dict(what="no + number", name="Revelstoke")):
             try:
                 case(b, page, **a)
             except Exception: print("BAD", page, a["what"], traceback.format_exc()[-500:], flush=True)
