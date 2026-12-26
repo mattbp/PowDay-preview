@@ -91,6 +91,18 @@ def w_moves(p):
         for w in ("beach mo", "crystal", "beech"):
             p.go("?zip=98103#powday"); p.js(LOG); p.js(change); p.tap("#search"); time.sleep(2); a = p.js(see); p.keys(w); time.sleep(2); b = p.js(see); p.say("MOVES", name, w, "| tapped", json.dumps(a), "| typed", json.dumps(b)); p.say("LOG", name, w, json.dumps(p.js("scrolls")))
         p.look(name, False)
+def w_fingers(p):
+    """Does the search box stay when a visitor taps the phone's own keys, so the keyboard never leaves (#311)? Also with the fix of Dec 26 taken out"""
+    see = "(() => { const r = document.querySelector('#search').getBoundingClientRect(), v = visualViewport; return { list: Math.round(scrollY), seenFrom: Math.round(v.offsetTop), seen: Math.round(v.height), page: document.documentElement.scrollHeight, boxSeenAt: Math.round(r.top - v.offsetTop), typed: document.querySelector('#search').value, rows: document.querySelectorAll('#rows>li').length }; })()"
+    kind = getattr(p, "fingers", p.keys); p.dark(False); time.sleep(4)
+    def one(name, w):
+        p.tap("#search"); time.sleep(2); a = p.js(see); kind(w); time.sleep(1.5); b = p.js(see); p.say("FINGERS", name, w, "| tapped", json.dumps(a), "| typed", json.dumps(b)); p.say("LOG", name, w, json.dumps([x for x in p.js("scrolls") if x[1] not in ("keydown",)]))
+    for name, change in (("live", "1"), ("without-the-fix", "document.head.insertAdjacentHTML('beforeend', '<style>body{min-height:0!important}</style>')")):
+        for n, w in enumerate(("beach mo", "crystal", "alpental night", "zz", "beech", "crystal")):
+            p.go("?zip=98103#powday"); p.js(LOG); p.js(change); one(name, w)
+            if n < 2: p.look(name + "-" + str(n + 1), False)
+            if n == 1: # puts the keyboard away and taps the box again, twice
+                for again in ("back-1", "back-2"): p.js("document.activeElement.blur()"); time.sleep(2); p.say("AWAY", name, json.dumps(p.js(see))); p.js("(document.querySelector('#search').value = '', document.querySelector('#search').dispatchEvent(new Event('input', { bubbles: true })))"); one(name + "-" + again, w)
 def w_clock(p):
     """the clock's bar 2, 5 and 15 seconds after the tour closes, with the line at the top edge and without it (#286)"""
     p.dark(False); time.sleep(6)
@@ -127,5 +139,5 @@ def same_days(p):
     for n in (1, 2): p.tap("#popup .arr.r"); time.sleep(.8); same_look(p, f"arrow-{n}", "#popup", "#popup .arr.r", "#popup .sure", "#popup .blow", "#popup .heat", top=False)
 CHECKS = {
  "same": dict(dark=False, first=True, at=(47.66, -122.34), country="US", steps=[same_tour, same_kinds, same_popup, same_region, same_menus, same_tip, same_feedback, same_dark, same_days]),
- "moves": dict(dark=False, steps=[w_moves]), "found": dict(dark=False, steps=[w_found]), "glance": dict(dark=False, steps=[w_search, w_clock]), "live": dict(dark=False, steps=[w_tour, w_live]), "why": dict(steps=[w_feedback]), "last": dict(dark=False, steps=[w_tour, w_top]), "strip": dict(dark=False, steps=[w_strip]), "below": dict(dark=False, steps=[w_below]),
+ "fingers": dict(dark=False, steps=[w_fingers]), "moves": dict(dark=False, steps=[w_moves]), "found": dict(dark=False, steps=[w_found]), "glance": dict(dark=False, steps=[w_search, w_clock]), "live": dict(dark=False, steps=[w_tour, w_live]), "why": dict(steps=[w_feedback]), "last": dict(dark=False, steps=[w_tour, w_top]), "strip": dict(dark=False, steps=[w_strip]), "below": dict(dark=False, steps=[w_below]),
 }

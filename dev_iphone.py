@@ -48,7 +48,13 @@ class IPhone(Device):
         finally: http("POST", s.S + "/context", {"name": s.web})
     def turn(s, on): http("POST", s.S + "/orientation", {"orientation": "LANDSCAPE" if on else "PORTRAIT"}); time.sleep(2)
     def back(s): s.tap("#popup .x") # an iPhone has no Back button
-    def keys(s, t): s.do("keys", keys=list(t)); time.sleep(1)
+    def keys(s, t): s.do("keys", keys=list(t)); time.sleep(1) # as from a keyboard with a wire: the phone's own goes away and comes back at each letter
+    def fingers(s, t): # taps the phone's own keys, as a visitor does. Places read from pictures of an iPhone 17 upright
+        low = 7 if str(s.version).startswith("27") else 0
+        for c in t:
+            r, i = next(((r, row.index(c)) for r, row in enumerate(("qwertyuiop", "asdfghjkl", "zxcvbnm")) if c in row), (3, 0))
+            s.do("tap", x=[23.5, 42.3, 82, 201][r] + 39.5 * i, y=[612, 665, 718.5, 772][r] + low); time.sleep(.25)
+        time.sleep(1)
     def leave(s, seconds): s.do("backgroundApp", seconds=seconds); time.sleep(2)
     def ask(s, what):
         for n in range(3): # the phone asks for Safari, and then again for the page
@@ -59,7 +65,7 @@ class IPhone(Device):
         if not n: s.say("no question about the location")
     def shot(s):
         r = sim("io", UDID, "screenshot", "/tmp/shot.png")
-        if r.returncode: raise RuntimeError(r.stderr[:200])
+        if not r or r.returncode: raise RuntimeError(r.stderr[:200] if r else "no picture in 90 seconds")
         return open("/tmp/shot.png", "rb").read()
     def end(s): http("DELETE", s.S)
 make = IPhone
