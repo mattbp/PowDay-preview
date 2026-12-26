@@ -48,7 +48,10 @@ class IPhone(Device):
         finally: http("POST", s.S + "/context", {"name": s.web})
     def turn(s, on): http("POST", s.S + "/orientation", {"orientation": "LANDSCAPE" if on else "PORTRAIT"}); time.sleep(2)
     def back(s): s.tap("#popup .x") # an iPhone has no Back button
-    def keys(s, t): s.do("keys", keys=list(t)); time.sleep(1) # as from a keyboard with a wire: the phone's own goes away and comes back at each letter
+    def keys(s, t):
+        """Taps the phone's own keys where it can. The other way types as from a keyboard with a wire: the phone's own keyboard goes away and comes back at each letter, and Safari then moves the page. That made a fault that no visitor has (#311, Dec 26)"""
+        if t.replace(" ", "").isalpha() and t.isascii() and s.js("innerHeight - visualViewport.height > 150 && innerHeight > innerWidth"): return s.fingers(t.lower())
+        s.say("typed as from a wired keyboard, so a page that moves here is no finding"); s.do("keys", keys=list(t)); time.sleep(1)
     def fingers(s, t): # taps the phone's own keys, as a visitor does. Places read from pictures of an iPhone 17 upright
         low = 7 if str(s.version).startswith("27") else 0
         for c in t:

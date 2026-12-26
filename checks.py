@@ -94,7 +94,7 @@ def w_moves(p):
 def w_fingers(p):
     """Does the search box stay when a visitor taps the phone's own keys, so the keyboard never leaves (#311)? Also with the fix of Dec 26 taken out"""
     see = "(() => { const r = document.querySelector('#search').getBoundingClientRect(), v = visualViewport; return { list: Math.round(scrollY), seenFrom: Math.round(v.offsetTop), seen: Math.round(v.height), page: document.documentElement.scrollHeight, boxSeenAt: Math.round(r.top - v.offsetTop), typed: document.querySelector('#search').value, rows: document.querySelectorAll('#rows>li').length }; })()"
-    kind = getattr(p, "fingers", p.keys); p.dark(False); time.sleep(4)
+    kind = p.keys; p.dark(False); time.sleep(4)
     def one(name, w):
         p.tap("#search"); time.sleep(2); a = p.js(see); kind(w); time.sleep(1.5); b = p.js(see); p.say("FINGERS", name, w, "| tapped", json.dumps(a), "| typed", json.dumps(b)); p.say("LOG", name, w, json.dumps([x for x in p.js("scrolls") if x[1] not in ("keydown",)]))
     for name, change in (("live", "1"), ("without-the-fix", "document.head.insertAdjacentHTML('beforeend', '<style>body{min-height:0!important}</style>')")):
@@ -103,6 +103,19 @@ def w_fingers(p):
             if n < 2: p.look(name + "-" + str(n + 1), False)
             if n == 1: # puts the keyboard away and taps the box again, twice
                 for again in ("back-1", "back-2"): p.js("document.activeElement.blur()"); time.sleep(2); p.say("AWAY", name, json.dumps(p.js(see))); p.js("(document.querySelector('#search').value = '', document.querySelector('#search').dispatchEvent(new Event('input', { bubbles: true })))"); one(name + "-" + again, w)
+def w_rest(p):
+    """w_found without the five fresh searches, for a slow Mac: the search box stays in view (#311), Show all resorts brings no keyboard (#309), the bars tip stands above the bars (#310)"""
+    import moves
+    see = "(() => { const r = document.querySelector('#search').getBoundingClientRect(), v = visualViewport; return { list: Math.round(scrollY), seenFrom: Math.round(v.offsetTop), seen: Math.round(v.height), page: document.documentElement.scrollHeight, boxSeenAt: [Math.round(r.top - v.offsetTop), Math.round(r.bottom - v.offsetTop)], typed: document.querySelector('#search').value, rows: document.querySelectorAll('#rows>li').length, focus: document.activeElement.id || document.activeElement.tagName }; })()"
+    def words(tag, w, away=True):
+        p.tap("#search"); time.sleep(2); a = p.js(see); p.keys(w); time.sleep(1.5); p.say("BOX", tag, w, "| tapped", a, "| typed", p.js(see)); p.look(f"box-{tag}", False); time.sleep(3); p.say("BOX", tag, w, "| later", p.js(see))
+        if away: p.js("document.activeElement.blur()"); time.sleep(2); p.say("BOX", tag, w, "| away", p.js(see)); p.look(f"box-{tag}-away", False)
+    clear = "(() => { const e = document.querySelector('#search'); e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); e.blur(); })()"
+    p.dark(True); time.sleep(5); p.fresh(True); p.go("?zip=30301#powday"); time.sleep(3); moves.tour(3)(p); p.js("scrollTo(0, 0)"); words("first-after-tour", "beach moutain", False); p.js(clear); time.sleep(1); words("second-same-visit", "beech", False); p.js(clear); time.sleep(1); words("third-same-visit", "crystal")
+    p.dark(False); time.sleep(5); p.js("localStorage.setItem('powday.v1.toured', '1')")
+    p.go("?zip=98103&pass=snow#powday"); p.tap("#onlyHeadlines"); time.sleep(1.5); p.look("all-before", False); p.tap("#clear"); time.sleep(2.5); p.say("ALL", "after Show all resorts", p.js(see)); p.look("all-after", False)
+    p.js("localStorage.removeItem('powday.v1.tips')"); p.go("?zip=98103#powday"); p.js("Object.keys(localStorage)"); p.say("kept", p.js("JSON.stringify(Object.keys(localStorage))"))
+    for n in range(5): moves.resort(nth=n, swipe=0, close="x")(p)
 def w_clock(p):
     """the clock's bar 2, 5 and 15 seconds after the tour closes, with the line at the top edge and without it (#286)"""
     p.dark(False); time.sleep(6)
@@ -139,5 +152,5 @@ def same_days(p):
     for n in (1, 2): p.tap("#popup .arr.r"); time.sleep(.8); same_look(p, f"arrow-{n}", "#popup", "#popup .arr.r", "#popup .sure", "#popup .blow", "#popup .heat", top=False)
 CHECKS = {
  "same": dict(dark=False, first=True, at=(47.66, -122.34), country="US", steps=[same_tour, same_kinds, same_popup, same_region, same_menus, same_tip, same_feedback, same_dark, same_days]),
- "fingers": dict(dark=False, steps=[w_fingers]), "moves": dict(dark=False, steps=[w_moves]), "found": dict(dark=False, steps=[w_found]), "glance": dict(dark=False, steps=[w_search, w_clock]), "live": dict(dark=False, steps=[w_tour, w_live]), "why": dict(steps=[w_feedback]), "last": dict(dark=False, steps=[w_tour, w_top]), "strip": dict(dark=False, steps=[w_strip]), "below": dict(dark=False, steps=[w_below]),
+ "rest": dict(dark=False, steps=[w_rest]), "fingers": dict(dark=False, steps=[w_fingers]), "moves": dict(dark=False, steps=[w_moves]), "found": dict(dark=False, steps=[w_found]), "glance": dict(dark=False, steps=[w_search, w_clock]), "live": dict(dark=False, steps=[w_tour, w_live]), "why": dict(steps=[w_feedback]), "last": dict(dark=False, steps=[w_tour, w_top]), "strip": dict(dark=False, steps=[w_strip]), "below": dict(dark=False, steps=[w_below]),
 }
