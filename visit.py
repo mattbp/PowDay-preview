@@ -115,7 +115,9 @@ VISITORS = {
 }
 if __name__ == "__main__":
     kind = sys.argv[1]; today = json.load(open("who.json"))[kind]
-    if len(sys.argv) > 2: print(VISITORS[today[0]].get("zone", "America/Los_Angeles")); raise SystemExit # "zone": the clock to start the device with
+    if len(sys.argv) > 2: today = today[int(sys.argv[2]):][:1] # each iPhone is a machine of its own
+    if not today: print("nobody on this one today"); raise SystemExit
+    if len(sys.argv) > 3: print(VISITORS[today[0]].get("zone", "America/Los_Angeles")); raise SystemExit # "zone": the clock to start the device with
     p = getattr(__import__("dev_" + kind), "make")(); print("SAY", "round", kind, "ready after", round(time.time() - T0), "seconds", p.about(), flush=True)
     for name in today: p.visit(name)
     p.end(); print("SAY round", kind, "minutes", round((time.time() - T0) / 60, 1))

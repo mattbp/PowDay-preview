@@ -21,7 +21,7 @@ class Desktop(Device):
         s.p.mouse.move(x0, y0)
         if s.js(f"!!document.elementFromPoint({x0}, {y0})?.closest('.board')"): s.p.mouse.down(); s.p.mouse.move(x1, y1, steps=8); s.p.mouse.up()
         else: s.p.mouse.wheel(x0 - x1, y0 - y1)
-    def held(s, x, y): s.p.mouse.move(x, y); time.sleep(.8)
+    def held(s, x, y): s.p.mouse.move(x - 8, y - 3); s.p.mouse.move(x, y, steps=4); time.sleep(1.8)
     def pinch(s, x, y): s.p.mouse.move(x, y); [(s.p.mouse.wheel(0, -200), time.sleep(.15)) for _ in range(4)]
     def turn(s, on): s.p.set_viewport_size({"width": 1024, "height": 768} if on else {"width": 1440, "height": 900}); time.sleep(.6) # a smaller window
     def back(s): s.p.keyboard.press("Escape"); time.sleep(.6)

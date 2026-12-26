@@ -44,9 +44,10 @@ jobs:
           export PATH="$ANDROID_HOME/platform-tools:$PATH"; pip install -q websocket-client==1.8.0 pillow==11.0.0; timeout 780 python -B visit.py android
   iphone:
     if: contains(github.event.head_commit.message, '[round]') && contains(github.event.head_commit.message, 'iphone:')
-    runs-on: xcode-27
-    timeout-minutes: 35
-    env: { WHO: iphone }
+    strategy: { fail-fast: false, matrix: { include: [ { n: 0, machine: xcode-27 }, { n: 1, machine: macos-26 } ] } } # iOS 27 and iOS 26
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 45
+    env: { WHO: "iphone ${{ matrix.n }}", N: "${{ matrix.n }}" }
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
@@ -54,7 +55,7 @@ jobs:
         run: sw_vers; xcodebuild -version; xcrun simctl list runtimes; xcrun simctl list devices available | grep -i iphone; node -v; sysctl -n hw.ncpu hw.memsize; df -h / | tail -1
       - name: Nothing is sent
         run: |
-          printf '127.0.0.1 www.googletagmanager.com\n127.0.0.1 challenges.cloudflare.com\n127.0.0.1 powday-feedback.powday.workers.dev\n' | sudo tee -a /etc/hosts; sudo dscacheutil -flushcache; sudo systemsetup -settimezone "$(python3 visit.py iphone zone)" > /dev/null; date
+          printf '127.0.0.1 www.googletagmanager.com\n127.0.0.1 challenges.cloudflare.com\n127.0.0.1 powday-feedback.powday.workers.dev\n' | sudo tee -a /etc/hosts; sudo dscacheutil -flushcache; sudo systemsetup -settimezone "$(python3 visit.py iphone $N zone)" > /dev/null; date
       - name: Start the newest iPhone, and meanwhile fetch Appium, which drives it
         run: |
           ( S=$(date +%s); npm install -g appium@4.1.0 --no-fund --no-audit --loglevel=error; appium driver install --source=npm appium-xcuitest-driver@13.13.1 2>&1 | tail -3
@@ -74,4 +75,4 @@ jobs:
         run: |
           A=$(find "$RUNNER_TEMP/wda" -maxdepth 2 -name 'WebDriverAgentRunner-Runner.app' 2>/dev/null | head -1); [ -n "$A" ] && export CAPS="{\"appium:usePreinstalledWDA\": true, \"appium:prebuiltWDAPath\": \"$A\"}"; echo "CAPS $CAPS"
           nohup appium --log-level info --log-timestamp > appium.log 2>&1 & for i in $(seq 1 20); do sleep 3; curl -s http://127.0.0.1:4723/status > /dev/null && break; done
-          v/bin/python -B visit.py iphone || { tail -60 appium.log | cut -c1-300; exit 1; }
+          v/bin/python -B visit.py iphone $N || { grep -v ECONNREFUSED appium.log | tail -60 | cut -c1-300; exit 1; }

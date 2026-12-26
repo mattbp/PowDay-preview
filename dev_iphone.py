@@ -10,8 +10,14 @@ sim = lambda *a: subprocess.run(["xcrun", "simctl", *a], capture_output=True, te
 class IPhone(Device):
     kind = "iphone"
     def __init__(s):
-        caps = {"platformName": "iOS", "browserName": "Safari", "appium:automationName": "XCUITest", "appium:udid": UDID, "appium:noReset": True, "appium:newCommandTimeout": 600, "appium:wdaLaunchTimeout": 420000, "appium:wdaConnectionTimeout": 420000, "appium:webviewConnectTimeout": 60000, "appium:webviewConnectRetries": 20, **json.loads(os.environ.get("CAPS") or "{}")}
-        v = http("POST", "/session", {"capabilities": {"alwaysMatch": caps}}); s.S = "/session/" + v["sessionId"]; s.version = v["capabilities"].get("platformVersion")
+        caps = {"platformName": "iOS", "browserName": "Safari", "appium:automationName": "XCUITest", "appium:udid": UDID, "appium:noReset": True, "appium:newCommandTimeout": 600, "appium:wdaLaunchTimeout": 240000, "appium:wdaConnectionTimeout": 240000, "appium:webviewConnectTimeout": 60000, "appium:webviewConnectRetries": 20, **json.loads(os.environ.get("CAPS") or "{}")}
+        for n in range(1, 4): # right after its start the phone is so busy that the helper app sometimes never answers (Dec 25, iOS 27)
+            t = time.time()
+            try: v = http("POST", "/session", {"capabilities": {"alwaysMatch": caps}}, 460); print("SAY", "round iphone", "try", n, "answered after", round(time.time() - t), "seconds", flush=True); break
+            except Exception as e:
+                print("SAY", "round iphone", "try", n, "failed after", round(time.time() - t), "seconds:", str(e)[:200], flush=True); sim("terminate", UDID, "com.facebook.WebDriverAgentRunner.xctrunner")
+                if n == 3: raise SystemExit("the iPhone's helper app never answered")
+        s.S = "/session/" + v["sessionId"]; s.version = v["capabilities"].get("platformVersion")
         s.open(LIVE + "?zip=98103"); s.ready(); s.web = http("GET", s.S + "/context"); s.do("dragFromToWithVelocity", pressDuration=.05, holdDuration=.05, velocity=600, fromX=200, fromY=500, toX=200, toY=470); time.sleep(1.5) # puts away a tip of Safari's own
         s.js("(() => { window.hit = null; for (const k of ['touchstart', 'click', 'pointerdown', 'pointerup']) addEventListener(k, e => { if (k === 'touchstart' && hit === null) window.hit = e.touches[0].clientY; e.stopImmediatePropagation(); e.preventDefault(); }, { capture: true, passive: false }); })()")
         s.do("tap", x=20, y=400); time.sleep(1); hit = s.js("window.hit")
