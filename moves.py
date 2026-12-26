@@ -122,7 +122,24 @@ def pull(p): p.js("scrollTo(0, 0)"); w, h = p.js("[innerWidth, innerHeight]"); p
 def end(p): p.js("scrollTo(0, document.body.scrollHeight)"); time.sleep(1); p.look("page-end")
 @move
 def number(p, n=1):
-    """in an open popup, taps a day's number to ask what it means"""
-    p.tap("#popup .col .amount", n); time.sleep(.6); tip(p, "after a tap on a number"); p.look("taps-a-number")
+    """in an open popup, taps the two numbers in the line on top, such as 4+7", to ask what they mean (#298 took the day graph away)"""
+    if not p.rect("#popup .sure>.on .two"): return p.say("no two numbers in the line:", p.js("document.querySelector('#popup .sure>.on')?.innerText"))
+    p.tap("#popup .sure>.on .two"); time.sleep(.6); tip(p, "after a tap on the numbers"); p.look("taps-a-number")
+HOURS = "(() => { const q = s => document.querySelector('#popup ' + s), e = q('.scr'); return e && { day: q('.day1')?.innerText, line: q('.sure>.on')?.innerText, at: Math.round(e.scrollLeft), of: e.scrollWidth - e.clientWidth, gusts: [...document.querySelectorAll('#popup .blow b')].filter(b => { const r = b.getBoundingClientRect(), v = e.getBoundingClientRect(); return r.right > v.left && r.left < v.right; }).map(b => b.innerText).join(' / '), list: Math.round(scrollY) }; })()"
+@move
+def to_day(p, days, by="arrow", most=18):
+    """in an open snow popup, goes to the day that many days from today, by the arrow or by swiping. How many tries, and do the line, the day and the gusts agree on the way?"""
+    want = p.js(f"new Date(Date.now() + {days} * 864e5).toLocaleDateString('en-US', {{ weekday: 'short' }})"); last = None
+    for n in range(most + 1):
+        h = p.js(HOURS)
+        if not h: return p.say("no hours to go through")
+        p.say(f"by {by}, {n} so far, wants {want} |", json.dumps(h, ensure_ascii=False))
+        if (h["day"] or "").startswith(want) and n: break
+        if n > 1 and h["at"] == last: p.say("it doesn't go on"); break
+        last = h["at"]
+        if by == "arrow": p.tap("#popup .arr.r")
+        else: p.over("#popup .scr", -260, at=.6); time.sleep(.6)
+        if n == 1: p.look(f"on-the-way-by-{by}", False)
+    p.look(f"reached-{want}-by-{by}")
 @move
 def tips(p, on=False): p.tap("#popup .x") if p.js("!!document.querySelector('#popup[open]')") else None; p.js("scrollTo(0, 0)"); p.tap("#skier"); p.tap("#skiers .gear"); p.look("settings"); p.tap(f"#skiers [data-tips={'On' if on else 'Off'}]"); p.look("tips-" + ("on" if on else "off")); p.tap("#skier"); p.say("tips are kept as", p.js("JSON.parse(localStorage.getItem('powday.v1'))?.tips"), "shown so far", p.js("localStorage.getItem('powday.v1.tips')"))

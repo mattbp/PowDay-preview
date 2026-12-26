@@ -76,7 +76,11 @@ def same_menus(p):
 def same_tip(p): p.go("#powday"); p.hold("#rows>li .snow", 1); same_look(p, "tip", "[role=tooltip]", ".tip", top=False)
 def same_feedback(p): p.go("#powday"); p.tap("#feedback"); time.sleep(2); same_look(p, "feedback", "#tell", "#tellText", top=False); p.tap("#tellText"); time.sleep(2.5); same_look(p, "feedback-keyboard", "#tell", "#tellText", top=False); p.tap("#tell .x"); time.sleep(1.2); same_look(p, "feedback-closed", "#tell", top=False)
 def same_dark(p): p.dark(True); time.sleep(5); p.go("#powday"); same_look(p, "dark-list"); p.tap('li[data-id="crystal-mountain-wa"] .snow'); time.sleep(1); same_look(p, "dark-popup", "#popup", "#hint", top=False); p.tap("#popup .x"); p.js("scrollTo(0, document.body.scrollHeight)"); time.sleep(1.5); same_look(p, "dark-page-end", top=False)
+def same_days(p):
+    """the hours' arrows, two days on (#298)"""
+    p.dark(False); time.sleep(5); p.go("#powday"); p.tap('li[data-id="crystal-mountain-wa"] .snow'); time.sleep(1.5)
+    for n in (1, 2): p.tap("#popup .arr.r"); time.sleep(.8); same_look(p, f"arrow-{n}", "#popup", "#popup .arr.r", "#popup .sure", "#popup .blow", "#popup .heat", top=False)
 CHECKS = {
- "same": dict(dark=False, first=True, at=(47.66, -122.34), country="US", steps=[same_tour, same_kinds, same_popup, same_region, same_menus, same_tip, same_feedback, same_dark]),
+ "same": dict(dark=False, first=True, at=(47.66, -122.34), country="US", steps=[same_tour, same_kinds, same_popup, same_region, same_menus, same_tip, same_feedback, same_dark, same_days]),
  "live": dict(dark=False, steps=[w_tour, w_live]), "why": dict(steps=[w_feedback]), "last": dict(dark=False, steps=[w_tour, w_top]), "strip": dict(dark=False, steps=[w_strip]), "below": dict(dark=False, steps=[w_below]),
 }
