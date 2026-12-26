@@ -2,7 +2,7 @@
 VISITORS says what each one does. Change it every round. A step that fails doesn't stop the next. Nothing is sent: see round.yml and desktop.py.
 Pictures come back in the log as PIC lines, what the page says as SAY, layout hints as FIT (many false alarms), a failed step as MISS."""
 import base64, io, json, os, re, sys, time
-from PIL import Image
+
 LIVE, T0 = "https://mattbp.github.io/PowDay-preview/", time.time()
 FIT = re.search(r'FIT = r"""(.*?)"""', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "phone.py")).read(), re.S).group(1)
 
@@ -13,6 +13,7 @@ class Device:
     def miss(s, *a): print("MISS", s.who, s.kind, *a, flush=True)
     def look(s, what, fit=True):
         time.sleep(.8); s.n += 1
+        from PIL import Image
         try: im = Image.open(io.BytesIO(s.shot())).convert("RGB")
         except Exception as e: return s.miss("picture", what, str(e)[:160])
         w = 1100 if im.width > im.height else 480; im = im.resize((w, im.height * w // im.width)); b = io.BytesIO(); im.save(b, "JPEG", quality=70)
