@@ -47,6 +47,7 @@ class IPhone(Device):
     def turn(s, on): http("POST", s.S + "/orientation", {"orientation": "LANDSCAPE" if on else "PORTRAIT"}); time.sleep(2)
     def back(s): s.tap("#popup .x") # an iPhone has no Back button
     def keys(s, t): s.do("keys", keys=list(t)); time.sleep(1)
+    def leave(s, seconds): s.do("backgroundApp", seconds=seconds); time.sleep(2)
     def ask(s, what):
         for n in range(3): # the phone asks for Safari, and then again for the page
             try: b = s.do("alert", action="getButtons")

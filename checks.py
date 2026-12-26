@@ -1,0 +1,60 @@
+"""Not visitors: walks that find a cause or check a fix. DRAW="iphone:live,live android:live" bash run.sh, then fetch.sh"""
+import json, time
+# ---- Not a visitor: finds why Feedback moves the list (#277). DRAW="iphone:why android:why desktop:portland"
+def w_feedback(p):
+    see = "[Math.round(scrollY), Math.round(visualViewport.height), Math.round(visualViewport.offsetTop), Math.round(document.querySelector('#tell').getBoundingClientRect().top), Math.round(document.querySelector('#tell').getBoundingClientRect().bottom)]"
+    hold = "(() => { const y = scrollY, f = () => { if (document.querySelector('#tell[open]')) { if (Math.round(scrollY) !== y) scrollTo(0, y); } else { removeEventListener('scroll', f); visualViewport.removeEventListener('scroll', f); } }; addEventListener('scroll', f); visualViewport.addEventListener('scroll', f); })()"
+    close = "(() => { const y = scrollY; document.querySelector('#tell').addEventListener('close', () => { scrollTo(0, y); setTimeout(() => scrollTo(0, y), 350); }, { once: true }); })()"
+    for name, change in (("warming up", "1"), ("as it is", "1"), ("held while open", hold), ("put back on close", close)):
+        p.go("?zip=98103#powday"); p.js("scrollTo(0, 600)"); time.sleep(.7); p.js("scrollTo(0, 300)"); time.sleep(1); p.tap("#feedback"); p.js(change); time.sleep(4); a = p.js(see); p.look("open-" + name.replace(" ", "-"), False)
+        p.js("document.activeElement.blur()"); time.sleep(2); b = p.js(see); p.tap("#tellText"); time.sleep(3); c = p.js(see); p.look("typed-" + name.replace(" ", "-"), False); p.keys("ab"); d = p.js(see); p.tap("#tell .x"); time.sleep(1.5)
+        p.say("Feedback,", name, "| [list, seen height, seen from, sheet top, sheet bottom] opened", a, "keyboard away", b, "tapped", c, "typed", d, "closed", p.y())
+def w_tour(p):
+    """The tour on a first visit, in light and in dark: does its dark layer reach the bottom of the screen? (#281)"""
+    for color in ("light", "dark"):
+        p.dark(color == "dark"); time.sleep(6); p.fresh(True); p.go("?zip=98103#powday"); time.sleep(3); p.say(color, p.js("[innerHeight, screen.height, ...['#tour', '#tour .shade'].flatMap(q => { const e = document.querySelector(q); if (!e) return [q, null]; const r = e.getBoundingClientRect(); return [q, Math.round(r.top), Math.round(r.bottom)]; })]")); p.look(f"tour-{color}-1", False)
+        for i in range(2, 8):
+            r = p.rect("#tour .next"); p.press(r[0] + r[2] / 2, r[1] + r[3] / 2); time.sleep(1.4); p.look(f"tour-{color}-{i}", False)
+        r = p.rect("#tour .next"); p.press(r[0] + r[2] / 2, r[1] + r[3] / 2); time.sleep(1.5); p.look(f"tour-{color}-after-done", False); p.down(); p.say(color, "after Done, left over:", p.js("['#tour', '#tourBelow', '#tourTop'].filter(q => document.querySelector(q)).join(' ') || 'nothing'"), "| a swipe moves the list to", p.y())
+    p.js("localStorage.setItem('powday.v1.toured', '1')")
+def w_live(p):
+    """Feedback on the page as it is now: opened, keyboard away, box tapped, typed, closed (#277, #259)"""
+    see = "[Math.round(scrollY), Math.round(visualViewport.height), Math.round(visualViewport.offsetTop), Math.round(document.querySelector('#tell').getBoundingClientRect().top), Math.round(document.querySelector('#tell').getBoundingClientRect().bottom)]"
+    for n, y in ((1, 300), (2, 300), (3, 1200)):
+        p.go("?zip=98103#powday"); p.js(f"scrollTo(0, {y + 300})"); time.sleep(.7); p.js(f"scrollTo(0, {y})"); time.sleep(1); a = p.y(); p.tap("#feedback"); time.sleep(4); b = p.js(see); p.js("document.activeElement.blur()"); time.sleep(2); c = p.js(see); p.tap("#tellText"); time.sleep(3); d = p.js(see); p.keys("ab"); e = p.js(see); p.look(f"typed-{n}", False); p.tap("#tell .x"); time.sleep(1.5); f = p.y(); p.look(f"closed-{n}", False); p.down()
+        p.say("Feedback live", n, "| list before", a, "opened", b, "keyboard away", c, "tapped", d, "typed", e, "closed", f, "then a swipe moves it to", p.y())
+# What could darken the part behind Safari's bar (#281)? Each way is tried in the test phone only, on the tour as the page has it now
+POP = "#tour{width:100%!important;height:100%!important;margin:0!important;border:0!important;padding:0!important;background:none!important;overflow:visible!important}"
+BELOW = {
+ "0-as-it-is": ("", ""),
+ "1-strip-in-the-page": ("#tour::after{content:none!important}#tourBelow{position:absolute;left:0;right:0;height:50vh;z-index:70;background:#03121ed9;pointer-events:none}",
+   "const e = document.createElement('div'); e.id = 'tourBelow'; const put = () => e.style.top = scrollY + innerHeight + 'px'; put(); document.body.append(e); addEventListener('scroll', put); addEventListener('resize', put);"),
+ "2-backdrop-below-only": ("#tour::after{content:none!important}" + POP + "#tour::backdrop{background:#03121ed9;clip-path:inset(var(--vh) 0 -50vh 0)}",
+   "const t = document.querySelector('#tour'); document.documentElement.style.setProperty('--vh', innerHeight + 'px'); t.popover = 'manual'; t.showPopover();"),
+ "3-backdrop-all": ("#tour::after{content:none!important}#tour .shade{fill:none!important}" + POP + "#tour::backdrop{background:#03121ed9}", "const t = document.querySelector('#tour'); t.popover = 'manual'; t.showPopover();"),
+ "4-fixed-taller": ("#tour::after{content:none!important}#tourBelow{position:fixed;left:0;right:0;top:50vh;height:100vh;z-index:69;background:#d8430f}", "const e = document.createElement('div'); e.id = 'tourBelow'; document.body.append(e);"),
+}
+def w_below(p):
+    p.dark(False)
+    for name, (css, run) in BELOW.items():
+        p.fresh(True); p.go("?zip=98103#powday"); time.sleep(2.5)
+        p.say("below", name, p.js("(() => { try { document.head.insertAdjacentHTML('beforeend', '<style>' + " + json.dumps(css) + " + '</style>'); " + run + " const a = getComputedStyle(document.querySelector('#tour'), '::after'); return [innerHeight, a.content, a.top, a.height, a.backgroundColor, document.documentElement.scrollHeight]; } catch (e) { return String(e); } })()")); p.look(name + "-step1", False)
+        r = p.rect("#tour .next"); p.press(r[0] + r[2] / 2, r[1] + r[3] / 2); time.sleep(1.4); p.look(name + "-step2", False)
+def w_strip(p):
+    """The way that works at the bottom, on every step in light and dark, with a thin line at the top edge so the clock's bar goes dark too"""
+    css = BELOW["1-strip-in-the-page"][0] + "#tourTop{position:fixed;top:0;left:0;right:0;height:6px;z-index:69;pointer-events:none;background:color-mix(in srgb,#03121e 85%,var(--bg))}"
+    run = BELOW["1-strip-in-the-page"][1] + " const t = document.createElement('div'); t.id = 'tourTop'; document.body.append(t);"
+    for color, most in (("light", 7), ("dark", 2)):
+        p.dark(color == "dark"); p.fresh(True); p.go("?zip=98103#powday"); time.sleep(2.5); n = p.js("document.documentElement.scrollHeight")
+        p.say(color, p.js("(() => { try { document.head.insertAdjacentHTML('beforeend', '<style>' + " + json.dumps(css) + " + '</style>'); " + run + " return document.documentElement.scrollHeight; } catch (e) { return String(e); } })()"), "high, before", n); p.look(f"strip-{color}-1", False)
+        for i in range(2, most + 1):
+            r = p.rect("#tour .next"); p.press(r[0] + r[2] / 2, r[1] + r[3] / 2); time.sleep(1.4); p.look(f"strip-{color}-{i}", False); p.say(color, i, "list at", p.y(), "strip from", p.js("Math.round(document.querySelector('#tourBelow').getBoundingClientRect().top)"), "of", p.js("innerHeight"))
+def w_top(p):
+    """The thin line at the top edge that darkens the clock's bar in light colors, above the tour (#281)"""
+    p.dark(False); time.sleep(6); p.fresh(True); p.go("?zip=98103#powday"); time.sleep(2.5)
+    p.js("(() => { document.head.insertAdjacentHTML('beforeend', '<style>#tourTop{position:fixed;top:0;left:0;right:0;height:6px;z-index:71;pointer-events:none;background:color-mix(in srgb,#03121e 85%,var(--bg))}</style>'); const t = document.createElement('div'); t.id = 'tourTop'; document.body.append(t); })()"); p.look("top-1", False)
+    r = p.rect("#tour .next"); p.press(r[0] + r[2] / 2, r[1] + r[3] / 2); time.sleep(1.4); p.look("top-2", False)
+    p.tap("#tour .end"); p.js("document.querySelector('#tourTop').remove()"); time.sleep(1.5); p.look("top-after", False)
+CHECKS = {
+ "live": dict(dark=False, steps=[w_tour, w_live]), "why": dict(steps=[w_feedback]), "last": dict(dark=False, steps=[w_tour, w_top]), "strip": dict(dark=False, steps=[w_strip]), "below": dict(dark=False, steps=[w_below]),
+}

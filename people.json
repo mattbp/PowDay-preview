@@ -1,0 +1,74 @@
+{
+ "grandjunction": {
+  "place": "Grand Junction, CO",
+  "at": [
+   39.06,
+   -108.55
+  ],
+  "zone": "America/Denver",
+  "find": "colorado",
+  "country": "US",
+  "pass": "power",
+  "dark": true
+ },
+ "sacramento": {
+  "place": "Sacramento, CA",
+  "at": [
+   38.58,
+   -121.49
+  ],
+  "zone": "America/Los_Angeles",
+  "find": "california",
+  "country": "US",
+  "pass": "snow",
+  "dark": false
+ },
+ "atlanta": {
+  "place": "Atlanta, GA",
+  "at": [
+   33.75,
+   -84.39
+  ],
+  "zone": "America/New_York",
+  "find": "north carolina",
+  "country": "US",
+  "pass": "alliance",
+  "dark": true
+ },
+ "flagstaff": {
+  "place": "Flagstaff, AZ",
+  "at": [
+   35.2,
+   -111.65
+  ],
+  "zone": "America/Phoenix",
+  "find": "arizona",
+  "country": "US",
+  "pass": "alliance",
+  "dark": false
+ },
+ "charlotte": {
+  "place": "Charlotte, NC",
+  "at": [
+   35.23,
+   -80.84
+  ],
+  "zone": "America/New_York",
+  "find": "north carolina",
+  "country": "US",
+  "pass": "epic-local",
+  "dark": false
+ },
+ "thunderbay": {
+  "place": "Thunder Bay, ON",
+  "at": [
+   48.38,
+   -89.25
+  ],
+  "zone": "America/Thunder_Bay",
+  "find": "ontario",
+  "country": "CA",
+  "pass": "epic",
+  "dark": false
+ }
+}

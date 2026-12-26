@@ -61,6 +61,8 @@ class Android(Device):
                 if m: a = [int(v) for v in m.groups()]; sh(f"input tap {(a[0] + a[2]) // 2} {(a[1] + a[3]) // 2}"); s.say("the phone asked, answered:", w); time.sleep(1.5); return True
             time.sleep(1.5)
         return False
+    def leave(s, seconds): sh("input keyevent 3"); time.sleep(seconds); sh("am start -n com.android.chrome/com.google.android.apps.chrome.Main"); time.sleep(3)
+    def slow(s, on): s.send("Network.enable"); s.send("Network.emulateNetworkConditions", offline=False, latency=400 if on else 0, downloadThroughput=90000 if on else -1, uploadThroughput=40000 if on else -1); s.say("connection:", "slow, 0.7 megabits" if on else "normal")
     def ask(s, what): s.press_words("Never allow", "Block", "Don't allow", "Don’t allow", tries=3) or s.say("no question about the location")
     def recover(s): sh("cmd statusbar collapse"); s.close()
     def shot(s): r = adb("exec-out", "screencap", "-p", raw=True); return r[r.find(b"\x89PNG"):]

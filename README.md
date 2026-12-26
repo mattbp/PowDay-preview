@@ -1,1 +1,1 @@
-The daily visitors' walks on phones and a desktop. Never merged into main.
+The nightly visitors' walks on phones and desktops. Never merged into main.

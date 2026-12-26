@@ -1,0 +1,117 @@
+"""What a person can do on PowDay, as moves for stories.py. Every move says what it met and most take a picture. p is the device."""
+import json, random, time
+ROW = "#rows>li"
+SEEN = "(() => { const o = document.querySelector('dialog[open], #tell[open]'), t = document.querySelector('#tour'); return { at: location.search + location.hash, list: Math.round(scrollY), open: o ? o.id || 'a dialog' : t ? 'the tour' : [...document.querySelectorAll('#skiers, #passes')].filter(e => !e.hidden).map(e => e.id).join(' ') || 'nothing', rows: document.querySelectorAll('#rows>li').length, empty: document.querySelector('#empty')?.hidden ? '' : document.querySelector('#empty')?.innerText }; })()"
+def state(p, what): p.say(what, "|", json.dumps(p.js(SEEN), ensure_ascii=False))
+def move(f): return lambda *a, **k: _named(lambda p: f(p, *a, **k), f.__name__ + (":" + str(a[0])[:30].replace(" ", "-") if a else ""))
+def _named(g, name): g.__name__ = name; return g
+@move
+def arrive(p, link=""):
+    """opens PowDay as they would: '' for the front page, '#bluebird', or a friend's link such as '?pass=ikon&region=map#greatday'"""
+    p.go(link); p.names(); state(p, "arrives"); p.look("arrives")
+@move
+def again(p, link=""): p.go(link); state(p, "comes back later"); p.look("comes-back")
+@move
+def scroll(p, times=1, look=True):
+    for _ in range(times): p.down(); time.sleep(.4)
+    state(p, f"scrolled {times}"); p.look("scrolled") if look else None
+@move
+def top(p): p.js("scrollTo(0, 0)"); time.sleep(.5)
+@move
+def think(p, seconds=3): time.sleep(seconds)
+@move
+def resort(p, name="", nth=0, close="x", swipe=1, what="popup"):
+    """opens a resort by its name (any part) or its place in the list, reads it, swipes the hours, and leaves by 'x', 'back', 'outside' or not at all ('')"""
+    if name: p.js(f"(() => {{ document.querySelectorAll('[data-mine]').forEach(e => delete e.dataset.mine); const l = [...document.querySelectorAll('#rows>li')].find(e => e.querySelector('.name')?.innerText.toLowerCase().includes({json.dumps(name.lower())})); if (l) l.querySelector('.snow').dataset.mine = 1; }})()"); sel, nth = "[data-mine]", 0
+    else: sel = ROW + " .snow"
+    if not p.tap(sel, nth): return p.say("couldn't find", name or nth)
+    time.sleep(1); p.text(what, "#popup", 1500); p.look(what)
+    for i in range(swipe if p.rect("#popup .scr") else 0): p.over("#popup .scr", -230, at=.75); p.look(what + "-hours")
+    if close == "x": p.tap("#popup .x")
+    elif close == "back": p.back()
+    elif close == "outside": r = p.rect("#popup"); y = r[1] / 2 if r[1] > 60 else r[5] - 15 if len(r) > 5 and r[1] + r[3] < r[5] - 30 else 0; p.press(r[0] + 40, y) if y else p.say("nothing outside to tap")
+    time.sleep(.8); state(p, f"left the popup by {close or 'nothing'}"); p.close() if close else None
+@move
+def day(p, nth=0): p.hold(ROW + " .snow", nth); p.look("presses-a-day"); p.close()
+@move
+def search(p, words, clear=True):
+    """types it as they'd write it, mistakes and all"""
+    p.js("scrollTo(0, 0)"); p.js("document.querySelector('#search').value = ''"); p.tap("#search"); p.keys(words); time.sleep(1.6); p.names(f"searched '{words}'"); state(p, f"searched '{words}'"); p.look("search-" + "".join(c for c in words if c.isalnum())[:14])
+    if clear: p.js("(() => { const e = document.querySelector('#search'); e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); e.blur(); })()"); time.sleep(1)
+@move
+def kind(p, name):
+    """another kind of day: PowDay, BlueBird, GroomerDay or GreatDay"""
+    p.js("scrollTo(0, 0)"); p.persona(name); time.sleep(1); p.names("now " + name); p.look("now-" + name.lower())
+@move
+def picker(p): p.js("scrollTo(0, 0)"); p.tap("#skier"); p.look("picker")
+@move
+def chip(p, sel, what):
+    """a button in the filters' row: '#onlyHeadlines', '#onlySmall', '#onlyFavorites', '#region', '#all'"""
+    p.js("scrollTo(0, 0)"); p.tap(sel); time.sleep(1.5); p.names(what); state(p, what); p.look(what.replace(" ", "-"))
+@move
+def filters(p): p.over("#all", -260) if p.touch else None; p.look("filters-swiped")
+@move
+def passes(p, *ids):
+    p.js("scrollTo(0, 0)"); p.tap("#pass"); p.look("passes")
+    for i in ids: p.tap(f"[data-pass={i}]")
+    p.tap("#pass"); time.sleep(1); p.names("passes " + " ".join(ids)); state(p, "passes " + " ".join(ids)); p.look("with-passes")
+@move
+def star(p, *nths):
+    for n in nths: p.tap(ROW + " .star", n)
+    p.look("starred"); p.text("starred", "#rows>li [aria-pressed=true]", 200)
+@move
+def sort(p, value): p.js("scrollTo(0, 0)"); p.js(f"(() => {{ const e = document.querySelector('#sort'); e.value = {json.dumps(value)}; e.dispatchEvent(new Event('change', {{ bubbles: true }})); }})()"); time.sleep(1.5); p.names("sorted by " + value); p.look("sorted-" + value)
+@move
+def big_map(p, pinch=True, drag=(-90, 60), pick=True):
+    p.js("scrollTo(0, 0)"); p.tap("#ways [data-to=map]"); time.sleep(1.5); p.look("map"); r = p.rect(".board")
+    if pinch: p.pinch(r[0] + r[2] / 2, r[1] + r[3] / 2); p.look("map-closer")
+    if drag: p.over(".board", *drag); p.look("map-dragged")
+    if pick: r = p.rect(".board"); p.press(r[0] + r[2] * .5, r[1] + r[3] * .5); time.sleep(1.2); p.text("picked", "#picked", 500); p.look("map-picked")
+@move
+def map_day(p, n=1): p.tap(f".daypick [data-day='{n}']"); p.look("map-another-day")
+@move
+def to_list(p): p.js("scrollTo(0, 0)"); p.tap("#ways [data-to=list]"); time.sleep(1); state(p, "back on the list"); p.look("back-on-the-list")
+@move
+def region(p, nth=0): p.js("scrollTo(0, 0)"); p.tap("#region"); time.sleep(2.5); p.names("regions"); p.look("regions"); p.tap(ROW + " .snow", nth); time.sleep(1.5); p.names("inside the region"); p.look("inside-a-region")
+@move
+def sideways(p, scroll=True): p.turn(True); p.look("sideways"); p.down() if scroll else None; p.look("sideways-lower") if scroll else None; p.turn(False); state(p, "upright again"); p.look("upright-again")
+@move
+def away(p, seconds=8): """puts the phone away, or goes to another tab, and returns"""; p.leave(seconds); state(p, "came back"); p.look("came-back")
+@move
+def wrong(p, sel, nth=0, what="wrong tap"):
+    """taps something that looks as if it does something. What does the page do?"""
+    a = p.js(SEEN); p.tap(sel, nth); b = p.js(SEEN); p.say(what, "|", "nothing happened" if a == b else json.dumps(b, ensure_ascii=False)); p.look("tapped-" + what.replace(" ", "-")); p.close()
+@move
+def tour(p, leave=99):
+    """follows the tour, or leaves it by the X after that many steps (0: at once)"""
+    for i in range(12):
+        r = p.rect("#tour .next")
+        if not r or not r[2]: break
+        p.text(f"tour {i + 1}", "#tour"); p.look(f"tour-{i + 1}")
+        if i >= leave: p.tap("#tour .end"); break
+        r = p.rect("#tour .next"); p.press(r[0] + r[2] / 2, r[1] + r[3] / 2); time.sleep(1.3)
+    time.sleep(1); state(p, "after the tour"); p.look("after-the-tour")
+@move
+def first(p, link=""):
+    """the very first visit: the phone asks for the location, and they say no"""
+    from visit import LIVE
+    p.open(LIVE + link); time.sleep(5); p.look("first-visit", False); p.ask("location"); p.ready(); time.sleep(3); p.names(); state(p, "first visit"); p.look("first-visit-answered")
+@move
+def units(p, to=("cm", "C", "km/h")):
+    p.js("scrollTo(0, 0)"); p.tap("#skier"); p.tap("#skiers .gear"); p.look("settings"); [p.tap(f"[data-to='{u}'][data-unit]") for u in to]; p.look("settings-changed"); p.tap("#skier"); p.look("other-units")
+@move
+def howto(p): p.js("document.querySelector('#howto').scrollIntoView({ block: 'center' })"); time.sleep(.8); p.tap("#howto summary"); p.text("how to read this", "#howto", 1200); p.look("how-to-read-this")
+@move
+def note(p, words):
+    """starts a note in Feedback and never sends it"""
+    y = p.y(); p.tap("#feedback"); time.sleep(1.5); p.tap("#tellText"); time.sleep(1.5); p.keys(words); p.look("feedback"); p.tap("#tell .x"); time.sleep(1); p.say("list before and after Feedback", y, p.y()); p.tap("#feedback"); time.sleep(1.5); p.say("the words are kept:", p.js("document.querySelector('#tellText')?.value")); p.tap("#tell .x"); time.sleep(.8)
+@move
+def slow(p, on=True): p.slow(on)
+@move
+def clumsy(p, pixels=9): p.clumsy = pixels; p.say("taps up to", pixels, "pixels off")
+@move
+def twice(p, sel, nth=0): r = p.rect(sel, nth); p.press(r[0] + r[2] / 2, r[1] + r[3] / 2); p.press(r[0] + r[2] / 2, r[1] + r[3] / 2); time.sleep(1.5); state(p, "tapped twice"); p.look("tapped-twice"); p.close()
+@move
+def pull(p): p.js("scrollTo(0, 0)"); w, h = p.js("[innerWidth, innerHeight]"); p.drag(w / 2, h * .35, w / 2, h * .85); time.sleep(3); p.ready(); state(p, "pulled down to refresh"); p.look("pulled-down")
+@move
+def end(p): p.js("scrollTo(0, document.body.scrollHeight)"); time.sleep(1); p.look("page-end")
