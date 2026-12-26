@@ -1,6 +1,10 @@
 """What a person can do on PowDay, as moves for stories.py. Every move says what it met and most take a picture. p is the device."""
 import json, random, time
 ROW = "#rows>li"
+# the small tips in a snow popup (#285): when did the bubble come, what does it say, is all of it on the screen, and what lies under it?
+WATCH = "(() => { window.tipSeen = { opened: null, came: null }; const p = document.querySelector('#popup'); window.tipEye?.disconnect(); window.tipEye = new MutationObserver(() => { if (p.open && tipSeen.opened == null) tipSeen.opened = performance.now(); if (document.querySelector('#hint') && tipSeen.came == null) tipSeen.came = performance.now(); }); tipEye.observe(p, { attributes: true, childList: true }); })()"
+TIP = "(() => { const h = document.querySelector('#hint'), t = window.tipSeen ?? {}; if (!h) return null; const r = h.getBoundingClientRect(), under = new Set(); h.style.visibility = 'hidden'; for (let x = r.left + 4; x < r.right; x += 9) for (let y = r.top + 3; y < r.bottom; y += 6) { const e = document.elementFromPoint(x, y); if (e && !e.children.length && e.textContent.trim()) under.add((e.className || e.tagName) + ': ' + e.textContent.trim().slice(0, 30)); } h.style.visibility = ''; return { says: h.innerText, kind: h.dataset.tip, byItself: h.className === 'own', after: t.came && t.opened ? Math.round(t.came - t.opened) + ' ms' : '?', box: [r.left, r.top, r.right, r.bottom].map(Math.round), screen: [innerWidth, innerHeight], covers: [...under] }; })()"
+def tip(p, when): p.say("TIP", when, "|", json.dumps(p.js(TIP), ensure_ascii=False))
 SEEN = "(() => { const o = document.querySelector('dialog[open], #tell[open]'), t = document.querySelector('#tour'); return { at: location.search + location.hash, list: Math.round(scrollY), open: o ? o.id || 'a dialog' : t ? 'the tour' : [...document.querySelectorAll('#skiers, #passes')].filter(e => !e.hidden).map(e => e.id).join(' ') || 'nothing', rows: document.querySelectorAll('#rows>li').length, empty: document.querySelector('#empty')?.hidden ? '' : document.querySelector('#empty')?.innerText }; })()"
 def state(p, what): p.say(what, "|", json.dumps(p.js(SEEN), ensure_ascii=False))
 def move(f): return lambda *a, **k: _named(lambda p: f(p, *a, **k), f.__name__ + (":" + str(a[0])[:30].replace(" ", "-") if a else ""))
@@ -24,8 +28,9 @@ def resort(p, name="", nth=0, close="x", swipe=1, what="popup"):
     """opens a resort by its name (any part) or its place in the list, reads it, swipes the hours, and leaves by 'x', 'back', 'outside' or not at all ('')"""
     if name: p.js(f"(() => {{ document.querySelectorAll('[data-mine]').forEach(e => delete e.dataset.mine); const l = [...document.querySelectorAll('#rows>li')].find(e => e.querySelector('.name')?.innerText.toLowerCase().includes({json.dumps(name.lower())})); if (l) l.querySelector('.snow').dataset.mine = 1; }})()"); sel, nth = "[data-mine]", 0
     else: sel = ROW + " .snow"
+    p.js(WATCH)
     if not p.tap(sel, nth): return p.say("couldn't find", name or nth)
-    time.sleep(1); p.text(what, "#popup", 1500); p.look(what)
+    time.sleep(1); tip(p, "at " + (name or f"number {nth + 1}")); p.text(what, "#popup", 1500); p.look(what)
     for i in range(swipe if p.rect("#popup .scr") else 0): p.over("#popup .scr", -230, at=.75); p.look(what + "-hours")
     if close == "x": p.tap("#popup .x")
     elif close == "back": p.back()
@@ -115,3 +120,9 @@ def twice(p, sel, nth=0): r = p.rect(sel, nth); p.press(r[0] + r[2] / 2, r[1] + 
 def pull(p): p.js("scrollTo(0, 0)"); w, h = p.js("[innerWidth, innerHeight]"); p.drag(w / 2, h * .35, w / 2, h * .85); time.sleep(3); p.ready(); state(p, "pulled down to refresh"); p.look("pulled-down")
 @move
 def end(p): p.js("scrollTo(0, document.body.scrollHeight)"); time.sleep(1); p.look("page-end")
+@move
+def number(p, n=1):
+    """in an open popup, taps a day's number to ask what it means"""
+    p.tap("#popup .col .amount", n); time.sleep(.6); tip(p, "after a tap on a number"); p.look("taps-a-number")
+@move
+def tips(p, on=False): p.js("scrollTo(0, 0)"); p.tap("#skier"); p.tap("#skiers .gear"); p.look("settings"); p.tap(f"#skiers [data-tips={'On' if on else 'Off'}]"); p.look("tips-" + ("on" if on else "off")); p.tap("#skier"); p.say("tips are kept as", p.js("JSON.parse(localStorage.getItem('powday.v1'))?.tips"), "shown so far", p.js("localStorage.getItem('powday.v1.tips')"))

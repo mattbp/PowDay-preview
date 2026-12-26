@@ -69,13 +69,13 @@ def same_kinds(p):
     for k in ("powday", "bluebird", "groomerday", "greatday"): p.go("#" + k); same_look(p, k)
     p.go("#powday"); p.down(); time.sleep(1); same_look(p, "list-lower", top=False)
 def same_popup(p):
-    for k in ("powday", "bluebird", "groomerday"): p.go("#" + k); p.tap('li[data-id="crystal-mountain-wa"] .snow'); time.sleep(1); same_look(p, k + "-popup", "#popup", "#popup .x", "#popup .scr", top=False); p.over("#popup .scr", -230, at=.75) if p.rect("#popup .scr") else None; same_look(p, k + "-popup-hours", "#popup", "#popup .scr", top=False); p.tap("#popup .x")
+    for k in ("powday", "bluebird", "groomerday"): p.go("#" + k); p.tap('li[data-id="crystal-mountain-wa"] .snow'); time.sleep(1); same_look(p, k + "-popup", "#popup", "#popup .x", "#popup .scr", "#hint", top=False); p.over("#popup .scr", -230, at=.75) if p.rect("#popup .scr") else None; same_look(p, k + "-popup-hours", "#popup", "#popup .scr", top=False); p.tap("#popup .x")
 def same_region(p): p.go("#powday"); p.tap("#region"); time.sleep(3); same_look(p, "regions"); p.go("#powday"); p.tap("#ways [data-to=map]"); time.sleep(3); same_look(p, "map", ".board", ".daypick", "#world")
 def same_menus(p):
-    p.go("#powday"); p.tap("#skier"); same_look(p, "picker", "#skiers"); p.tap("#skiers .gear"); same_look(p, "settings", "#skiers", "#skiers .fold"); p.tap("#skier"); p.tap("#pass"); same_look(p, "passes", "#passes"); p.tap("#pass")
+    p.go("#powday"); p.tap("#skier"); same_look(p, "picker", "#skiers"); p.tap("#skiers .gear"); same_look(p, "settings", "#skiers", "#skiers .fold", "#skiers [data-tips=On]"); p.tap("#skier"); p.tap("#pass"); same_look(p, "passes", "#passes"); p.tap("#pass")
 def same_tip(p): p.go("#powday"); p.hold("#rows>li .snow", 1); same_look(p, "tip", "[role=tooltip]", ".tip", top=False)
 def same_feedback(p): p.go("#powday"); p.tap("#feedback"); time.sleep(2); same_look(p, "feedback", "#tell", "#tellText", top=False); p.tap("#tellText"); time.sleep(2.5); same_look(p, "feedback-keyboard", "#tell", "#tellText", top=False); p.tap("#tell .x"); time.sleep(1.2); same_look(p, "feedback-closed", "#tell", top=False)
-def same_dark(p): p.dark(True); time.sleep(5); p.go("#powday"); same_look(p, "dark-list"); p.tap('li[data-id="crystal-mountain-wa"] .snow'); time.sleep(1); same_look(p, "dark-popup", "#popup", top=False); p.tap("#popup .x"); p.js("scrollTo(0, document.body.scrollHeight)"); time.sleep(1.5); same_look(p, "dark-page-end", top=False)
+def same_dark(p): p.dark(True); time.sleep(5); p.go("#powday"); same_look(p, "dark-list"); p.tap('li[data-id="crystal-mountain-wa"] .snow'); time.sleep(1); same_look(p, "dark-popup", "#popup", "#hint", top=False); p.tap("#popup .x"); p.js("scrollTo(0, document.body.scrollHeight)"); time.sleep(1.5); same_look(p, "dark-page-end", top=False)
 CHECKS = {
  "same": dict(dark=False, first=True, at=(47.66, -122.34), country="US", steps=[same_tour, same_kinds, same_popup, same_region, same_menus, same_tip, same_feedback, same_dark]),
  "live": dict(dark=False, steps=[w_tour, w_live]), "why": dict(steps=[w_feedback]), "last": dict(dark=False, steps=[w_tour, w_top]), "strip": dict(dark=False, steps=[w_strip]), "below": dict(dark=False, steps=[w_below]),
