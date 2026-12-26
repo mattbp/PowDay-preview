@@ -1,6 +1,6 @@
 # Only on the visitors' own branch: a night's ten visitors open the live preview, four on iPhones, four on Androids, two at a desktop (who.json, drawn by draw.py).
 # Publishes nothing, holds no key. Only standard machines, which GitHub gives public repos free: never a label with "large" in it.
-# Android 36's image draws on GitHub's machines; 36.1 and 37.2 stop when they draw (tried Dec 25, 2026). iOS 26 also works, on macos-26.
+# Android 36's image draws on GitHub's machines; 36.1 and 37.2 stop when they draw, and with -gpu swiftshader_indirect 36 stops at BlueBird's clouds, so it's lavapipe (tried Dec 25, 2026). iOS 26 also works, on macos-26.
 name: The ten visitors
 on:
   push:
@@ -16,13 +16,13 @@ jobs:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
       - run: python3 -m venv v; v/bin/pip install -q playwright==1.66.1 pillow==11.0.0; v/bin/playwright install --with-deps chromium > install.log 2>&1 || tail -20 install.log
-      - run: for i in 0 1; do timeout 1500 v/bin/python -B visit.py desktop $i > d$i.txt 2>&1 & done; for i in 0 1 2 3 4 5 6 7; do timeout 1500 v/bin/python -B visit.py screen $i > s$i.txt 2>&1 & done; wait; cat d?.txt s?.txt
+      - run: for i in 0 1; do timeout 1500 v/bin/python -B visit.py desktop $i > d$i.txt 2>&1 & done; for i in 0 1 2 3 4 5 6 7 8; do timeout 1500 v/bin/python -B visit.py screen $i > s$i.txt 2>&1 & done; wait; cat d?.txt s?.txt
   android:
     if: contains(github.event.head_commit.message, '[round]') && contains(github.event.head_commit.message, 'android:')
-    strategy: { fail-fast: false, matrix: { include: [ { n: 0, gpu: swiftshader_indirect, flags: '--disable-gpu-rasterization' }, { n: 1, gpu: lavapipe, flags: '' }, { n: 2, gpu: swangle_indirect, flags: '' }, { n: 3, gpu: swiftshader_indirect, flags: '--disable-gpu-rasterization --disable-features=Vulkan,SkiaGraphite' } ] } } # one phone for each visitor
+    strategy: { fail-fast: false, matrix: { n: [0, 1, 2, 3] } } # one phone for each visitor
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    env: { ANDROID_AVD_HOME: /home/runner/avd, WHO: "android ${{ matrix.n }}", IMAGE: "system-images;android-36;google_apis;x86_64", MORE: "-gpu ${{ matrix.gpu }} -timezone America/Los_Angeles", CHROME: "${{ matrix.flags }}" }
+    env: { ANDROID_AVD_HOME: /home/runner/avd, WHO: "android ${{ matrix.n }}", IMAGE: "system-images;android-36;google_apis;x86_64", MORE: "-gpu lavapipe -timezone America/Los_Angeles" }
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
@@ -51,7 +51,7 @@ jobs:
           export PATH="$ANDROID_HOME/platform-tools:$PATH"; pip install -q websocket-client==1.8.0 pillow==11.0.0; timeout 900 python -B visit.py android ${{ matrix.n }} || { echo "the phone still runs: $(pgrep -fc qemu-system)"; tail -25 emulator.log | cut -c1-300; sudo dmesg | tail -8 | cut -c1-200; free -m | sed -n 2p; exit 1; }
   iphone:
     if: contains(github.event.head_commit.message, '[round]') && contains(github.event.head_commit.message, 'iphone:')
-    strategy: { fail-fast: false, matrix: { include: [ { n: 0, machine: xcode-27 }, { n: 1, machine: macos-26 }, { n: 2, machine: xcode-27 }, { n: 3, machine: macos-26 } ] } } # iOS 27 and iOS 26, two each. GitHub runs up to five Macs at once for free
+    strategy: { fail-fast: false, max-parallel: 4, matrix: { include: [ { n: 0, machine: xcode-27 }, { n: 1, machine: macos-26 }, { n: 2, machine: xcode-27 }, { n: 3, machine: macos-26 }, { n: 4, machine: macos-26 } ] } } # iOS 27 and iOS 26, two each. The fifth is the fixed walk, and starts when one of the four is done. GitHub runs up to five Macs at once for free
     runs-on: ${{ matrix.machine }}
     timeout-minutes: 45
     env: { WHO: "iphone ${{ matrix.n }}", N: "${{ matrix.n }}" }

@@ -55,6 +55,28 @@ def w_top(p):
     p.js("(() => { document.head.insertAdjacentHTML('beforeend', '<style>#tourTop{position:fixed;top:0;left:0;right:0;height:6px;z-index:71;pointer-events:none;background:color-mix(in srgb,#03121e 85%,var(--bg))}</style>'); const t = document.createElement('div'); t.id = 'tourTop'; document.body.append(t); })()"); p.look("top-1", False)
     r = p.rect("#tour .next"); p.press(r[0] + r[2] / 2, r[1] + r[3] / 2); time.sleep(1.4); p.look("top-2", False)
     p.tap("#tour .end"); p.js("document.querySelector('#tourTop').remove()"); time.sleep(1.5); p.look("top-after", False)
+# The same walk every night on one iPhone, beside the ten (Dec 25, 2026): shows when Safari starts to draw something differently. Don't change its steps; a new part of the page goes at the end
+MEASURE = """(() => { const out = {}, W = innerWidth, H = innerHeight; for (const q of %s) { const e = [...document.querySelectorAll(q)].find(e => { const r = e.getBoundingClientRect(); return r.width && r.height; }); if (!e) { out[q] = null; continue; } const r = e.getBoundingClientRect(), s = getComputedStyle(e); out[q] = [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), s.fontSize, s.color, s.backgroundColor]; } out.window = [W, H, document.documentElement.scrollWidth, Math.round(scrollY)]; return out; })()"""
+PARTS = ["header.top", "#skier", "#ways", "#search", "#all", "#region", "#pass", "#date", "#days", "#rows>li", "#rows>li .name", "#rows>li .star", "#rows>li .snow", "#feedback"]
+def same_look(p, what, *more, top=True):
+    if top: p.js("scrollTo(0, 0)"); time.sleep(.6)
+    p.say("SAME", what, json.dumps(p.js(MEASURE % json.dumps(PARTS + list(more))))); p.look("same-" + what, False)
+def same_tour(p):
+    p.go("#powday"); time.sleep(3)
+    for i in range(1, 8): same_look(p, f"tour-{i}", "#tour .words", "#tour .next", "#tour .prev", "#tour .end", "#tourBelow", top=False); r = p.rect("#tour .next"); p.press(r[0] + r[2] / 2, r[1] + r[3] / 2); time.sleep(1.6)
+    same_look(p, "after-the-tour", "#tour", "#tourBelow")
+def same_kinds(p):
+    for k in ("powday", "bluebird", "groomerday", "greatday"): p.go("#" + k); same_look(p, k)
+    p.go("#powday"); p.down(); time.sleep(1); same_look(p, "list-lower", top=False)
+def same_popup(p):
+    for k in ("powday", "bluebird", "groomerday"): p.go("#" + k); p.tap('li[data-id="crystal-mountain-wa"] .snow'); time.sleep(1); same_look(p, k + "-popup", "#popup", "#popup .x", "#popup .scr", top=False); p.over("#popup .scr", -230, at=.75) if p.rect("#popup .scr") else None; same_look(p, k + "-popup-hours", "#popup", "#popup .scr", top=False); p.tap("#popup .x")
+def same_region(p): p.go("#powday"); p.tap("#region"); time.sleep(3); same_look(p, "regions"); p.go("#powday"); p.tap("#ways [data-to=map]"); time.sleep(3); same_look(p, "map", ".board", ".daypick", "#world")
+def same_menus(p):
+    p.go("#powday"); p.tap("#skier"); same_look(p, "picker", "#skiers"); p.tap("#skiers .gear"); same_look(p, "settings", "#skiers", "#skiers .fold"); p.tap("#skier"); p.tap("#pass"); same_look(p, "passes", "#passes"); p.tap("#pass")
+def same_tip(p): p.go("#powday"); p.hold("#rows>li .snow", 1); same_look(p, "tip", "[role=tooltip]", ".tip", top=False)
+def same_feedback(p): p.go("#powday"); p.tap("#feedback"); time.sleep(2); same_look(p, "feedback", "#tell", "#tellText", top=False); p.tap("#tellText"); time.sleep(2.5); same_look(p, "feedback-keyboard", "#tell", "#tellText", top=False); p.tap("#tell .x"); time.sleep(1.2); same_look(p, "feedback-closed", "#tell", top=False)
+def same_dark(p): p.dark(True); time.sleep(5); p.go("#powday"); same_look(p, "dark-list"); p.tap('li[data-id="crystal-mountain-wa"] .snow'); time.sleep(1); same_look(p, "dark-popup", "#popup", top=False); p.tap("#popup .x"); p.js("scrollTo(0, document.body.scrollHeight)"); time.sleep(1.5); same_look(p, "dark-page-end", top=False)
 CHECKS = {
+ "same": dict(dark=False, first=True, at=(47.66, -122.34), country="US", steps=[same_tour, same_kinds, same_popup, same_region, same_menus, same_tip, same_feedback, same_dark]),
  "live": dict(dark=False, steps=[w_tour, w_live]), "why": dict(steps=[w_feedback]), "last": dict(dark=False, steps=[w_tour, w_top]), "strip": dict(dark=False, steps=[w_strip]), "below": dict(dark=False, steps=[w_below]),
 }
