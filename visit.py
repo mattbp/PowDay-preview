@@ -96,7 +96,17 @@ def n_units(p):
     p.tap("#skier"); p.look("picker"); p.js("[...document.querySelectorAll('#skiers button, .pick button')].forEach(b => { if (/setting|unit/i.test(b.getAttribute('aria-label') || b.title || b.id || b.className)) b.dataset.gear = 1; })"); p.tap("[data-gear]"); p.look("settings"); p.text("settings", "#skiers, dialog[open]", 600)
 def n_feedback(p):
     p.go("?zip=84101#powday"); p.js("scrollTo(0, 600)"); time.sleep(.7); p.js("scrollTo(0, 300)"); time.sleep(1); a = p.y(); p.tap("#feedback"); time.sleep(1.5); p.tap("#tellText"); time.sleep(1.5); p.keys("just looking"); p.look("feedback"); b = p.y(); p.tap("#tell .x"); time.sleep(1); p.say("list before, during and after Feedback", a, b, p.y())
+# ---- Not a visitor: finds why Feedback moves the list (#277). DRAW="iphone:why android:why desktop:portland"
+def w_feedback(p):
+    see = "[Math.round(scrollY), Math.round(visualViewport.height), Math.round(visualViewport.offsetTop), Math.round(document.querySelector('#tell').getBoundingClientRect().top), Math.round(document.querySelector('#tell').getBoundingClientRect().bottom)]"
+    hold = "(() => { const y = scrollY, f = () => { if (document.querySelector('#tell[open]')) { if (Math.round(scrollY) !== y) scrollTo(0, y); } else { removeEventListener('scroll', f); visualViewport.removeEventListener('scroll', f); } }; addEventListener('scroll', f); visualViewport.addEventListener('scroll', f); })()"
+    close = "(() => { const y = scrollY; document.querySelector('#tell').addEventListener('close', () => { scrollTo(0, y); setTimeout(() => scrollTo(0, y), 350); }, { once: true }); })()"
+    for name, change in (("warming up", "1"), ("as it is", "1"), ("held while open", hold), ("put back on close", close)):
+        p.go("?zip=98103#powday"); p.js("scrollTo(0, 600)"); time.sleep(.7); p.js("scrollTo(0, 300)"); time.sleep(1); p.tap("#feedback"); p.js(change); time.sleep(4); a = p.js(see); p.look("open-" + name.replace(" ", "-"), False)
+        p.js("document.activeElement.blur()"); time.sleep(2); b = p.js(see); p.tap("#tellText"); time.sleep(3); c = p.js(see); p.look("typed-" + name.replace(" ", "-"), False); p.keys("ab"); d = p.js(see); p.tap("#tell .x"); time.sleep(1.5)
+        p.say("Feedback,", name, "| [list, seen height, seen from, sheet top, sheet bottom] opened", a, "keyboard away", b, "tapped", c, "typed", d, "closed", p.y())
 VISITORS = {
+ "why": dict(steps=[w_feedback]),
  "seattle": dict(steps=[s_list, s_headlines, s_popup, s_hold, s_map]),
  "boston": dict(dark=False, zone="America/New_York", first=True, steps=[b_first, b_tour, b_bluebird, b_region, b_search]),
  "denver": dict(zone="America/Denver", steps=[d_list, d_popup, d_pass, d_turn, d_map]),

@@ -7,10 +7,9 @@ on:
     branches: [claude/project-thread-coy34l]
 permissions:
   contents: read
-concurrency: { group: round, cancel-in-progress: true }
 jobs:
   desktop:
-    if: contains(github.event.head_commit.message, '[round]')
+    if: contains(github.event.head_commit.message, '[round]') && contains(github.event.head_commit.message, 'desktop:')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -19,7 +18,7 @@ jobs:
       - run: python3 -m venv v; v/bin/pip install -q playwright==1.66.1 pillow==11.0.0; v/bin/playwright install --with-deps chromium > install.log 2>&1 || tail -20 install.log
       - run: v/bin/python -B visit.py desktop
   android:
-    if: contains(github.event.head_commit.message, '[round]')
+    if: contains(github.event.head_commit.message, '[round]') && contains(github.event.head_commit.message, 'android:')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env: { ANDROID_AVD_HOME: /home/runner/avd, WHO: android, IMAGE: "system-images;android-36;google_apis;x86_64", MORE: "-gpu swiftshader_indirect -timezone America/Los_Angeles" }
@@ -44,7 +43,7 @@ jobs:
       - run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"; pip install -q websocket-client==1.8.0 pillow==11.0.0; timeout 780 python -B visit.py android
   iphone:
-    if: contains(github.event.head_commit.message, '[round]')
+    if: contains(github.event.head_commit.message, '[round]') && contains(github.event.head_commit.message, 'iphone:')
     runs-on: xcode-27
     timeout-minutes: 35
     env: { WHO: iphone }
