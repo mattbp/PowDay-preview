@@ -42,7 +42,7 @@ def step(f):
         f()
     except Exception as e: say("MISS", f.__name__, str(e)[:260]); look("after-" + f.__name__)
 
-wait_rows(); js("localStorage.setItem('powday.v1.toured', '1')"); fresh(); look("opened")
+go("?zip=98103#powday"); say("at", js("location.href")); js("localStorage.setItem('powday.v1.toured', '1')"); fresh(); look("opened")
 say("agent", js("navigator.userAgent"))
 say("rows", js("document.querySelectorAll('#rows .name').length"), "view", js("[innerWidth, innerHeight, devicePixelRatio, matchMedia('(prefers-color-scheme:dark)').matches, matchMedia('(hover:none)').matches]"), "ms to load", js("Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd)"))
 r = http("GET", S + "/window/rect"); W, H = r["width"], r["height"]
