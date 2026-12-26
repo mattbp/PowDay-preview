@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="7da57119069f" data-tour="tour.js?v=2b0a57235690" data-regions="regions.js?v=bcf09dc1bf0a" data-feedback="feedback.js?v=ed3c223acbc7" data-picture="picture.js?v=ebc48321a990">
+<html lang="en" data-build="312f9cbe49c4" data-tour="tour.js?v=2b0a57235690" data-regions="regions.js?v=bcf09dc1bf0a" data-feedback="feedback.js?v=ed3c223acbc7" data-picture="picture.js?v=ebc48321a990">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2641,9 +2641,10 @@ document.addEventListener('contextmenu', e => { if (pressed || (e.pointerType ==
 document.addEventListener('click', e => { if (pressed) { e.preventDefault(); e.stopPropagation(); pressed = false; } }, true);
 const TIPS = `${CONFIG.storageKey}.tips`;
 let hint = null, hintDue = 0, hintMoved = null; // hint: {name, el, own, under, clear, about}. own: it came by itself
-let tips = (() => { try { return JSON.parse(localStorage.getItem(TIPS)) ?? {}; } catch { return null; } })(); // {name: times}. null where the browser keeps nothing: there it would never end, so none comes by itself
+let tips = {}; // {name: times}. Where the browser keeps nothing, or something else, the count is this visit's own
+try { const kept = JSON.parse(localStorage.getItem(TIPS)); if (kept && typeof kept === 'object') tips = kept; } catch { /* starts at none */ }
 function setTip(name, n) { tips = { ...tips, [name]: n }; try { localStorage.setItem(TIPS, JSON.stringify(tips)); } catch { /* fine */ } hintMoved?.(); }
-const owed = ({ name, times }) => !!tips && !((tips[name] ?? 0) >= times);
+const owed = ({ name, times }) => !(tips[name] >= times);
 function putHint() {
   if (!hint) return;
   const about = hint.under(); if (!about) return hintOff();
@@ -2659,9 +2660,9 @@ function hintOn(tip, own) {
   if (own) setTip(tip.name, (tips[tip.name] ?? 0) + 1);
 }
 function hintOff() { clearTimeout(hintDue); hint?.el.remove(); hint = null; }
-function offerTip(kind, find) { clearTimeout(hintDue); if (owed(kind)) hintDue = setTimeout(() => { if (hint || touring() || telling() || document.hidden) return; const tip = find(); if (tip) hintOn(tip, true); }, 500); }
+function offerTip(kind, find) { clearTimeout(hintDue); if (owed(kind)) hintDue = setTimeout(() => { if (hint || touring() || telling()) return; const tip = find(); if (tip) hintOn(tip, true); else hintMoved?.(true); }, 500); }
 let hintWas = null; // what it was about when this press began, so a second press only puts it away
-document.addEventListener('pointerdown', e => { hintWas = hint?.about ?? null; if (hint ? !hint.el.contains(e.target) : hintDue) hintOff(); }, true);
+document.addEventListener('pointerdown', e => { hintWas = hint?.about ?? null; if (hint && !hint.el.contains(e.target)) hintOff(); }, true);
 document.addEventListener('click', e => { if (hint?.el.contains(e.target)) { e.stopImmediatePropagation(); e.preventDefault(); hintOff(); } }, true);
 popup.addEventListener('close', hintOff); popup.addEventListener('scroll', putHint, { passive: true }); addEventListener('resize', putHint);
 const TWO = { name: 'two', times: 5 };
@@ -2760,7 +2761,7 @@ if (back) { $('search').value = back.search; $('howto').open = back.howto; }
 document.head.insertAdjacentHTML('beforeend', `<style>${sunStyles()}${cloudStyles()}</style>`); document.body.insertAdjacentHTML('beforeend', trailsHTML());
 dress(); if (eight()) waiting();
 {
-  const count = hintMoved = () => { const n = tips?.two ?? 0; $('says').textContent = !n ? 'New visitor: open any resort' : n < TWO.times ? `Shown ${n} of ${TWO.times} times` : `Shown ${TWO.times} times, so it stops. Tap a number like 4+7" in a popup to see it`; };
+  const count = hintMoved = none => { const n = tips.two ?? 0; $('says').textContent = none === true ? 'No bubble there: that resort has no number with a + this week' : !n ? 'New visitor: open any resort' : n < TWO.times ? `Shown ${n} of ${TWO.times} times` : `Shown ${TWO.times} times, so it stops. Tap a number like 4+7" in a popup to see it`; };
   count(); $('again').addEventListener('click', () => { hintOff(); setTip('two', 0); });
 }
 check();
