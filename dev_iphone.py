@@ -1,0 +1,52 @@
+"""An iPhone in Apple's simulator, with its own Safari. Taps and swipes are the phone's own, through Appium. The Mac's hosts file points the counter, the Feedback program and the bot check nowhere (round.yml)."""
+import json, os, subprocess, time, urllib.request, urllib.error
+from visit import Device, LIVE
+HUB, UDID = "http://127.0.0.1:4723", os.environ.get("UDID", "")
+def http(m, path, body=None, t=600):
+    r = urllib.request.Request(HUB + path, method=m, data=None if body is None else json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    try: return json.load(urllib.request.urlopen(r, timeout=t))["value"]
+    except urllib.error.HTTPError as e: raise RuntimeError(e.read().decode(errors="replace")[:300])
+sim = lambda *a: subprocess.run(["xcrun", "simctl", *a], capture_output=True, text=True, timeout=90)
+class IPhone(Device):
+    kind = "iphone"
+    def __init__(s):
+        caps = {"platformName": "iOS", "browserName": "Safari", "appium:automationName": "XCUITest", "appium:udid": UDID, "appium:noReset": True, "appium:newCommandTimeout": 600, "appium:wdaLaunchTimeout": 420000, "appium:wdaConnectionTimeout": 420000, "appium:webviewConnectTimeout": 60000, "appium:webviewConnectRetries": 20, **json.loads(os.environ.get("CAPS") or "{}")}
+        v = http("POST", "/session", {"capabilities": {"alwaysMatch": caps}}); s.S = "/session/" + v["sessionId"]; s.version = v["capabilities"].get("platformVersion")
+        s.open(LIVE + "?zip=98103"); s.ready(); s.web = http("GET", s.S + "/context"); s.do("dragFromToWithVelocity", pressDuration=.05, holdDuration=.05, velocity=600, fromX=200, fromY=500, toX=200, toY=470); time.sleep(1.5) # puts away a tip of Safari's own
+        s.js("(() => { window.hit = null; for (const k of ['touchstart', 'click', 'pointerdown', 'pointerup']) addEventListener(k, e => { if (k === 'touchstart' && hit === null) window.hit = e.touches[0].clientY; e.stopImmediatePropagation(); e.preventDefault(); }, { capture: true, passive: false }); })()")
+        s.do("tap", x=20, y=400); time.sleep(1); hit = s.js("window.hit")
+        if hit is None: raise SystemExit("the page got no touch: something covers it")
+        s.top = 400 - hit
+    def about(s): return f"{os.environ.get('PHONE', 'iPhone')}, Safari of iOS {s.version}, 402 wide"
+    def js(s, code): return http("POST", s.S + "/execute/sync", {"script": "return " + code, "args": []})
+    def do(s, name, **a): return http("POST", s.S + "/execute/sync", {"script": "mobile: " + name, "args": [a]})
+    def open(s, url): http("POST", s.S + "/url", {"url": "about:blank"}); http("POST", s.S + "/url", {"url": url}); time.sleep(1)
+    def fresh(s, first): s.open(LIVE + "?zip=98103"); s.js("(localStorage.clear(), sessionStorage.clear())"); None if first else s.js("localStorage.setItem('powday.v1.toured', '1')")
+    def dark(s, on): sim("ui", UDID, "appearance", "dark" if on else "light"); time.sleep(1)
+    def zone(s, z): s.say("clock", s.js("Intl.DateTimeFormat().resolvedOptions().timeZone")) # the simulator keeps the Mac's zone from its start
+    def at(s, x, y):
+        if not 0 <= y <= s.js("innerHeight"): raise ValueError(f"{int(x)}, {int(y)} is not on the screen")
+        off = s.js("visualViewport.offsetTop") # the keyboard moves what is seen
+        return round(x, 1), round(y - off + s.top, 1)
+    def press(s, x, y): a = s.at(x, y); s.do("tap", x=a[0], y=a[1])
+    def drag(s, x0, y0, x1, y1): a, b = s.at(x0, y0), s.at(x1, y1); s.do("dragFromToWithVelocity", pressDuration=.05, holdDuration=.05, velocity=600, fromX=a[0], fromY=a[1], toX=b[0], toY=b[1])
+    def held(s, x, y): a = s.at(x, y); s.do("touchAndHold", x=a[0], y=a[1], duration=1.0)
+    def pinch(s, x, y):
+        a = s.at(x, y); f = lambda i, d: {"type": "pointer", "id": f"f{i}", "parameters": {"pointerType": "touch"}, "actions": [{"type": "pointerMove", "duration": 0, "x": int(a[0] + d * 30), "y": int(a[1])}, {"type": "pointerDown", "button": 0}, {"type": "pointerMove", "duration": 700, "x": int(a[0] + d * 120), "y": int(a[1])}, {"type": "pointerUp", "button": 0}]}
+        s.native(lambda: http("POST", s.S + "/actions", {"actions": [f(1, -1), f(2, 1)]})); time.sleep(1)
+    def native(s, f):
+        http("POST", s.S + "/context", {"name": "NATIVE_APP"})
+        try: return f()
+        finally: http("POST", s.S + "/context", {"name": s.web})
+    def turn(s, on): http("POST", s.S + "/orientation", {"orientation": "LANDSCAPE" if on else "PORTRAIT"}); time.sleep(2)
+    def back(s): s.tap("#popup .x") # an iPhone has no Back button
+    def keys(s, t): s.do("keys", keys=list(t)); time.sleep(1)
+    def ask(s, what):
+        try: b = s.do("alert", action="getButtons"); s.say("the phone asked:", b); no = next((x for x in b if x.lower().startswith("don") or "deny" in x.lower()), None); s.do("alert", action="dismiss", **({"buttonLabel": no} if no else {})); time.sleep(1.5); s.look("after-the-question", False)
+        except Exception as e: s.say("no question about the location", str(e)[:120])
+    def shot(s):
+        r = sim("io", UDID, "screenshot", "/tmp/shot.png")
+        if r.returncode: raise RuntimeError(r.stderr[:200])
+        return open("/tmp/shot.png", "rb").read()
+    def end(s): http("DELETE", s.S)
+make = IPhone
