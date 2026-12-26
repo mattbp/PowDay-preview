@@ -1,0 +1,50 @@
+# Only on the visitors' own branch: Safari on an iPhone in Apple's simulator opens the live preview. Publishes nothing, holds no key.
+# Only standard Mac machines, which GitHub gives public repos free: never a label with "large" in it.
+name: Visitor on iPhone
+on:
+  push:
+    branches: [claude/project-thread-coy34l]
+permissions:
+  contents: read
+concurrency: { group: iphone, cancel-in-progress: true }
+jobs:
+  iphone:
+    if: contains(github.event.head_commit.message, '[iphone]')
+    strategy:
+      fail-fast: false
+      matrix: { include: [ { name: iphone27, machine: xcode-27 }, { name: iphone26, machine: macos-26 } ] }
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 25
+    env: { WHO: "${{ matrix.name }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: What the machine has
+        run: sw_vers; xcodebuild -version; xcrun simctl list runtimes; xcrun simctl list devices available | grep -i iphone; node -v; sysctl -n hw.ncpu hw.memsize; df -h / | tail -1
+      - name: Nothing is sent
+        run: |
+          printf '127.0.0.1 www.googletagmanager.com\n127.0.0.1 challenges.cloudflare.com\n127.0.0.1 powday-feedback.powday.workers.dev\n' | sudo tee -a /etc/hosts; sudo dscacheutil -flushcache
+      - name: Start the newest iPhone
+        run: |
+          S=$(date +%s); python3 - <<'P' > phone.txt
+          import json, re, subprocess
+          d = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))["devices"]
+          v = lambda k: tuple(int(x) for x in re.findall(r"\d+", k.split("iOS-")[-1]))
+          k = max((k for k in d if "iOS-" in k and any("iPhone" in p["name"] for p in d[k])), key=v); a = [p for p in d[k] if re.fullmatch(r"iPhone \d+", p["name"])] or [p for p in d[k] if "iPhone" in p["name"]]
+          p = max(a, key=lambda p: [int(x) for x in re.findall(r"\d+", p["name"])] or [0]); print(p["udid"], p["name"], k.split(".")[-1])
+          P
+          cat phone.txt; U=$(cut -d' ' -f1 phone.txt); echo "UDID=$U" >> "$GITHUB_ENV"
+          xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b | tail -3; xcrun simctl ui "$U" appearance dark; defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          echo "SAY $WHO $(cut -d' ' -f2- phone.txt), seconds to start $(( $(date +%s) - S ))"
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Appium, which drives it
+        run: |
+          S=$(date +%s); npm install -g appium@4.1.0 --no-fund --no-audit --loglevel=error; appium driver install --source=npm appium-xcuitest-driver@13.13.1 2>&1 | tail -3
+          appium driver run xcuitest download-wda-sim -- --outdir="$RUNNER_TEMP/wda" 2>&1 | tail -5 || true; find "$RUNNER_TEMP/wda" -maxdepth 2 -name '*.app' || true
+          echo "SAY $WHO seconds for Appium $(( $(date +%s) - S ))"
+      - name: The walk
+        run: |
+          A=$(find "$RUNNER_TEMP/wda" -maxdepth 2 -name 'WebDriverAgentRunner-Runner.app' 2>/dev/null | head -1); [ -n "$A" ] && export CAPS="{\"appium:usePreinstalledWDA\": true, \"appium:prebuiltWDAPath\": \"$A\"}"; echo "CAPS $CAPS"
+          python3 -m venv v; v/bin/pip install -q pillow; nohup appium --log-level info --log-timestamp > appium.log 2>&1 & sleep 8; cd "$GITHUB_WORKSPACE"; for i in 1 2 3 4 5 6 7 8 9 10; do curl -s http://127.0.0.1:4723/status > /dev/null && [ -x v/bin/python ] && v/bin/python -c 'import PIL' 2>/dev/null && break; sleep 4; done
+          v/bin/python -B iphone.py || { tail -60 appium.log | cut -c1-300; exit 1; }
