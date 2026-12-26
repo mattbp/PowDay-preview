@@ -1,0 +1,18 @@
+{
+ "version": "20261226T2114Z",
+ "files": {
+  "table": "table.20261226T2114Z.json",
+  "resorts": "resorts.json",
+  "drive": "drive/issaquah-wa.json",
+  "reports": {
+   "crystal-mountain-wa": "reports/crystal-mountain-wa.json"
+  }
+ },
+ "units": {
+  "snow": "in",
+  "temp": "F",
+  "wind": "mph",
+  "rain": "in",
+  "height": "ft"
+ }
+}

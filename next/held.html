@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en" data-build="e7c994e36ecd">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PowDay</title>
+<meta name="description" content="Where the next powder day is: snow by day, wind, drive time and percent open for each ski resort.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#061a2a" media="(prefers-color-scheme: dark)">
+<style>
+@font-face{font-family:"DM Sans";src:url(fonts/dm-sans.woff2) format("woff2");font-weight:100 1000;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+
+:root{color-scheme:light;--bg:#fff;--ink:#08283f;--mut:#4b6678;--star:#d8430f;--hot:#c93a08;--ln:#b9cfdd;--cap:#e3f3fc;--caps:#c6e1f1;--ht:#8ba2b1;--warn:#8d3a05;--tile:#f1f5f8;--sun:#ffc935;--sunink:#3a2600;--sunmk:#b87700;--panel:#eef5fa;--field:#d9ebf6;--c0:#0b3b5e;--c1:#0f486f;--c2:#14557f;--c3:#1b628e;--c4:#25709c;--c5:#327ea9;--c6:#3d88b1;--c7:#4790b8;--c8:#5198be;--c9:#5ba0c4;--c10:#65a8ca;--c11:#6fb0d0;}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#061a2a;--ink:#f0f9ff;--mut:#9ab8cc;--star:#ff9b6b;--hot:#ffab80;--ln:#274a63;--cap:#f6fcff;--caps:#d0e8f6;--ht:#5f7f95;--warn:#ffb98c;--tile:#e8f0f5;--sun:#ffc935;--sunink:#3a2600;--sunmk:#ffc935;--panel:#0c2a41;--field:#e3f1fa;--c0:#58b4ec;--c1:#4faae2;--c2:#479fd6;--c3:#3f95ca;--c4:#388abd;--c5:#3280b0;--c6:#2c75a2;--c7:#276b95;--c8:#236187;--c9:#1f577a;--c10:#1b4e6d;--c11:#184561;}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#061a2a;--ink:#f0f9ff;--mut:#9ab8cc;--star:#ff9b6b;--hot:#ffab80;--ln:#274a63;--cap:#f6fcff;--caps:#d0e8f6;--ht:#5f7f95;--warn:#ffb98c;--tile:#e8f0f5;--sun:#ffc935;--sunink:#3a2600;--sunmk:#ffc935;--panel:#0c2a41;--field:#e3f1fa;--c0:#58b4ec;--c1:#4faae2;--c2:#479fd6;--c3:#3f95ca;--c4:#388abd;--c5:#3280b0;--c6:#2c75a2;--c7:#276b95;--c8:#236187;--c9:#1f577a;--c10:#1b4e6d;--c11:#184561;}
+.c0{--peak:var(--c0)}.c1{--peak:var(--c1)}.c2{--peak:var(--c2)}.c3{--peak:var(--c3)}.c4{--peak:var(--c4)}.c5{--peak:var(--c5)}.c6{--peak:var(--c6)}.c7{--peak:var(--c7)}.c8{--peak:var(--c8)}.c9{--peak:var(--c9)}.c10{--peak:var(--c10)}.c11{--peak:var(--c11)}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 "DM Sans","Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul{margin:0;padding:0}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;border-radius:0}
+button,summary,select{cursor:pointer}
+:is(a,button,select,summary):focus-visible,.find:focus-within{outline:2px solid var(--star);outline-offset:2px;border-radius:4px}
+[hidden]{display:none!important}
+svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mut{color:var(--mut)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.hatch,.q{background:repeating-linear-gradient(135deg,var(--ht) 0 2px,transparent 2px 6px)}
+.q{display:inline-block;position:relative;overflow:hidden;border:1px solid var(--ht);border-radius:2px;flex:none}
+.q.cell{width:34px;height:12px;vertical-align:-1px}
+.q.name{width:120px;height:14px}
+.q.dot{width:11px;height:11px;vertical-align:-1px;background-size:auto;background:repeating-linear-gradient(135deg,var(--ht) 0 1.5px,transparent 1.5px 3.5px)}
+.q.line{width:26px;height:9px}
+
+main{max-width:1240px;margin:0 auto;padding:14px 16px 32px}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+.top{position:relative}
+.brand{display:flex;align-items:center;gap:7px;height:44px;font-size:20px;font-weight:700;white-space:nowrap}
+:is(.brand,#pass) svg{flex:none;transition:transform .15s}:is(.brand,#pass)[aria-expanded=true] svg{transform:rotate(180deg)}
+#skiers,#passes{position:absolute;z-index:5;padding:6px;border-radius:14px;background:var(--bg);box-shadow:0 10px 44px rgba(3,20,33,.45),0 0 0 1px var(--ln)}
+#skiers{left:-8px;right:-8px;top:46px;max-width:430px}
+#skiers button{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 12px;width:100%;padding:10px;text-align:left;border-radius:10px;align-items:center}
+#skiers [aria-pressed=true]{background:var(--panel)}
+#skiers button>*{grid-column:2}#skiers b{font-size:19px;line-height:24px}#skiers button>span{color:var(--mut);font-size:14px;line-height:19px}#skiers .n{color:var(--ink);font-weight:600;min-height:19px}
+#skiers .glyph{grid-column:1;grid-row:1/4;--ridge:46px;--sky:8px}#skiers .is-blue{--sky:0px}#skiers .glyph :is(.spots,.suns){grid-template-columns:1fr}#skiers .glyph .spot b{display:none}
+#controls{display:contents}
+.find{flex:1 1 120px;min-width:0;display:flex;align-items:center;gap:8px;height:44px;color:var(--mut)}
+.find input{flex:1;min-width:0;height:100%;font-size:16px;color:var(--ink);outline:0}
+.find input::placeholder{color:var(--mut);opacity:1}
+.chips{min-width:0;flex:1 1 100%;display:flex;gap:2px;margin:0 -16px;padding:0 16px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button,.sort{flex:none;display:flex;align-items:center;gap:5px;height:44px;padding:0 10px;border-radius:8px;font-weight:600;white-space:nowrap}
+.chips button span{color:var(--mut);font-weight:400}
+.chips :is([aria-pressed=true],.on){background:var(--ink);color:var(--bg)}
+.chips :is([aria-pressed=true],.on) span{color:inherit;opacity:.75}
+.chips #pass span:empty{display:none}
+#passes{width:250px} 
+#passes button{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 10px;border-radius:10px;font-weight:600;text-align:left}
+#passes span{margin-left:auto;color:var(--mut);font-weight:400}
+#passes svg{flex:none;color:var(--mut)}#passes path{display:none}
+#passes [aria-pressed=true]{background:var(--panel)}#passes [aria-pressed=true] svg{color:var(--ink)}#passes [aria-pressed=true] path{display:block}
+#passes [hidden]{display:none}
+.sort select{height:44px;font-weight:600}
+.sort option{color:#08283f;background:#fff}
+
+.editorial{padding:12px 0 0}
+h1{font-size:29px;font-weight:700;letter-spacing:-.03em;line-height:1.05;text-wrap:balance}
+.about{display:flex;flex-wrap:wrap;gap:0 14px;padding:4px 0 6px;font-size:14px;color:var(--mut)}
+#locate{font-weight:600;color:var(--ink);text-decoration:underline}
+
+#key{padding:0 0 6px;font-size:14px;color:var(--mut);max-width:90ch}
+
+.five,.spots,.under,.suns{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1.5fr;text-align:center}
+#days{position:sticky;top:0;z-index:2;background:var(--bg);color:var(--mut);font-weight:600;font-size:14px;padding:8px 0}
+#days>span{display:none}
+[data-view]:not([data-view=pow],.eight) #days .five :last-child{font-size:.92em;white-space:nowrap}
+#rows{--tall:122px;--head:88px;list-style:none;overflow-anchor:none}
+
+.row{position:relative;contain:layout style;height:var(--tall);--ridge:62px;--sky:26px;--num:14px} 
+
+.headed{height:calc(var(--tall) + var(--head));padding-top:var(--head)}
+.headline{position:absolute;left:0;right:0;top:0;height:calc(var(--head) - 6px);display:flex;align-items:flex-end;font-size:22px;line-height:26px;font-weight:700;letter-spacing:-.02em}
+.headline span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;text-wrap:balance}
+.headline.long{font-size:18px;line-height:22px}
+.who{display:flex;align-items:center;gap:8px;height:34px;font-size:14px}
+.who h2{flex:1;min-width:0;display:flex;gap:6px;align-items:center;font-size:17px;line-height:17px;font-weight:700}
+.who h2 .report{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:4px;margin-bottom:-4px}
+.pow{display:flex;gap:2px;flex:none;color:var(--hot)}
+.facts{display:flex;align-items:center;gap:14px;white-space:nowrap;color:var(--mut)}
+.facts .closed{color:var(--hot);font-weight:600}
+.facts .wide,.facts .from,.facts .br{display:none}
+.open{cursor:pointer;padding:9px 2px 9px 6px;margin:-9px -2px -9px -6px} 
+#rows .q,#rows .hatch{cursor:pointer}
+.q .sr{inset:0;width:auto;height:auto;clip-path:none;opacity:0} 
+.star{order:3;width:44px;height:44px;margin:0 -13px 0 -10px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--mut)}
+.star[aria-pressed=true]{color:var(--star)}.star[aria-pressed=true] svg{fill:currentColor}
+.logo{display:flex;align-items:center;justify-content:center;width:26px;height:26px;position:relative;border-radius:6px;background:var(--tile);color:#4b6678;font-size:10px;font-weight:700}
+.logo img{position:absolute;inset:3px;width:20px;height:20px;object-fit:contain;background:var(--tile)}.logo .wait{opacity:0}
+.lastfav::after{content:"";position:absolute;inset:auto 0 0;border-bottom:2px solid var(--star)}
+.stale{opacity:.6;font-style:italic}
+
+.snow{display:block;width:100%;text-align:center}
+.ridge{display:block;position:relative;height:var(--ridge);border-bottom:2px solid var(--ln)}
+.ridge>svg{position:absolute;left:0;bottom:0;width:100%;height:calc(100% - var(--sky));overflow:visible;stroke:none}
+.pale{fill:var(--peak);opacity:.35}.solid{fill:var(--peak)}.cap{fill:var(--cap)}.shaded{fill:var(--caps)}
+.spots{position:absolute;inset:var(--sky) 0 0}
+.spot{position:relative}
+.spot::before{content:"";position:absolute;inset:calc(-1*var(--sky)) 0 0} 
+.spot b{position:absolute;left:0;right:0;bottom:0;margin-bottom:4px;font-size:var(--num);line-height:18px;font-weight:600;white-space:nowrap;pointer-events:none}
+.spot b.zero{font-weight:400;color:var(--mut)}
+.spot b.hot{font-weight:700;color:var(--hot)}
+.spot b.none{bottom:50%;margin:0 auto -9px;width:20px;color:var(--mut);background:var(--bg);border-radius:4px}
+.hatch{position:absolute;top:0;bottom:0;left:3px;right:3px;opacity:.8}
+.hatch:not(.part){width:auto!important}
+.hatch.part{min-width:13px;left:auto;right:2px}.hatch.part.start{left:2px;right:auto}
+.under{height:18px;margin-top:3px;font-size:var(--num);line-height:18px}
+.under>span{display:flex;justify-content:center;align-items:center;gap:3px}
+.wn,.fg{display:inline-flex;align-items:center;gap:3px;color:var(--warn);font-weight:600}.wn svg{width:calc(var(--num) - 1px);height:calc(var(--num) - 1px)}.fg svg{width:calc(var(--num) + 1px)}
+.fg{color:var(--mut)}.wn svg{stroke-width:1.4}.wn .full{fill:currentColor}
+.under .wide{display:none}.wn small{margin-left:2px;font-size:.8em;font-weight:400}
+
+.under .on{color:var(--ink)}
+
+
+[data-view=blue] #rows{--tall:140px}[data-view=blue] .row{--ridge:80px;--sky:0px}
+[data-view=groom] #rows{--tall:150px}[data-view=groom] .row{--ridge:90px}
+.suns{position:absolute;inset:0 0 2px;overflow:hidden}.suns>span{position:relative}
+.suns svg{position:absolute;left:50%;stroke:var(--sun);stroke-width:3}.suns circle{fill:var(--sun);stroke:none}
+.ridge.hz{border:0}.ridge.hz>svg{height:16px}.field{fill:var(--field)}.edge{stroke:var(--peak);stroke-width:2;vector-effect:non-scaling-stroke}
+.hz .spot b{margin-bottom:0}.spot b.insun{color:var(--sunink);font-weight:700}.hz .hatch{bottom:16px}
+.new{position:absolute;left:50%;bottom:-1px;margin-left:-6px;color:#14557f}.new svg{stroke-width:2.6}
+.rib{stroke:var(--peak);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linecap:butt}
+[data-view=blue] .pow{color:var(--sunmk)}
+.runs svg{width:14px;height:14px}.runs{display:inline-flex;align-items:center;gap:4px}
+
+
+.told{display:grid;grid-template:34px calc(var(--tall) - 34px) auto/minmax(0,1fr);height:auto}.told .snow{align-self:start}
+.rep{padding:2px 0 14px;margin-bottom:0}.told:not(.lastfav) .rep{border-bottom:1px solid var(--ln)}
+.say{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;text-align:left;font-size:16px;line-height:21px;font-weight:600}
+.say svg{color:var(--mut);transition:transform .15s}.say[aria-expanded=true] svg{transform:rotate(180deg)}
+.more .grid{margin-top:4px;grid-template-columns:82px repeat(8,minmax(0,1fr));line-height:27px}.more .grid b{font-size:.86em}.more .z{color:var(--mut);font-weight:400}.more .wet{color:var(--warn);font-weight:700}
+.more dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;margin:12px 0 0}.more dt{color:var(--mut)}.more dd{margin:0}
+.more h3{margin-top:14px;font-size:15px}.more h3+dl{margin-top:5px}
+.more p{margin-top:10px;font-size:13px;color:var(--mut)}.more .av{font-size:14px;color:var(--ink)}.more a{text-decoration:underline}
+
+#empty{padding:36px 0;text-align:center}
+#empty button{height:44px;font-weight:600;text-decoration:underline}
+#howto{margin-top:18px}#howto p{margin-top:8px;max-width:70ch}
+#howto summary{font-weight:600}
+footer{margin-top:18px;font-size:14px;color:var(--mut);max-width:80ch}
+footer a{text-decoration:underline}
+
+#popup{position:fixed;inset:0 0 auto;width:min(560px,calc(100vw - 12px));margin:0 auto;border:0;border-radius:14px;padding:16px;background:var(--bg);color:var(--ink);box-shadow:0 8px 40px rgba(3,20,33,.45);cursor:pointer;outline:none;--peak:var(--c2);--ridge:158px;--sky:28px}
+#popup::backdrop{background:rgba(3,20,33,.55);cursor:pointer}
+#popup h2{font-size:18px;font-weight:700;text-align:center}
+#popup .spots,.cols{display:grid;grid-template-columns:repeat(8,1fr);text-align:center}
+#popup .spot b{display:none}
+.col{padding-top:6px;min-width:0}
+.col>*{display:block;white-space:nowrap}
+.day{font-size:15px;line-height:20px}
+.amount{font-size:14px;line-height:18px;font-weight:700;color:var(--mut)}
+.amount.long{font-size:11px;letter-spacing:-.03em}
+.gust,.fog{font-size:13px;line-height:16px;min-height:16px;font-weight:600}
+#popup{--num:13px}#popup .col .wn{gap:2px}.wn{vertical-align:middle}
+.windy{margin-left:28px}.gust{position:relative}.unit{position:absolute;right:calc(100% + 1px);font-style:normal;font-weight:400;font-size:12px;color:var(--mut)} 
+.grid .wn{gap:1px;font-size:12px;letter-spacing:-.02em}.grid .wn svg{width:10px;height:10px}
+.col .fog{color:var(--mut)}
+#popup p{margin-top:8px;font-size:13px;color:var(--mut)}
+#popup .due{font-size:15px;font-weight:700;text-align:center;color:var(--ink)}
+
+#popup[data-view=blue]{--ridge:64px;--sky:0px}#popup[data-view=groom]{--ridge:110px;--sky:16px}
+#popup .beside{margin:10px 0 0 66px}#popup .suns{grid-template-columns:repeat(8,1fr)}#popup .sum{text-align:center;margin-top:2px}#popup .sum .q{margin:0 2px}
+.grid{display:grid;grid-template-columns:66px repeat(8,minmax(0,1fr));text-align:center;font-size:14px;line-height:28px;font-weight:600;white-space:nowrap}
+.grid b{font-size:.9em}.grid .l{text-align:left;font-weight:400;font-size:13px;color:var(--mut)}.grid .hot{color:var(--hot);font-weight:700}.grid .q{vertical-align:0}
+
+#tip{position:fixed;z-index:60;display:none;width:max-content;max-width:min(340px,80vw);padding:8px 11px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:14px;pointer-events:none}
+#tip.on{display:block}
+@media(pointer:coarse){#rows,.chips button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
+@media(hover:hover){.report:hover .name,.drive:hover,footer a:hover{text-decoration:underline}.star:hover{color:var(--star)}}
+
+@media(min-width:900px){
+  main{padding:22px 32px 40px}
+  .brand{font-size:22px}
+  #skiers{left:-12px;right:auto;width:430px}
+  .find{flex:1 1 180px;max-width:300px}
+  .chips{flex:0 1 auto;margin:0 0 0 auto;padding:0}.chips button,.sort{padding:0 14px}
+  .editorial{padding:30px 0 0}
+  h1{font-size:44px}
+  .about{padding:14px 0 10px}
+  #days,.row{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:end}
+  #days>span{display:block}
+  #rows{--tall:114px;--head:76px}
+  .headline{font-size:28px;line-height:34px;height:var(--head)}.headline span,.headline.long span{-webkit-line-clamp:1}.headline.long{font-size:clamp(20px,2.2vw,28px);line-height:34px}
+  .headed .who{padding-top:22px}
+  .row{--ridge:78px;--sky:27px;--num:13px;align-items:start}
+  .who{display:grid;grid-template-columns:32px 34px minmax(0,1fr);gap:0 8px;height:auto;padding-top:34px}
+  .who>*{grid-row:1/3}.who h2,.facts{grid-column:3}.who h2{grid-row:1;font-size:18px;line-height:23px;gap:8px;align-self:end}.who h2 .report{-webkit-line-clamp:1}.facts{grid-row:2;gap:0;font-size:15px}.open{padding:0;margin:0}
+  .star{order:0;margin:0 0 0 -12px}
+  .logo{width:32px;height:32px}.logo img{width:26px;height:26px}
+  .facts .wide,.facts .from{display:inline}
+  .facts>*+*::before{content:",";margin-right:5px}
+  [data-view=groom] .facts{flex-wrap:wrap}.facts .br{display:block;flex-basis:100%}.facts>:is(.br,.runs)::before{display:none} 
+  .facts .q{margin:0 2px}
+  .eight :is(.five,.spots,.under,.suns){grid-template-columns:repeat(8,1fr)}
+  [data-view=blue] #rows{--tall:114px}[data-view=groom] #rows{--tall:134px}[data-view=groom] .row{--ridge:100px}[data-view=groom] .who{padding-top:40px}[data-view=groom] .who h2{align-self:start}[data-view=groom] .who :is(.star,.logo){align-self:start}[data-view=groom] .headed .who{padding-top:28px}
+  .under .wide{display:inline}
+  .told{grid-template:var(--tall) auto/330px minmax(0,1fr);gap:0 16px}
+  .rep{grid-column:2}.more .grid{font-size:15px;grid-template-columns:96px repeat(8,minmax(0,1fr))}
+}
+@media(max-width:380px){.headline{font-size:20px;line-height:24px}.facts{gap:12px}.pow svg{width:14px;height:14px}.who h2{font-size:15px;line-height:16px}.row{--num:13px}.day{font-size:13px}.amount,.amount.long{font-size:10px}.brand{font-size:18px}#days{font-size:12px}.grid{font-size:12px;grid-template-columns:58px repeat(8,minmax(0,1fr))}#popup .beside{margin-left:58px}.grid .l{font-size:12px}.gust,.col .fog{font-size:11px}#popup{--num:11px}.grid .wn{font-size:11px}.grid .wn svg{width:8px;height:8px}.windy{margin-left:22px}.unit{font-size:11px}.more .grid{grid-template-columns:74px repeat(8,minmax(0,1fr))}.more .l{letter-spacing:-.02em}.say{font-size:15px;line-height:20px}}
+@media(max-width:899px){.tiny .who{position:relative}.tiny .who h2{align-self:flex-start;padding-top:1px}.tiny .who h2 .report{-webkit-line-clamp:1}.tiny .lifts{position:absolute;left:34px;top:19px;padding:0 0 4px;margin:0;font-size:13px;line-height:15px}} 
+</style>
+<link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../data/latest.json" as="fetch" crossorigin>
+<link rel="preload" href="../data/resorts.json" as="fetch" crossorigin>
+</head>
+<body>
+<main>
+<header class="top">
+<div class="pick"><button type="button" class="brand" id="skier" aria-expanded="false" aria-controls="skiers"><span>PowDay</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button><div id="skiers" role="group" aria-label="What you're after" hidden></div></div>
+<div id="controls" hidden>
+<label class="find"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.500L21 21"/></svg><input id="search" type="search" placeholder="Find a resort or state" aria-label="Find a resort or state" autocomplete="off" spellcheck="false"></label>
+<div class="chips" role="group" aria-label="Show">
+<button type="button" id="all">All</button>
+<button type="button" id="onlyFavorites">Favorites <span></span></button>
+<button type="button" id="onlySmall" hidden>Small Hills <span></span></button>
+<button type="button" id="onlyHeadlines">Headlines <span></span></button>
+<button type="button" id="pass" aria-expanded="false" aria-controls="passes">Pass <span></span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>
+<label class="sort">Sort: <select id="sort" aria-label="Sort by">
+<option value="drive">Nearest</option><option value="drive-down">Farthest</option>
+<option value="pow">Best pow day</option>
+<option value="outlook-down">Most snow</option><option value="outlook">Least snow</option>
+<option value="open-down">Most open</option><option value="open">Least open</option>
+<option value="resort">A to Z</option><option value="resort-down">Z to A</option>
+</select></label>
+</div>
+<div id="passes" role="group" aria-label="Passes. A resort on any pass you pick shows" hidden>
+<button type="button" data-pass="ikon" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.500" y="1.500" width="17" height="17" rx="5"/><path d="M5.500 10.500l3 3 6-7"/></svg>Ikon <span></span></button>
+<button type="button" data-pass="epic" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.500" y="1.500" width="17" height="17" rx="5"/><path d="M5.500 10.500l3 3 6-7"/></svg>Epic <span></span></button>
+<button type="button" data-pass="indy" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.500" y="1.500" width="17" height="17" rx="5"/><path d="M5.500 10.500l3 3 6-7"/></svg>Indy <span></span></button>
+<button type="button" data-pass="collective" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.500" y="1.500" width="17" height="17" rx="5"/><path d="M5.500 10.500l3 3 6-7"/></svg>Mountain Collective <span></span></button>
+<button type="button" data-pass="power" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.500" y="1.500" width="17" height="17" rx="5"/><path d="M5.500 10.500l3 3 6-7"/></svg>Power Pass <span></span></button>
+<button type="button" data-pass="snow" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.500" y="1.500" width="17" height="17" rx="5"/><path d="M5.500 10.500l3 3 6-7"/></svg>Snow Pass <span></span></button>
+<button type="button" data-pass="alliance" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.500" y="1.500" width="17" height="17" rx="5"/><path d="M5.500 10.500l3 3 6-7"/></svg>Powder Alliance <span></span></button>
+<button type="button" data-pass="freedom" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.500" y="1.500" width="17" height="17" rx="5"/><path d="M5.500 10.500l3 3 6-7"/></svg>Freedom Pass <span></span></button>
+</div>
+</div>
+</header>
+<!-- Hidden for now. Take "hidden" off to bring the headline for the whole page back. -->
+<div class="editorial" hidden><h1 id="headline"></h1><p id="near"></p></div>
+<div class="about">
+<p><span id="date"></span><span id="asof" role="status">Loading the latest data…</span></p>
+<p id="place" hidden><span id="placeText"></span> <button type="button" id="locate">Use my location</button></p>
+<noscript><p>This page needs JavaScript to load its data.</p></noscript>
+</div>
+<p id="key" hidden></p>
+<div id="days" aria-hidden="true"><span class="first">Resort</span><div class="five"><span>Today</span><span>–</span><span>–</span><span>–</span><span>4–7 days</span></div></div>
+<ul id="rows"><li class="row skeleton c6"><div class="who"><span class="star"></span><span class="report"><span class="logo"></span></span><h2><i class="q name" data-what="Resort"><span class="sr">Resort unknown</span></i></h2><p class="facts"><i class="q cell" data-what="Drive time"><span class="sr">Drive time unknown</span></i><i class="q cell" data-what="Percent open"><span class="sr">Percent open unknown</span></i></p></div><div class="snow"><span class="ridge"><svg viewBox="0 0 550 100" preserveAspectRatio="none" aria-hidden="true"><path class="pale" d=""/><path class="solid" d=""/></svg><span class="spots"><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span></span></span><span class="under"></span></div></li><li class="row skeleton c6"><div class="who"><span class="star"></span><span class="report"><span class="logo"></span></span><h2><i class="q name" data-what="Resort"><span class="sr">Resort unknown</span></i></h2><p class="facts"><i class="q cell" data-what="Drive time"><span class="sr">Drive time unknown</span></i><i class="q cell" data-what="Percent open"><span class="sr">Percent open unknown</span></i></p></div><div class="snow"><span class="ridge"><svg viewBox="0 0 550 100" preserveAspectRatio="none" aria-hidden="true"><path class="pale" d=""/><path class="solid" d=""/></svg><span class="spots"><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span></span></span><span class="under"></span></div></li><li class="row skeleton c6"><div class="who"><span class="star"></span><span class="report"><span class="logo"></span></span><h2><i class="q name" data-what="Resort"><span class="sr">Resort unknown</span></i></h2><p class="facts"><i class="q cell" data-what="Drive time"><span class="sr">Drive time unknown</span></i><i class="q cell" data-what="Percent open"><span class="sr">Percent open unknown</span></i></p></div><div class="snow"><span class="ridge"><svg viewBox="0 0 550 100" preserveAspectRatio="none" aria-hidden="true"><path class="pale" d=""/><path class="solid" d=""/></svg><span class="spots"><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span></span></span><span class="under"></span></div></li><li class="row skeleton c6"><div class="who"><span class="star"></span><span class="report"><span class="logo"></span></span><h2><i class="q name" data-what="Resort"><span class="sr">Resort unknown</span></i></h2><p class="facts"><i class="q cell" data-what="Drive time"><span class="sr">Drive time unknown</span></i><i class="q cell" data-what="Percent open"><span class="sr">Percent open unknown</span></i></p></div><div class="snow"><span class="ridge"><svg viewBox="0 0 550 100" preserveAspectRatio="none" aria-hidden="true"><path class="pale" d=""/><path class="solid" d=""/></svg><span class="spots"><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span></span></span><span class="under"></span></div></li><li class="row skeleton c6"><div class="who"><span class="star"></span><span class="report"><span class="logo"></span></span><h2><i class="q name" data-what="Resort"><span class="sr">Resort unknown</span></i></h2><p class="facts"><i class="q cell" data-what="Drive time"><span class="sr">Drive time unknown</span></i><i class="q cell" data-what="Percent open"><span class="sr">Percent open unknown</span></i></p></div><div class="snow"><span class="ridge"><svg viewBox="0 0 550 100" preserveAspectRatio="none" aria-hidden="true"><path class="pale" d=""/><path class="solid" d=""/></svg><span class="spots"><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span></span></span><span class="under"></span></div></li><li class="row skeleton c6"><div class="who"><span class="star"></span><span class="report"><span class="logo"></span></span><h2><i class="q name" data-what="Resort"><span class="sr">Resort unknown</span></i></h2><p class="facts"><i class="q cell" data-what="Drive time"><span class="sr">Drive time unknown</span></i><i class="q cell" data-what="Percent open"><span class="sr">Percent open unknown</span></i></p></div><div class="snow"><span class="ridge"><svg viewBox="0 0 550 100" preserveAspectRatio="none" aria-hidden="true"><path class="pale" d=""/><path class="solid" d=""/></svg><span class="spots"><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span></span></span><span class="under"></span></div></li><li class="row skeleton c6"><div class="who"><span class="star"></span><span class="report"><span class="logo"></span></span><h2><i class="q name" data-what="Resort"><span class="sr">Resort unknown</span></i></h2><p class="facts"><i class="q cell" data-what="Drive time"><span class="sr">Drive time unknown</span></i><i class="q cell" data-what="Percent open"><span class="sr">Percent open unknown</span></i></p></div><div class="snow"><span class="ridge"><svg viewBox="0 0 550 100" preserveAspectRatio="none" aria-hidden="true"><path class="pale" d=""/><path class="solid" d=""/></svg><span class="spots"><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span></span></span><span class="under"></span></div></li><li class="row skeleton c6"><div class="who"><span class="star"></span><span class="report"><span class="logo"></span></span><h2><i class="q name" data-what="Resort"><span class="sr">Resort unknown</span></i></h2><p class="facts"><i class="q cell" data-what="Drive time"><span class="sr">Drive time unknown</span></i><i class="q cell" data-what="Percent open"><span class="sr">Percent open unknown</span></i></p></div><div class="snow"><span class="ridge"><svg viewBox="0 0 550 100" preserveAspectRatio="none" aria-hidden="true"><path class="pale" d=""/><path class="solid" d=""/></svg><span class="spots"><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span><span class="spot"><i class="hatch" style="width:100%"></i><b class="none">?</b></span></span></span><span class="under"></span></div></li></ul>
+<p id="empty" hidden><span id="emptyText"></span> <button type="button" id="clear">Show all resorts</button></p>
+<details id="howto"><summary>How to read this</summary>
+<div data-for="pow">
+<p>Each mountain is that day's snow in inches. The solid part is the low end of the forecast and the pale part is the high end. A snowcap and an orange number mark a pow day, and on an epic one the snow runs far down the mountain. A day's mountain is full height at 12 inches, and the last one, days 4–7 added up, at 48.</p>
+<p>By a resort's name, one snow emoji means a good pow day is coming and two mean an epic one. Under a mountain, a flag means strong wind, with the gust in mph on wide screens, and wavy lines mean fog. A distance like 1:41 is a drive in hours and minutes, and "mi" is a straight line where the drive time isn't known. Near resorts have the strongest color, and far ones fade.</p>
+<p>Headlines shows only the resorts with a pow day coming, each with its best day. A pow day is at least 8 inches within 12 hours, or more than 12 within 24. Epic is more than 9 within 12 hours, or more than 18 within 24.</p>
+<p>Star a resort, and its report goes under it: when to go, and the week behind it when you tap. New by 9 AM counts snow since the lifts closed at 4 PM the day before. Rain counts from 0.05 inches between 9 and 4.</p>
+</div>
+<div data-for="blue" hidden>
+<p>The sun stands as far above the snow as the share of the hours from 9 to 4 that are sunny. An hour is sunny when clouds cover 30% of the sky or less.</p>
+<p>Rays, and a sun by the resort's name, mark a bluebird day: 5 or more sunny hours, gusts under 30 mph, no fog in the forecast and a high of at least 10°F. Two suns, and a snow emoji in the snow, mean at least 4 inches fell in the two days before. A resort at 0% open gets none. Unknown % open or fog doesn't count against the day.</p>
+<p>Under a sun, a flag means gusts of 30 mph or more, a thermometer means a high under 10°F, and wavy lines mean fog.</p>
+</div>
+<div data-for="groom" hidden>
+<p>The number is how many of the 7 hours from 9 to 4 are cold and dry. Such an hour is below freezing, has next to no snow or rain falling (under 0.05 inches of snow, under 0.01 of rain), and comes with less than 2 inches of new snow since the lifts closed at 4 the day before. A mountain is tall on a day with 5 or more of those hours, gusts under 40 mph and no fog in the forecast. Any other day stands at about half that height.</p>
+<p>Corduroy marks a groomer day: that weather, with at least 10 groomed runs. When all 7 hours are cold and dry, gusts stay under 30 mph and at least 30 runs are groomed, corduroy covers the whole mountain. The count is the resort's latest, and every day ahead goes by it. Where the groomed runs are unknown, they are hatched and there is no corduroy.</p>
+<p>Under a mountain, a flag means strong wind, a snow emoji means new snow takes away some of the hours, a drop means rain or a high above freezing, and wavy lines mean fog.</p>
+</div>
+<p id="aboutSmall" hidden>Small Hills are ski areas with no chairlift or gondola, just rope tows, T-bars or carpets. They stay out of the main list until you star one, search for it or pick a pass it's on. In PowDay, one also joins when it has a pow day coming.</p>
+<p>Tap the name in the top corner to switch between PowDay, BlueBird and GroomerDay.</p>
+<p><i class="q dot"></i> Hatched means unknown. It is never zero. Where there's no wind or fog forecast there's no mark, and the resort's week says so.</p>
+<p>Tap a resort's week for all 8 days. Hover, or press and hold on a phone, for details. Tap % open, or anything hatched, to see what it means. % open and groomed runs are the latest count from the last 7 days, and a tap says when it's from. Weather: resort site first, then official forecasts.</p>
+</details>
+<footer>Forecasts: <a href="https://www.weather.gov/">National Weather Service</a>, and NOAA and Environment Canada models by <a href="https://open-meteo.com/">Open-Meteo</a>. Snow and % open: each resort's own page, or % open from <a href="https://www.onthesnow.com/">OnTheSnow</a>. Drive times and lift positions: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> and <a href="https://openskimap.org/">OpenSkiMap</a>.</footer>
+</main>
+<dialog id="popup" aria-labelledby="popupTitle"></dialog>
+<div id="tip" role="status"></div>
+<script type="text/plain" id="app">{const m = {};
+m.config = (() => {
+
+const CONFIG = {
+  name: 'PowDay',                    // working name, and the powder view's name
+  views: { pow: 'PowDay', blue: 'BlueBird', groom: 'GroomerDay' }, // the three kinds of skier. A link such as #bluebird opens one
+  passes: { ikon: 'Ikon', epic: 'Epic', indy: 'Indy', collective: 'Mountain Collective', power: 'Power Pass', snow: 'Snow Pass', alliance: 'Powder Alliance', freedom: 'Freedom Pass' }, // by their id in resorts.json. One shows once a resort has it
+  analyticsId: 'G-8HKEKVB8PM',
+  pollMinutes: 5,                    // how often an open page checks data/latest.json
+  idleMinutes: 3,                    // how long nobody must have touched an open page before it loads a new build of itself
+  retrySeconds: 15,                  // how soon to try again while there is nothing to show
+  maxAgeHours: 24,                   // older data than this is hatched, not shown
+  countDays: 7,                      // % open and groomed runs change slowly, so the latest count of the last 7 days is used, with its date in the tip
+  locationWaitMs: 5000,              // how long to wait for the visitor's answer, and for the approximate location
+  approximateLocation: 'https://get.geojs.io/v1/ip/geo.json', // where an internet connection roughly is
+  onePlace: { lat: 47.53, lon: -122.03, within: 25 }, // Issaquah, where the one drive file in latest.json starts, and how many miles away it still helps
+  storageKey: 'powday.v1',           // this browser's favorites, pass choice and map square
+};
+return { CONFIG };
+})();
+m.rules = (() => {
+const { CONFIG } = m.config;
+const FULL_DAY = 12;   // inches that fill a day box
+const FULL_LATER = 48; // inches that fill the 4–7d box
+function powLevel({ hours, hi }) {
+  if (hi == null) return 0;
+  if (hours === 24) return hi > 18 ? 2 : hi > 12 ? 1 : 0;
+  return hi > 9 ? 2 : hi >= 8 ? 1 : 0;
+}
+function powFit(today, windows) {
+  const [w] = windows
+    .map(w => ({ ...w, level: powLevel(w), measured: w.hours ? 1 : 0, rate: w.hi / (w.hours || 12) }))
+    .filter(w => w.level)
+    .sort((a, b) => b.level - a.level || b.measured - a.measured || b.rate - a.rate || (a.date < b.date ? -1 : 1));
+  if (!w) return { level: 0, box: null, date: null, window: null, lo: null, hi: null };
+  return { level: w.level, box: Math.min(dayOffset(today, w.date), 4), date: w.date, window: w.hours ? `${w.hours}h` : null, lo: w.lo, hi: w.hi };
+}
+function powWindows(today, fallen, hours) {
+  const span = (list, length) => {
+    const sum = k => Math.round(list.reduce((s, h) => s + h[k], 0) * 100) / 100, byDay = {};
+    for (const h of list) byDay[h.date] = (byDay[h.date] ?? 0) + h.hi;
+    const [date] = Object.entries(byDay).sort((a, b) => Math.round((b[1] - a[1]) * 100) || (a[0] < b[0] ? -1 : 1))[0];
+    return { date, hours: length, lo: sum('lo'), hi: sum('hi') };
+  };
+  const out = [], before = fallen && { date: today, lo: fallen.lo, hi: fallen.hi };
+  if (before) out.push(span([before], fallen.hours));
+  if (fallen?.hours === 12) out.push(span([before, ...hours.slice(0, 12)], 24));
+  for (const n of [12, 24]) for (let i = 0; i + n <= hours.length; i++) out.push(span(hours.slice(i, i + n), n));
+  return out;
+}
+const windy = d => (d?.gust ?? 0) >= 40 || (d?.wind ?? 0) >= 30 ? true : d?.gust == null || d?.wind == null ? null : false;
+const any = list => list.includes(true) ? true : list.includes(null) ? null : false;
+function laterBox(row) {
+  const days = row.days.slice(4), known = days.filter(d => d.lo != null);
+  const sum = k => known.length ? Math.round(known.reduce((s, d) => s + d[k], 0) * 10) / 10 : null;
+  const max = k => { const v = days.map(d => d[k]).filter(n => n != null); return v.length ? Math.max(...v) : null; };
+  return {
+    lo: sum('lo'), hi: sum('hi'), unk: Math.round(days.reduce((s, d) => s + d.unk, 0) / days.length * 1000) / 1000,
+    gap: days[0].unk && !days[3].unk ? 'start' : 'end', // the side of the period that is missing
+    wind: max('wind'), gust: max('gust'), windy: any(days.map(windy)), fog: any(days.map(d => d.fog ?? null)),
+  };
+}
+const fiveBoxes = row => [...row.days.slice(0, 4), laterBox(row)];
+const dayOffset = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 864e5);
+function best(row) {
+  const f = row.fit?.pow;
+  return f?.level ? { level: f.level, box: f.box, day: dayOffset(row.date, f.date) } : { level: 0, box: -1, day: -1 };
+}
+function powDays(row) {
+  const { level, day } = best(row);
+  return row.days.map((d, i) => Math.max(d.pow ?? 0, i === day ? level : 0));
+}
+const powBoxes = row => { const p = powDays(row); return [...p.slice(0, 4), Math.max(...p.slice(4))]; };
+function totalSnow(row) {
+  const his = fiveBoxes(row).map(d => d?.hi).filter(n => n != null);
+  return his.length ? his.reduce((a, b) => a + b, 0) : null;
+}
+const blankRow = id => ({
+  id, date: null, days: Array.from({ length: 8 }, () => ({ lo: null, hi: null, unk: 1, wind: null, gust: null, fog: null, src: null, due: null })),
+  fit: { pow: { level: 0 } }, open: null, stale: false,
+});
+const onlyCounts = row => ({ ...blankRow(row.id), open: row.open });
+const sameDay = row => row.open?.incident && row.open.date && row.open.date !== row.date ? { ...row, open: { ...row.open, incident: null, prior: null } } : row;
+const WEIGHTS = { lifts: 40, trails: 40, acres: 20 };
+const openParts = open => Object.keys(WEIGHTS).filter(k => open?.[k] != null);
+function recent(count) {
+  const at = count?.at ?? count?.date, now = new Date();
+  if (at == null) return count != null;
+  return at.length > 10 ? !(now - Date.parse(at) > CONFIG.countDays * 864e5) : !(dayOffset(at, new Date(now - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10)) > CONFIG.countDays);
+}
+function openPct(open) {
+  if (!open || !recent(open)) return null;
+  if (open.incident) return open.prior ?? null;
+  const parts = openParts(open), w = parts.reduce((s, k) => s + WEIGHTS[k], 0);
+  return w ? Math.round(parts.reduce((s, k) => s + WEIGHTS[k] * open[k], 0) / w * 10) / 10 : null;
+}
+return { FULL_DAY, FULL_LATER, powLevel, powFit, powWindows, windy, laterBox, fiveBoxes, dayOffset, best, powDays, powBoxes, totalSnow, blankRow, onlyCounts, sameDay, openParts, recent, openPct };
+})();
+m.words = (() => {
+const { CONFIG } = m.config;
+const { windy, best, openPct, openParts } = m.rules;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const inches = v => v === 0 ? '0' : v < 1 ? '<1' : String(Math.round(v));
+const amount = ({ lo, hi }) => hi < 1 || Math.round(lo) === Math.round(hi) || (lo > 0 && lo < 1 && hi < 1.5) ? inches(hi) : `${inches(lo)}–${inches(hi)}`;
+const range = d => d?.lo == null ? '?' : `${amount(d)}"`;
+const partly = d => d.unk > 0 && d.unk < 1;
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function stamp({ at, date } = {}) {
+  const from = at ?? date;
+  if (!from) return '';
+  if (from.length <= 10) return `${dayName(from)}, ${monthDay(from)}`;
+  const d = new Date(from), h = d.getHours();
+  return `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}, ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+}
+const at = (date, plus = 0) => new Date(Date.parse(date) + plus * 864e5);
+const dayName = (date, plus) => date == null ? '' : DAYS[at(date, plus).getUTCDay()];
+const monthDay = (date, plus) => `${MONTHS[at(date, plus).getUTCMonth()]} ${at(date, plus).getUTCDate()}`;
+const longDate = date => date == null ? '' : `${dayName(date).slice(0, 3)} ${monthDay(date)}, ${at(date).getUTCFullYear()}`;
+const hm = min => min == null ? '' : `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`;
+const windOf = d => 'windy' in d ? d.windy : windy(d);
+const wasSeen = d => /resort|station/.test(d?.src ?? '');
+const dueText = d => !(d?.due?.hi > 0) ? '' : d.due.hi < 1 ? 'under 1" more by midnight' : `+${range(d.due)} by midnight`;
+function dayTip(name, when, d, today) {
+  const gust = d.gust ?? d.wind, wind = windOf(d);
+  if (d.unk === 1 && wind == null && d.fog == null) return `${name}${when && ` ${when}`}: unknown`;
+  return `${name} ${when}: ${d.lo == null ? 'snow unknown' : range(d)}`
+    + (today && d.lo != null && !wasSeen(d) ? ' forecast, no resort report today' : '')
+    + (dueText(d) && ` · ${dueText(d)}`)
+    + (partly(d) ? ` · part of ${'gap' in d ? 'these days' : 'the day'} unknown, not zero` : '')
+    + (wind ? ` · 🚩 ${d.gust == null ? 'wind' : 'gust'} ${gust} mph — wind a concern` : '') + (d.fog ? ' · 🌫️ fog concern' : '');
+}
+function noForecast(date, wind, fog) {
+  if (date == null) return '';
+  const on = lost => { const days = lost.flatMap((x, i) => x ? [i ? `${i === 7 ? 'next ' : ''}${dayName(date, i).slice(0, 3)}` : 'today'] : []); return !days.length ? '' : days.length === 8 ? 'this week' : `for ${list(days)}`; };
+  const w = on(wind), f = on(fog);
+  return w && w === f ? `No wind or fog forecast ${w}` : [w && `No wind forecast ${w}`, f && `No fog forecast ${f}`].filter(Boolean).join('. ');
+}
+const powTip = (row, b) => {
+  const f = row.fit.pow, when = dayName(row.date, b.day) + (b.box === 4 ? ` ${monthDay(row.date, b.day)}` : '');
+  return `${b.level === 2 ? '❄️❄️ Epic' : '❄️ Good'} pow day potential — ${when} (${range(f)}${f.window ? ` in ${parseInt(f.window)} hours` : ''})`;
+};
+const list = words => words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : words[0];
+function openText(open) {
+  const pct = openPct(open), shown = pct == null ? '' : `${Math.round(pct)}%`;
+  if (open?.incident) return {
+    text: `${open.incident}${shown && ` (${shown})`}`, closed: true,
+    tip: `Closed today — ${open.incident.toLowerCase()}${shown && `; most recent prior reported ${shown} open`}`,
+  };
+  if (!shown) return { text: null, tip: 'Percent open unknown' };
+  const parts = openParts(open), cap = s => s[0].toUpperCase() + s.slice(1), counted = parts.filter(k => open.counted?.includes(k));
+  return {
+    text: `${shown} open`,
+    tip: `${shown} open — ${parts.length > 1 ? 'blended from' : 'based on'} ${list(parts)} open (${parts.map(k => `${cap(k)} ${Math.round(open[k])}%`).join(' · ')})${stamp(open) && `. As of ${stamp(open)}`}`
+      + (counted.length ? `. The resort gives no totals, so we counted the ${list(counted)} on its page` : '')
+      + (open.src === 'onthesnow' ? '. From OnTheSnow, not the resort\'s own site' : ''),
+  };
+}
+const LIFTS = { gondola: 'gondola', tram: 'tram', chairlift: 'chairlift', t_bar: 'T-bar', j_bar: 'J-bar', platter: 'platter lift', rope_tow: 'rope tow', magic_carpet: 'carpet' };
+function liftsText(lifts, beside = false) {
+  const kinds = Object.keys(LIFTS).filter(k => lifts?.[k] > 0).sort((a, b) => lifts[b] - lifts[a]).map(k => ({ n: lifts[k], text: `${lifts[k]} ${LIFTS[k]}${lifts[k] === 1 ? '' : 's'}` }));
+  if (!kinds.length) return null;
+  const room = kinds.length > (beside ? 1 : 2) ? 1 : 2, more = kinds.slice(room).reduce((x, k) => x + k.n, 0);
+  return { text: kinds.slice(0, room).map(k => k.text).join(', ') + (more ? ` +${more}` : ''), tip: `Small hill with ${list(kinds.map(k => k.text))}, and no chairlift or gondola` };
+}
+const smallTip = `Ski areas with no chairlift or gondola, just rope tows, T-bars or carpets. They join the ${CONFIG.views.pow} list when a pow day is coming.`;
+const PASSES = CONFIG.passes;
+const passText = r => (r.passes ?? []).filter(p => PASSES[p]).map(p => {
+  const days = r.passDays?.[p];
+  return ` · ${PASSES[p]}${days == null ? (/ /.test(PASSES[p]) ? '' : ' pass') : typeof days === 'number' ? `: up to ${days} ${days === 1 ? 'day' : 'days'}` : `: ${days} days`}`;
+}).join('');
+const noPassText = chosen => `We don't have the resorts for ${list([...chosen].map(p => PASSES[p]))} yet.`;
+const passesText = chosen => { const names = Object.keys(PASSES).filter(p => chosen.has(p)).map(p => PASSES[p]); return names.length > 1 ? `${names[0]} +${names.length - 1}` : names[0] ?? ''; };
+const SOCIAL = { 'facebook.com': 'Facebook', 'fb.com': 'Facebook', 'fb.me': 'Facebook', 'instagram.com': 'Instagram', 'x.com': 'X', 'twitter.com': 'X', 'tiktok.com': 'TikTok', 'youtube.com': 'YouTube', 'threads.net': 'Threads', 'threads.com': 'Threads', 'linkedin.com': 'LinkedIn', 'linktr.ee': 'Linktree' };
+const socialSite = url => { const host = new URL(url).hostname; return SOCIAL[Object.keys(SOCIAL).find(s => host === s || host.endsWith(`.${s}`))] ?? null; };
+const REASONS = [
+  [/^no reader/, "We don't read its own page yet"], [/not been read yet today/, "We haven't read its page yet today"],
+  [/show no count/, "Its page gives no count of what's open"], [/carry no date/, "Its page gives counts without a date, so they could be old"],
+];
+function whyOpen({ id, report }, status) {
+  if (report && socialSite(report)) return `The only page we have for it is on ${socialSite(report)}`;
+  if (status?.blockedHosts?.some(b => b.resorts?.includes(id))) return "Its site isn't letting us in right now, so we'll try again later";
+  const said = ['resort page', 'lifts', 'trails', 'acres'].map(cell => status?.unknown?.find(u => u.id === id && u.cell === cell)?.reason).find(Boolean);
+  return REASONS.find(([is]) => is.test(said ?? ''))?.[1] ?? null;
+}
+function whyUnknown(what, row, resort, { days = [], located = true, status = null } = {}) {
+  const name = resort.label ?? resort.name;
+  if (what === 'Drive time') return located ? `We don't know how far ${name} is.` : `We need a location to say how far ${name} is.`;
+  if (row.date == null) return `There's no data for ${name} right now. Unknown isn't zero.`;
+  if (what === 'Percent open') {
+    const why = whyOpen(resort, status);
+    return `We don't know how much of ${name} is open.${why ? ` ${why}. OnTheSnow has no count for it either.` : ''}`;
+  }
+  const miss = days.filter(i => row.days[i].unk > 0), when = list(miss.map(i => dayName(row.date, i))), those = miss.length > 1 ? 'those days' : 'that day';
+  return miss.every(i => row.days[i].unk === 1) ? `Snow is unknown for ${when}. No forecast we have covers ${those}. Unknown isn't zero.`
+    : `Part of the snow for ${when} is unknown. No forecast we have covers the hatched time. Unknown isn't zero.`;
+}
+function distance(drive, id) {
+  const min = drive?.minutes[id], miles = drive?.miles?.[id];
+  if (min != null) return { order: min, text: hm(min), road: true, tip: `Drive ${hm(min)} from ${drive.town ?? drive.from}` };
+  if (miles == null) return { order: null, text: null, tip: 'Drive time unknown' };
+  const far = miles > 1000;
+  return { order: 25 + miles * 1.15, text: far ? '1,000+ mi' : `${miles} mi`, far, tip: `${far ? 'Over 1,000' : miles} miles in a straight line from ${drive.from}. No drive time yet` };
+}
+const inchesOf = ({ r, b }) => amount(r.days[b.day].hi > 0 ? r.days[b.day] : r.fit.pow); // the day's own amount, so it matches the mountain
+const dayOf = ({ r, b }) => b.day === 0 ? 'today' : b.day < 7 ? dayName(r.date, b.day) : `next ${dayName(r.date, 7)}`;
+function resortHeadline(row, resort) {
+  const x = { r: row, b: best(row) };
+  if (!x.b.level) return '';
+  const f = row.fit.pow, across = f.window && row.days[x.b.day].hi > 0 && Math.round(f.hi) > Math.round(row.days[x.b.day].hi);
+  return `${resort.label ?? resort.name} ${x.b.level === 2 ? 'goes epic' : 'has a pow day'} ${dayOf(x)} with ${across ? `${amount(f)} inches in ${parseInt(f.window)} hours` : `${inchesOf(x)} inches`}`;
+}
+function headline(rows, resorts, drive) {
+  if (rows.every(r => r.days.every(d => d.lo == null))) return { text: '', near: '' };
+  const pow = rows.map(r => ({ r, b: best(r), far: distance(drive, r.id) })).filter(x => x.b.level);
+  if (!pow.length) return { text: rows.some(r => r.days.some(d => d.unk)) ? 'No pow days in the forecasts we have' : 'No pow days in sight this week', near: '' };
+  const name = x => resorts[x.r.id].label ?? resorts[x.r.id].name;
+  const near = pow.filter(x => x.far.order != null && !x.far.far).sort((a, z) => a.far.order - z.far.order)[0];
+  const big = [...pow].sort((a, z) => z.r.fit.pow.hi - a.r.fit.pow.hi)[0], first = near ?? big;
+  return {
+    text: `${name(first)} peaks ${dayOf(first)} at ${inchesOf(first)} inches${first === big ? '' : `, ${name(big)} ${dayOf(big)} at ${inchesOf(big)}`}`,
+    near: near ? `${name(near)} is the nearest pow, ${near.far.road ? near.far.text : near.far.text.replace('mi', 'miles')} away.` : '',
+  };
+}
+return { esc, inches, amount, range, partly, stamp, dayName, monthDay, longDate, hm, windOf, wasSeen, dueText, dayTip, noForecast, powTip, list, openText, liftsText, smallTip, passText, noPassText, passesText, socialSite, whyUnknown, distance, resortHeadline, headline };
+})();
+m.skiers = (() => {
+const { CONFIG } = m.config;
+const { windy, openPct, dayOffset, recent } = m.rules;
+const { dayName, inches, list, stamp } = m.words;
+const HOURS = 7; // the hours looked at, 9 to 4 on the resort's clock
+const SUNNY = 30, FREEZING = 32, GOOD_HOURS = 5;
+const DRY_SNOW = .05, DRY_RAIN = .01, COVERED = 2;
+const count = (hours, ok) => !hours?.length || hours.some(v => v == null) ? null : hours.filter(ok).length;
+function firm(k) {
+  let fast = 0, lost = false, wet = false, fallen = k?.snowNight ?? null;
+  if (!k?.temp?.length) return { fast: null, lost, wet };
+  for (const [i, temp] of k.temp.entries()) {
+    const snow = k.snow?.[i] ?? null, rain = k.rain?.[i] ?? null;
+    fallen = fallen == null || snow == null ? null : fallen + snow;
+    if (rain >= DRY_RAIN) wet = true;
+    if (temp != null && temp >= FREEZING) continue;
+    if (snow >= DRY_SNOW || fallen >= COVERED) { lost = true; continue; }
+    if (rain >= DRY_RAIN) continue;
+    if (temp == null || snow == null || rain == null || fallen == null) return { fast: null, lost, wet };
+    fast++;
+  }
+  return { fast, lost, wet };
+}
+const RULES = {
+  blue: {
+    value: d => d.sun, more: d => d.fresh ?? 0,
+    grade: (d, w) => d.sun >= GOOD_HOURS && d.gust != null && d.gust < 30 && d.fog !== true && d.high != null && d.high >= 10 && !w.shut ? (d.fresh >= 4 ? 2 : 1) : 0,
+    level: g => g,
+    wind: d => d.gust == null ? null : d.gust >= 30, bad: d => ({ cold: d.high != null && d.high < 10 }),
+  },
+  groom: {
+    value: d => d.fast, more: (d, w) => w.groomed ?? 0,
+    grade: (d, w) => {
+      if (!(d.fast >= GOOD_HOURS && windy(d) === false && d.fog !== true)) return 0;
+      if (w.shut || w.groomed == null || w.groomed < 10) return 1;
+      return d.fast === HOURS && d.gust < 30 && w.groomed >= 30 ? 3 : 2;
+    },
+    level: g => Math.max(0, g - 1),
+    wind: windy, bad: d => ({ snow: d.lost, rain: d.wet, soft: d.high != null && d.high > FREEZING }),
+  },
+};
+function weekOf(view, row, sky) {
+  const R = RULES[view], first = sky?.date && row.date ? dayOffset(sky.date, row.date) : NaN;
+  const g = recent(sky?.groomed) ? sky.groomed : null;
+  const w = { id: row.id, view, date: row.date, shut: openPct(row.open) === 0, groomed: g?.runs ?? null, of: g?.of ?? null, groomedSrc: g?.src ?? null, counted: g?.counted === true, groomedAt: stamp(g ?? {}) };
+  w.days = row.days.map((d, j) => {
+    const k = sky?.days?.[first + j];
+    return { ...d, j, sun: count(k?.cloud, c => c <= SUNNY), ...firm(k), low: k?.low ?? null, high: k?.high ?? null,
+      fresh: j ? row.days.slice(Math.max(0, j - 2), j).reduce((s, x) => s + (x.hi ?? 0), 0) : null }; // new snow in the two days before
+  });
+  for (const d of w.days) { d.value = R.value(d); d.grade = R.grade(d, w); d.level = R.level(d.grade); d.windy = R.wind(d); d.bad = R.bad(d); }
+  const score = d => d.value == null ? -1 : d.grade * 1e6 + d.value * 1e3 + R.more(d, w);
+  w.bestOf = (from, to) => w.days.slice(from, to + 1).reduce((a, d) => score(d) > score(a) ? d : a);
+  w.best = w.bestOf(0, 7); w.level = w.best.level;
+  w.rank = w.best.value == null ? null : -score(w.best);
+  const seen = w.days.filter(d => d.value != null);
+  w.total = seen.length ? seen.reduce((s, d) => s + d.value, 0) : null;
+  return w;
+}
+const SKIERS = {
+  pow: { name: CONFIG.views.pow, about: 'Deep snow. Height is inches of new snow.', day: 'pow day', best: 'Best pow day', most: 'Most snow', least: 'Least snow' },
+  blue: { name: CONFIG.views.blue, about: 'Sun on the snow. The sun rises with the sunny hours.', day: 'bluebird day', best: 'Best bluebird day', most: 'Most sun', least: 'Least sun', what: 'Sun' },
+  groom: { name: CONFIG.views.groom, about: 'Firm, fast corduroy. Taller is a better day.', day: 'groomer day', best: 'Best groomer day', most: 'Most firm hours', least: 'Fewest firm hours', what: 'Firm hours' },
+};
+const viewFrom = hash => Object.keys(SKIERS).find(v => SKIERS[v].name.toLowerCase() === hash.replace('#', '').toLowerCase());
+const keyText = (view, counts) => ({
+  pow: '',
+  blue: 'More sun above the snow means more sunny hours, 9 to 4. Rays mark a clear, calm day.',
+  groom: `The number is cold, dry hours, 9 to 4. Taller is better, ${counts ? 'and corduroy marks a groomer day.' : "with no corduroy until we have groomed-run counts."}`,
+})[view];
+const noneText = (view, counts) => view === 'pow' ? 'No pow days in the forecasts we have for these resorts.' : view === 'blue' ? 'No bluebird days in the forecasts we have for these resorts.'
+  : counts ? 'No groomer days in the forecasts we have for these resorts.' : "A headline here needs groomed-run counts, and we don't have any yet.";
+const when = d => d.j === 0 ? 'today' : d.j < 7 ? dayName(d.date, d.j) : `next ${dayName(d.date, 7)}`;
+function news(w, name) {
+  const d = { ...w.best, date: w.date };
+  if (!w.level) return '';
+  if (w.view === 'blue') return w.level === 2 ? `${name} goes bluebird ${when(d)}: ${d.sun} sunny hours on ${Math.round(d.fresh)} inches of new snow`
+    : `${name} gets a clear, calm day ${when(d)} with ${d.sun} sunny hours`;
+  return w.level === 2 ? `${name} is fast all day ${when(d)}, with ${w.groomed} runs groomed at last count` : `${name} stays firm for ${d.fast} hours ${when(d)}, with ${w.groomed} runs groomed at last count`;
+}
+const noNews = w => w.best.value == null ? '' : w.view === 'blue' ? `No bluebird day this week${w.shut ? ' while the last count is 0% open' : ''}`
+  : w.shut ? 'No groomer day this week while the last count is 0% open' : w.groomed == null && w.days.some(d => d.grade) ? 'The weather is right, but the groomed runs are unknown' : 'No groomer day this week';
+const LEVEL = { blue: ['', '☀️ Clear and calm', '☀️☀️ Clear and calm after new snow'], groom: ['', 'Good groomer day', 'Great groomer day'] };
+const markTip = w => `${LEVEL[w.view][w.level]} ${dayName(w.date, w.best.j)}`;
+function skyTip(w, name, d, span = '') {
+  const day = dayName(w.date, d.j), at = `${name}${span && ` best of ${span},`} ${day}`;
+  if (d.value == null) return `${name}${day && ` ${day}`}: ${w.view === 'blue' ? 'sun' : 'cold, dry hours'} unknown`;
+  return `${at}: ${w.view === 'blue' ? `${d.sun} of ${HOURS} hours sunny` : `${d.fast} of ${HOURS} hours cold and dry`}${d.high == null ? '' : `, high ${Math.round(d.high)}°F`}`
+    + (w.view === 'blue' && d.fresh >= 4 ? ` · ${inches(d.fresh)}" of new snow just before` : '')
+    + (d.bad.cold ? ' · bitter cold' : '') + (d.bad.snow ? ` · new snow${d.hi > 0 ? `, ${inches(d.hi)}" that day` : ''}` : '') + (d.bad.rain ? ' · rain' : '') + (d.bad.soft ? ' · thaw' : '')
+    + (d.windy ? ` · 🚩 gust ${d.gust ?? d.wind} mph` : '') + (d.fog ? ' · 🌫️ fog concern' : '');
+}
+const groomedText = w => w.groomed == null ? { text: null, tip: 'Groomed runs unknown' }
+  : { text: String(w.groomed), short: `${w.groomed}${w.of ? ` of ${w.of}` : ''} runs groomed`, tip: `${w.groomed}${w.of ? ` of ${w.of}` : ''} runs groomed${w.groomedAt && `. As of ${w.groomedAt}`}${w.groomedSrc === 'onthesnow' ? ". From OnTheSnow, not the resort's own site" : w.counted ? '. The resort gives no count, so we counted them on its page' : ''}` };
+function whySky(what, w, name, { days, failed, counts }) {
+  if (what === 'Groomed runs') return counts ? `We don't have a groomed-run count for ${name}.` : "We don't have groomed-run counts for any resort yet.";
+  if (what === 'New snow') return "We don't have the snow from the days before today.";
+  if (!['Sun', 'Firm hours', 'Temperature'].includes(what)) return null;
+  if (failed) return "The sun and temperature can't be loaded right now. Unknown isn't zero.";
+  const on = list(days.map(j => dayName(w.date, j)));
+  return `${what === 'Firm hours' ? 'The number of cold, dry hours' : what} is unknown${on ? ` for ${on}` : ''}. The forecast we have doesn't cover it. Unknown isn't zero.`;
+}
+return { HOURS, weekOf, SKIERS, viewFrom, keyText, noneText, news, noNews, markTip, skyTip, groomedText, whySky };
+})();
+m.look = (() => {
+const { FULL_DAY, FULL_LATER, fiveBoxes, best, powDays, powBoxes } = m.rules;
+const { esc, inches, amount, range, partly, dayName, longDate, distance, windOf, wasSeen, dueText, noForecast, dayTip, powTip, openText, liftsText, passText, resortHeadline, list, socialSite } = m.words;
+const { HOURS, SKIERS, news, noNews, markTip, skyTip, groomedText } = m.skiers;
+const svg = (box, size, path, label) => `<svg width="${size}" height="${size}" viewBox="0 0 ${box}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${path}</svg>`;
+const arms = [0, 60, 120, 180, 240, 300].map(a => `<path d="M12 12V2M9 4l3 3 3-3" transform="rotate(${a} 12 12)"/>`).join('');
+const snowEmoji = level => svg('24 24', 16, arms).repeat(level);
+const flag = svg('12 12', 12, '<path class="full" d="M2.5 11V1.200M2.5 1.500h7L7.6 4l1.900 2.600h-7"/>', 'wind');
+const fog = svg('16 12', 14, '<path d="M1 2h10M4 6h11M1 10h9"/>', 'fog');
+const starShape = svg('24 24', 18, '<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.100 6.300L12 17.4 6.4 20.400l1.100-6.300L3 9.700l6.2-.9z"/>');
+const unknown = (what, size = '', days = '') => `<i class="q ${size}" data-what="${what}"${days === '' ? '' : ` data-days="${days}"`}><span class="sr">${what} unknown</span></i>`;
+const rays = (n, r1, r2, c) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, at = r => `${(c + r * Math.sin(a)).toFixed(1)} ${(c - r * Math.cos(a)).toFixed(1)}`; return `M${at(r1)}L${at(r2)}`; }).join('');
+const sunMark = svg('24 24', 17, `<circle cx="12" cy="12" r="4.6" fill="currentColor"/><path d="${rays(8, 8, 11, 12)}"/>`);
+const cordMark = svg('24 24', 16, '<path stroke-width="2.6" d="M9 3L3 21M12 3v18M15 3l6 18"/>');
+const coldMark = svg('24 24', 15, '<path d="M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0z"/><path d="M12 18v-3" stroke-width="3"/>', 'bitter cold');
+const softMark = svg('24 24', 14, '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>', 'rain or thaw');
+const snowMark = svg('24 24', 14, arms, 'new snow');
+const windFlag = (d, unit = '') => `<span class="wn">${flag}<span class="wide">${Math.round(d.gust ?? d.wind)}${unit && `<small>${unit}</small>`}</span></span>`;
+const fogMark = `<span class="fg">${fog}</span>`;
+const marks = d => (windOf(d) ? windFlag(d, 'mph') : '') + (d.fog ? fogMark : '');
+const PEAK = [[-.56, 0], [-.27, .44], [-.21, .40], [-.07, .86], [0, 1], [.05, .90], [.09, .92], [.23, .46], [.29, .48], [.56, 0]];
+const CAP = [[0, 1], [.05, .90], [.09, .92], [.15, .73], [.09, .64], [.05, .74], [-.01, .58], [-.06, .70], [-.13, .66], [-.07, .86]];
+const EPIC = [[0, 1], [.05, .90], [.09, .92], [.187, .60], [.165, .46], [.14, .62], [.112, .36], [.082, .57], [.052, .29], [.022, .54], [-.012, .34], [-.045, .57], [-.078, .32], [-.107, .55], [-.132, .43], [-.155, .58], [-.07, .86]];
+const EPIC_SHADE = [[0, 1], [.05, .90], [.09, .92], [.187, .60], [.165, .46], [.14, .62], [.112, .36], [.082, .57], [.052, .29], [.022, .54], [.04, .68], [.012, .80]];
+const total = d => d.lo == null ? '?' : esc(amount(d)) + (partly(d) ? '+' : '');
+const known = d => { // where the mountain may stand: [from, to], as shares of the spot
+  const share = partly(d) ? Math.max(d.unk, .12) : 0;
+  return d.gap === 'start' ? [share, 1] : [0, 1 - share];
+};
+const missing = d => d.unk ? `<i class="hatch${partly(d) ? ` part ${d.gap ?? 'end'}` : ''}" style="width:${+(d.unk * 100).toFixed(1)}%"></i>` : '';
+function ridge(spots, levels = []) {
+  let x = 0, pale = '', solid = '', cap = '', over = '';
+  spots.forEach(({ d, w, full, tip }, i) => {
+    const [from, to] = known(d), wide = (to - from) * w, mid = x + (from + to) / 2 * w, up = v => Math.min(v / full, 1) * 100, hi = up(d.hi ?? 0), hot = levels[i] > 0;
+    const shape = (points, h) => `M${points.map(([dx, dy]) => `${Math.round(mid + Math.max(partly(d) || !i ? -.5 : -1, Math.min(partly(d) || i === spots.length - 1 ? .5 : 1, dx)) * wide)} ${(100 - h * dy).toFixed(1)}`).join('L')}z`;
+    if (d.hi > 0) pale += shape(PEAK, hi);
+    if (d.lo > 0) solid += shape(PEAK, up(d.lo));
+    if (hot && d.hi > 0) cap += levels[i] === 2 ? `<path class="cap" d="${shape(EPIC, hi)}"/><path class="cap shaded" d="${shape(EPIC_SHADE, hi)}"/>` : `<path class="cap" d="${shape(CAP, hi)}"/>`;
+    const due = hot && i === 0 && d.due?.hi > 0 ? ` +${esc(inches(d.due.hi))}` : '';
+    over += `<span class="spot"${tip ? ` title="${esc(tip)}"` : ''}>${missing(d)}`
+      + `<b class="${d.lo == null ? 'none' : hot ? 'hot' : d.hi === 0 ? 'zero' : ''}"${d.lo == null ? '' : ` style="bottom:${hi.toFixed(1)}%${partly(d) ? `;left:${from * 100}%;right:${(1 - to) * 100}%` : ''}"`}>${total(d)}${due}</b></span>`;
+    x += w;
+  });
+  return `<span class="ridge"><svg viewBox="0 0 ${x} 100" preserveAspectRatio="none" aria-hidden="true"><path class="pale" d="${pale}"/><path class="solid" d="${solid}"/>${cap}</svg>`
+    + `<span class="spots">${over}</span></span>`;
+}
+const eightNames = date => ['Today', ...[1, 2, 3, 4, 5, 6, 7].map(i => date == null ? '–' : dayName(date, i).slice(0, 3))];
+const fiveNames = date => date == null ? ['Today', '–', '–', '–', '4–7 days']
+  : ['Today', ...[1, 2, 3].map(i => dayName(date, i).slice(0, 3)), `${dayName(date, 4).slice(0, 3)}–${dayName(date, 7).slice(0, 3)}`];
+const shade = ({ order }) => Math.min(11, Math.floor(order == null ? 6 : order / 60));
+const SMALL = new Set('grouse-mountain-bc antoine-mountain-on arapahoe-basin-co beartown-ny bristol-mountain-ny brookvale-pe centre-de-ski-mont-bechervaise-qc china-peak-ca cranor-hill-municipal-ski-hill-co edmonton-ski-club-ab elm-creek-mn ferguson-ridge-or georgina-roc-on hyland-hills-mn kinosoo-ridge-ab massanutten-va mcintyre-nh meany-lodge-wa montana-snowbowl-mt mount-dufour-on mt-chinguacousy-ski-and-snowboard-hill-on mt-shasta-ca northern-lights-ski-club-nl nubs-nob-mi petoskey-winter-sports-park-mi seacoast-snowpark-me ski-quechee-vt snobowl-bike-and-ski-area-nv snowshoe-wv stratton-vt table-mountain-regional-park-sk taos-nm triangle-sports-area-wi wachusett-mountain-ma whitecap-mountains-wi whitefish-mountain-mt winter-park-co'.split(' '));
+const logo = r => {
+  const letters = r.name.split(/[\s-]+/).filter(w => /^[A-Z]/.test(w)).slice(0, 2).map(w => w[0]).join('');
+  const src = r.logo ?? (r.report && !socialSite(r.report) ? `https://www.google.com/s2/favicons?domain=${new URL(r.report).hostname}&sz=64` : null);
+  return `<span class="logo" aria-hidden="true">${esc(letters)}${src ? `<img src="${esc(src)}" alt="" width="22" height="22" loading="lazy" onerror="this.remove()"${r.logo || SMALL.has(r.id) ? '' : ` class="wait" onload="this.naturalWidth>16?this.classList.remove('wait'):this.remove()"`}>` : ''}</span>`;
+};
+function rowHTML(row, resort, drive, { favorite = false, last = false, headlined = false, date = row.date, week = null, wide = false, report = '' } = {}) {
+  const name = resort.label ?? resort.name, open = openText(row.open), far = distance(drive, row.id), lifts = resort.small === true ? liftsText(resort.lifts, open.text != null) : null, body = week ? skyRow(week, name, headlined, wide) : snowRow(row, resort, name, headlined);
+  const other = row.date != null && row.date !== date; // on another date than the labels at the top, so it says so
+  const link = (html, tip) => resort.report ? `<a class="report" href="${esc(resort.report)}" target="_blank" rel="noopener" title="${esc(tip)}">${html}</a>` : `<span class="report" title="${esc(tip)}">${html}</span>`;
+  const cls = ['row', `c${shade(far)}`, row.stale && 'stale', last && 'lastfav', body.news && 'headed', report && 'told', lifts && 'tiny'].filter(Boolean).join(' ');
+  return `<li class="${cls}" data-id="${esc(row.id)}">${body.news ? `<h2 class="headline${body.news.length > 64 ? ' long' : ''}"><span>${esc(body.news)}</span></h2>` : ''}<div class="who">`
+    + `<button type="button" class="star" aria-pressed="${favorite}" aria-label="${esc(name)} in favorites">${starShape}</button>`
+    + link(logo(resort), `${name} — snow report (opens in new tab)`)
+    + `<h2>${link(`<span class="name">${esc(name)}</span>`, `${name}${resort.report ? ' — snow report (opens in new tab)' : ''}${passText(resort)}`)}${body.mark}</h2>`
+    + `<p class="facts"><a class="drive" href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(resort.destination ?? `${resort.name} ski area, ${resort.state}`)}" target="_blank" rel="noopener" title="${esc(far.tip)} — Google Maps directions">`
+    + (far.text == null ? unknown('Drive time', 'cell') : `${far.text}${drive.approximate && !(far.road && drive.town) ? '*' : ''}${far.road ? '<span class="wide"> drive</span>' : ''}`) + '</a>'
+    + (lifts && open.text == null ? '' : `<span class="open${open.closed ? ' closed' : ''}${body.fact ? ' wide' : ''}" title="${esc(open.tip)}">${open.text == null ? unknown('Percent open', 'cell') : esc(open.text).replace(' open', '<span class="wide"> open</span>')}</span>`)
+    + (lifts ? `<span class="open lifts" title="${esc(lifts.tip + (open.text == null ? '. Percent open unknown' : ''))}">${esc(lifts.text)}</span>` : '') + (body.fact ?? '')
+    + (other ? `<span class="from" title="From ${longDate(row.date)}">from ${dayName(row.date).slice(0, 3)}</span>` : '') + '</p></div>'
+    + `<button type="button" class="snow" aria-haspopup="dialog" aria-label="${esc(body.label)}">${body.drawing}</button>${report}</li>`; // report is what report.js puts under a starred resort
+}
+function snowRow(row, resort, name, headlined) {
+  const b = best(row), five = fiveBoxes(row), when = i => row.date == null ? '' : i < 4 ? dayName(row.date, i) : `${dayName(row.date, 4)}–${dayName(row.date, 7)}`;
+  const spots = five.map((d, i) => ({ d, w: i < 4 ? 100 : 150, full: i < 4 ? FULL_DAY : FULL_LATER, tip: dayTip(name, when(i), d, i === 0) }));
+  return {
+    news: headlined ? resortHeadline(row, resort) : '',
+    mark: b.level ? `<span class="pow" role="img" aria-label="${b.level} snow emoji" title="${esc(powTip(row, b))}">${snowEmoji(b.level)}</span>` : '',
+    label: `${name} snow: ${row.date == null ? 'unknown' : five.map((d, i) => `${when(i)} ${d.lo == null ? 'unknown' : range(d)}`).join(', ')}`,
+    drawing: `${ridge(spots, powBoxes(row))}<span class="under">${five.map((d, i) => `<span title="${esc(spots[i].tip)}">${marks(d)}</span>`).join('')}</span>`,
+  };
+}
+const SNOW = 16; // pixels of snow in front of the sun
+const over = (s, what, label) => `<span class="spot" data-days="${s.days}"${s.tip ? ` title="${esc(s.tip)}"` : ''}>${s.h == null ? `<i class="hatch" data-what="${what}"></i><b class="none">?</b>` : label}</span>`;
+function horizon(spots, size = 40) {
+  let suns = '', labels = '';
+  for (const s of spots) {
+    const up = (s.h ?? 0) * size, box = size * 1.36, pad = (box - size) / 2;
+    suns += `<span>${up ? `<svg width="${box}" height="${box}" viewBox="0 0 68 68" style="margin-left:${-box / 2}px;bottom:${(SNOW - 5 - size + up - pad).toFixed(1)}px" aria-hidden="true"><circle cx="34" cy="34" r="25"/>${s.l ? `<path d="${rays(16, 28.5, 33, 34)}"/>` : ''}</svg>` : ''}</span>`;
+    labels += over(s, 'Sun', `<b class="${s.l ? 'insun' : up ? '' : 'zero'}" style="bottom:${(SNOW - 3 + (s.l ? up - size / 2 - 9 : up + 1)).toFixed(1)}px">${s.text}</b>${s.l === 2 ? `<i class="new">${svg('24 24', 13, arms)}</i>` : ''}`);
+  }
+  const wide = spots.reduce((x, s) => x + s.w, 0), hill = x => (3.5 + 1.6 * Math.sin(x / 47) + 1.2 * Math.sin(x / 21 + 1)).toFixed(1);
+  let top = '';
+  for (let x = 0; x <= wide; x += 10) top += `${x ? 'L' : 'M'}${x} ${hill(x)}`;
+  return `<span class="ridge hz"><span class="suns">${suns}</span><svg viewBox="0 0 ${wide} ${SNOW}" preserveAspectRatio="none" aria-hidden="true"><path class="field" d="${top}V${SNOW}H0z"/><path class="edge" d="${top}"/></svg><span class="spots">${labels}</span></span>`;
+}
+const RUN = [[-.012, .97], [.03, .94], [.16, 0], [-.2, 0]], FACE = [[-.07, .86], [0, 1], [.05, .9], [.09, .92], [.23, .46], [.29, .48], [.42, .26], [.36, 0], [-.36, 0], [-.4, .24], [-.27, .44], [-.21, .40]];
+const RIBS = [[], [-.145, -.09, -.035, .02, .075, .125], [-.42, -.34, -.26, -.18, -.1, -.02, .06, .14, .22, .3, .38]];
+function corduroy(spots, key) {
+  let x = 0, solid = '', runs = '', labels = '';
+  spots.forEach((s, i) => {
+    const h = (s.h ?? 0) * 100, mid = x + s.w / 2;
+    const px = ([dx, dy]) => `${(mid + Math.max(i ? -1 : -.5, Math.min(i === spots.length - 1 ? .5 : 1, dx)) * s.w).toFixed(1)} ${(100 - h * dy).toFixed(1)}`, shape = p => `M${p.map(px).join('L')}z`;
+    if (h) solid += shape(PEAK);
+    if (h && s.l) {
+      const run = shape(s.l === 2 ? FACE : RUN), id = `${key}-${i}`; // the same name each time, so an unchanged row is not drawn again
+      runs += `<clipPath id="${id}"><path d="${run}"/></clipPath><path class="cap" d="${run}"/><path class="rib" clip-path="url(#${id})" d="${RIBS[s.l].map(k => `M${px([k * .07, 1])}L${px([k, 0])}`).join('')}"/>`;
+    }
+    labels += over(s, 'Firm hours', `<b class="${s.l ? 'hot' : h ? '' : 'zero'}" style="bottom:${h.toFixed(1)}%">${s.text}</b>`);
+    x += s.w;
+  });
+  return `<span class="ridge"><svg viewBox="0 0 ${x} 100" preserveAspectRatio="none" aria-hidden="true"><path class="solid" d="${solid}"/>${runs}</svg><span class="spots">${labels}</span></span>`;
+}
+const TALL = [.35, .6, .8, 1]; // corduroy days stand highest, then the right weather, then the rest
+const reach = (view, d) => d.value == null ? null : d.value / HOURS * (view === 'groom' ? TALL[d.grade] : 1);
+const drawSky = (view, spots, key, size) => view === 'blue' ? horizon(spots, size) : corduroy(spots, key);
+const hoursText = d => d.value ? `${d.value}h` : '0';
+function skySpots(w, name, wide) {
+  const one = (d, width, span) => ({ d, w: width, h: reach(w.view, d), l: d.level, text: hoursText(d), tip: skyTip(w, name, d, span), days: d.j });
+  if (wide) return w.days.map(d => one(d, 100));
+  const d = w.bestOf(4, 7), day = dayName(w.date, d.j).slice(0, 3), s = one(d, 150, w.date && `${dayName(w.date, 4).slice(0, 3)}–${dayName(w.date, 7).slice(0, 3)}`);
+  if (d.value == null) s.days = '4,5,6,7';
+  else if (w.view === 'blue' && d.level) s.day = day; // its number is inside the sun, so the day's name goes below
+  else if (d.value) s.text = `${day} ${s.text}`;
+  return [...w.days.slice(0, 4).map(x => one(x, 100)), s];
+}
+const skyMarks = ({ d, day }) => (day ? `<b class="on">${day}</b>` : '')
+  + (d.windy ? windFlag(d, 'mph') : '')
+  + (d.bad.cold ? `<span class="wn">${coldMark}</span>` : '') + (d.bad.snow ? `<span class="wn">${snowMark}</span>` : '') + (d.bad.soft || d.bad.rain ? `<span class="wn">${softMark}</span>` : '')
+  + (d.fog ? fogMark : '');
+function skyRow(w, name, headlined, wide) {
+  const spots = skySpots(w, name, wide), runs = groomedText(w), mark = w.view === 'blue' ? sunMark : cordMark;
+  return {
+    news: headlined ? news(w, name) : '',
+    mark: w.level ? `<span class="pow" role="img" aria-label="${esc(markTip(w))}" title="${esc(markTip(w))}">${mark.repeat(w.level)}</span>` : '',
+    label: `${name} ${w.view === 'blue' ? 'sunny hours' : 'cold, dry hours'}: ${w.date == null ? 'unknown' : spots.map(s => `${dayName(w.date, s.d.j)} ${s.d.value ?? 'unknown'}`).join(', ')}`,
+    fact: w.view === 'groom' ? `<span class="br"></span><span class="open runs" title="${esc(runs.tip)}">${cordMark}${runs.text ?? unknown('Groomed runs', 'cell')}<span class="wide"> groomed</span></span>` : null,
+    drawing: `${drawSky(w.view, spots, `${w.id}`)}<span class="under">${spots.map(s => `<span title="${esc(s.tip)}">${skyMarks(s)}</span>`).join('')}</span>`,
+  };
+}
+function skyPopupHTML(w, row, resort) {
+  const name = resort.label ?? resort.name, blue = w.view === 'blue', open = openText(row.open), runs = groomedText(w);
+  const deg = f => d => f(d) == null ? unknown('Temperature', 'line', d.j) : Math.round(f(d));
+  const lines = [
+    [blue ? 'Sun, hours' : 'Cold, dry', d => d.value ?? unknown(SKIERS[w.view].what, 'line', d.j), d => d.level],
+    blue ? ['New snow*', d => d.fresh == null ? unknown('New snow', 'line', d.j) : esc(inches(d.fresh)), d => d.level === 2] : ['Snow, in', d => d.hi == null ? unknown('Snow', 'line', d.j) : esc(inches(d.hi)), d => d.bad.snow],
+    !blue && ['Low, °F', deg(d => d.low)], ['High, °F', deg(d => d.high), d => d.bad.cold || d.bad.soft],
+    w.days.some(d => d.gust != null) && ['Gust, mph', d => d.gust == null ? '' : d.windy ? windFlag(d) : Math.round(d.gust)], w.days.some(d => d.fog) && ['Fog', d => d.fog ? 'fog' : ''],
+  ].filter(Boolean), none = noForecast(w.date, w.days.map(d => d.windy == null), w.days.map(d => d.fog == null));
+  return `<h2 id="popupTitle">${esc(name)}</h2><p class="due">${esc(news(w, name).replace(`${name} `, '').replace(/^is /, '').replace(/^./, c => c.toUpperCase()) || noNews(w))}</p>`
+    + `<p class="sum">${blue ? '' : `${runs.text == null ? `Groomed runs ${unknown('Groomed runs', 'cell')}` : esc(runs.short)}, `}${open.text == null ? `% open ${unknown('Percent open', 'cell')}` : esc(open.text)}</p>`
+    + `<div class="beside">${drawSky(w.view, w.days.map(d => ({ w: 100, h: reach(w.view, d), l: d.level, text: '', days: d.j })), `popup-${w.id}`, 30)}</div>`
+    + `<div class="grid"><span></span>${w.days.map(d => `<b>${dayName(w.date, d.j).slice(0, 3) || '–'}</b>`).join('')}${lines.map(([label, cell, hot]) => `<span class="l">${label}</span>${w.days.map(d => `<span${hot?.(d) ? ' class="hot"' : ''}>${cell(d)}</span>`).join('')}`).join('')}</div>`
+    + (blue ? `<p>* Inches in the two days before.${w.date ? ` Only today's is known for ${dayName(w.date, 1)}.` : ''}</p>` : '') + (none && `<p>${none}</p>`);
+}
+const menuHTML = (view, counts, all, groomCounts) => Object.entries(SKIERS).map(([v, s]) => {
+  const spot = { w: 100, h: 1, l: v === 'blue' ? 1 : 2, text: '', days: '' }, line = v === 'groom' && groomCounts === 0 ? 'No groomed-run counts yet' : counts[v] == null ? '' : `${counts[v]} of ${all(v)} resorts have a ${s.day}`;
+  return `<button type="button" data-view="${v}" aria-pressed="${v === view}"><span class="glyph c1 is-${v}" aria-hidden="true">${v === 'pow' ? ridge([{ d: { lo: 12, hi: 12, unk: 0 }, w: 100, full: FULL_DAY }], [2]) : drawSky(v, [spot], 'menu', 30)}</span><b>${s.name}</b><span>${s.about}</span><span class="n">${line}</span></button>`;
+}).join('');
+const blank = { lo: null, hi: null, unk: 1, wind: null, gust: null, fog: null };
+const skeletonHTML = (n, spots = [1, 1, 1, 1, 1.5]) => `<li class="row skeleton c6"><div class="who"><span class="star"></span><span class="report"><span class="logo"></span></span><h2>${unknown('Resort', 'name')}</h2><p class="facts">${unknown('Drive time', 'cell')}${unknown('Percent open', 'cell')}</p></div>`
+  .concat(`<div class="snow">${ridge(spots.map(w => ({ d: blank, w: w * 100, full: FULL_DAY })))}<span class="under"></span></div></li>`).repeat(n);
+function popupHTML(row, resort) {
+  const today = row.days[0], due = dueText(today), some = f => row.days.some(f), windyDays = some(windOf), foggy = some(d => d.fog);
+  const under = row.days.map((d, i) => `<div class="col"><b class="day">${dayName(row.date, i).slice(0, 3) || '–'}</b><span class="amount${range(d).length > 5 ? ' long' : ''}">${esc(range(d))}${partly(d) ? '*' : ''}</span>`
+    + (windyDays ? `<span class="gust">${i ? '' : '<i class="unit">mph</i>'}${windOf(d) ? windFlag(d) : ''}</span>` : '') + (foggy ? `<span class="fog">${d.fog ? 'fog' : ''}</span>` : '') + '</div>').join('');
+  const none = noForecast(row.date, row.days.map(d => windOf(d) == null), row.days.map(d => d.fog == null));
+  return `<h2 id="popupTitle">${esc(resort.label ?? resort.name)}</h2><div${windyDays ? ' class="windy"' : ''}>${ridge(row.days.map(d => ({ d, w: 100, full: FULL_DAY })), powDays(row))}<div class="cols">${under}</div></div>`
+    + (due ? `<p class="due">Today: ${esc(due)}</p>` : today.due === null && row.date ? '<p class="due">Snow still due today: unknown</p>' : '')
+    + (today.lo != null && !wasSeen(today) ? '<p>No snow report from the resort today, so the first mountain is a forecast</p>' : '')
+    + (none && `<p>${none}</p>`)
+    + (some(partly) ? '<p>* part of the day unknown, not zero. The hatched part is the time nobody has data for</p>' : '');
+}
+return { unknown, windFlag, ridge, eightNames, fiveNames, rowHTML, skyPopupHTML, menuHTML, skeletonHTML, popupHTML };
+})();
+m.report = (() => {
+const { CONFIG } = m.config;
+const { windy, dayOffset, openPct, best, recent } = m.rules;
+const { esc, inches, amount, range, dayName, list, stamp, openText, wasSeen, noForecast } = m.words;
+const { unknown, windFlag } = m.look;
+const RAIN = .05; // inches of rain between 9 and 4 that are worth a word
+const sum = a => a?.length && a.every(v => v != null) ? a.reduce((x, v) => x + v, 0) : null;
+function reportWeek(row, file) {
+  const first = file?.date && row.date ? dayOffset(file.date, row.date) : NaN;
+  return row.days.map((d, i) => { const k = file?.days?.[first + i]; return { i, pow: d.pow ?? 0, early: k?.snowNight ?? null, lifts: sum(k?.snow), rain: sum(k?.rain), high: k?.high ?? null, gust: d.gust ?? d.wind ?? null, windy: windy(d) }; });
+}
+const snow = v => v === 0 ? 'no new snow' : v < 1 ? 'under an inch' : `${inches(v)} ${Math.round(v) === 1 ? 'inch' : 'inches'}`;
+const cap = s => s[0].toUpperCase() + s.slice(1);
+function reportSentence(row, file) {
+  if (row.date == null) return "There's no current forecast for it.";
+  const w = reportWeek(row, file), b = best(row), say = i => i === 0 ? 'today' : `${i === 7 ? 'next ' : ''}${dayName(row.date, i)}`;
+  if (b.level) {
+    const two = w.slice(b.day, b.day + 2).filter(d => d.early != null && d.lifts != null), all = d => d.early + d.lifts, f = row.fit.pow, exact = !amount(f).includes('–');
+    const d = exact && two[0]?.i === b.day ? two.reduce((a, x) => all(x) > all(a) ? x : a) : null, go = d ?? w[b.day];
+    const much = d ? `${cap(snow(d.early))} by 9 AM${d.lifts >= 1 ? `, ${inches(d.lifts)} ${d.early < 1 ? 'inches' : 'more'} by 4 PM` : ''}` : `${amount(f)} inches${f.window ? ` in ${parseInt(f.window)} hours` : ''}`;
+    return `${openPct(row.open) > 0 ? 'Go' : "If it's open, go"} ${say(go.i)}. ${much}.${go.rain >= RAIN ? ' Rain that day too.' : ''}${go.windy ? ` Gusts to ${Math.round(go.gust)} mph.` : ''}`;
+  }
+  const wet = w.filter(d => d.rain >= RAIN), known = w.slice(1).filter(d => d.early != null), top = known.reduce((a, d) => d.early > (a?.early ?? -1) ? d : a, null);
+  return (row.days.some(d => d.unk) ? 'No pow day in the forecast we have.' : 'No pow day this week.')
+    + (wet.length > 3 ? ` Rain on ${wet.length} days.` : wet.length ? ` Rain ${list(wet.map(d => say(d.i)))}.` : '')
+    + (top?.early >= 1 ? ` Best morning is ${say(top.i)}, with ${snow(top.early)} by 9 AM.` : known.length === 7 && w.every(d => d.lifts < 1) ? ' Little or no new snow.' : '');
+}
+const CENTERS = { 'nwac.us': 'Northwest Avalanche Center', 'avalanche.ca': 'Avalanche Canada', 'idahopanhandleavalanche.org': 'Idaho Panhandle Avalanche Center', 'coavalanche.org': 'Central Oregon Avalanche Center', 'payetteavalanche.org': 'Payette Avalanche Center', 'sawtoothavalanche.com': 'Sawtooth Avalanche Center', 'utahavalanchecenter.org': 'Utah Avalanche Center', 'sierraavalanchecenter.org': 'Sierra Avalanche Center', 'bridgertetonavalanchecenter.org': 'Bridger-Teton Avalanche Center', 'esavalanche.org': 'Eastern Sierra Avalanche Center', 'avalanche.state.co.us': 'Colorado Avalanche Information Center' };
+const short = when => stamp(when).replace(/^\w+, /, ''); // without the day's name
+const fresh = at => at && Date.now() - Date.parse(at) < CONFIG.maxAgeHours * 36e5;
+const name = s => s.credit ? `the ${s.credit.replace(/ \(\w+\)$/, '')}` : 'a weather station';
+function sources(row, file, stations) {
+  const from = new Set(row.days.flatMap(d => d.src?.split('+') ?? [])), models = [(from.has('nbm') || from.has('gfs')) && 'NOAA', [...from].some(s => s.startsWith('eccc')) && 'Environment Canada'].filter(Boolean);
+  const all = [(wasSeen(row.days[0]) || row.open?.src === 'resort' || file?.groomed?.src === 'resort') && "the resort's page", [row.open?.src, file?.groomed?.src].includes('onthesnow') && 'OnTheSnow',
+    from.has('nws') && 'the National Weather Service', models.length && `${list(models)} through Open-Meteo`, list([...new Map(stations.map(s => [s.credit, s])).values()].map(s => /^https:/.test(s.url ?? '') ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(name(s))}</a>` : esc(name(s))))].filter(Boolean);
+  return all.length ? `From ${list(all)}.` : '';
+}
+function reportBody(row, resort, file) {
+  if (row.date == null) return '';
+  const w = reportWeek(row, file), hatch = (what, d) => unknown(what, 'line', d.i);
+  const line = (label, cell, cls = () => '') => `<span class="l">${label}</span>${w.map(d => `<span class="${cls(d)}">${cell(d)}</span>`).join('')}`;
+  const amountOf = (key, what) => d => d[key] == null ? hatch(what, d) : esc(inches(d[key])), tone = key => d => d.pow && d[key] >= 1 ? 'hot' : d[key] === 0 ? 'z' : '';
+  const grid = `<div class="grid"><span class="l"></span>${w.map(d => `<b>${dayName(row.date, d.i).slice(0, 3)}</b>`).join('')}`
+    + line('New by 9 AM', amountOf('early', 'New snow by 9 AM'), tone('early')) + line('9 AM to 4', amountOf('lifts', 'New snow from 9 to 4'), tone('lifts'))
+    + (w.some(d => d.rain >= RAIN) ? line('Rain', d => d.rain >= RAIN ? 'rain' : '', () => 'wet') : '')
+    + line('High °F', d => d.high == null ? hatch('The high', d) : Math.round(d.high))
+    + (w.some(d => d.gust != null) ? line('Gusts mph', d => d.gust == null ? '' : d.windy ? windFlag(d) : Math.round(d.gust)) : '') + '</div>';
+  const none = noForecast(row.date, w.map(d => d.windy == null), w.map(() => false)), noRain = w.filter(d => d.rain == null);
+  const o = openText(row.open), g = recent(file?.groomed) ? file.groomed : null, fell = file?.resortSnow?.date === row.date ? file.resortSnow : {};
+  const facts = [
+    ['Open', o.text ? `${o.text.replace(' open', '')}${short(row.open) && `, counted ${short(row.open)}`}${row.open.src === 'onthesnow' ? ' by OnTheSnow' : ''}` : "Unknown. We don't have a count for it"],
+    ['Groomed', g?.runs != null ? `${g.runs}${g.of ? ` of ${g.of}` : ''} runs${short(g) && `, ${short(g)}`}` : 'Unknown'],
+    fell.overnight && ['Overnight', `Resort says ${range(fell.overnight)}`], fell.last24 && ['Last 24 hours', `Resort says ${range(fell.last24)}`],
+    !fell.overnight && !fell.last24 && !wasSeen(row.days[0]) && ['Overnight', 'No report from the resort yet today'],
+  ].filter(Boolean);
+  const stations = (file?.stations ?? []).filter(s => fresh(s.at)).sort((a, b) => (b.elevFt ?? 0) - (a.elevFt ?? 0)), same = stations.every(s => s.at === stations[0].at);
+  const reading = s => (s.temp == null ? '' : `<b>${Math.round(s.temp)}°F</b> `) + [s.wind != null && `${esc(s.dir ?? '')} wind ${Math.round(s.wind)} mph${s.gust != null ? `, gusts to ${Math.round(s.gust)}` : ''}`.trim(), s.depth != null && `${esc(inches(s.depth))}" of snow on the ground`, !same && short(s)].filter(Boolean).join(', ');
+  const away = /^https?:/.test(resort.avalanche ?? '') ? new URL(resort.avalanche).hostname.replace(/^www\./, '') : null, center = CENTERS[away], when = file?.forecast?.issued || file?.forecast?.asked || file?.publishedAt;
+  return grid + (none && `<p>${none}</p>`) + (file && noRain.length ? `<p>No rain forecast for ${list(noRain.map(d => d.i ? `${d.i === 7 ? 'next ' : ''}${dayName(row.date, d.i).slice(0, 3)}` : 'today'))}</p>` : '')
+    + `<dl>${facts.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`
+    + (stations.length ? `<h3>Measured on the mountain${same ? `, ${short(stations[0])}` : ''}</h3><dl>${stations.map(s => `<dt>${s.elevFt == null ? 'Station' : `${Math.round(s.elevFt).toLocaleString('en-US')} ft`}</dt><dd>${reading(s)}</dd>`).join('')}</dl>` : '')
+    + (away ? `<p class="av">Leaving the resort boundary? Read the <a href="${esc(resort.avalanche)}" target="_blank" rel="noopener">${center ?? 'avalanche center'}</a> forecast first.</p>` : '')
+    + `<p>${sources(row, file, stations)}${when ? ` Forecast of ${short({ at: when })}.` : ''}</p>`;
+}
+const reportHTML = (row, resort, file, { opened = false } = {}) => {
+  const wait = file === undefined && row.date != null, id = `report-${esc(resort.id)}`;
+  return `<div class="rep"><button type="button" class="say" aria-expanded="${opened}" aria-controls="${id}"${wait ? ' aria-busy="true"' : ''}><span>${wait ? `<span class="sr">${esc(resort.label ?? resort.name)} report, loading</span>` : esc(reportSentence(row, file))}</span><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>`
+    + `<div class="more" id="${id}"${opened ? '' : ' hidden'}>${opened && !wait ? reportBody(row, resort, file) : ''}</div></div>`;
+};
+const whyReport = (what, row, i, file) => `${what} is unknown for ${dayName(row.date, i)}. ${file ? "The forecast we have doesn't cover it" : "This part can't be loaded right now"}. Unknown isn't zero.`;
+return { reportWeek, reportSentence, reportHTML, whyReport };
+})();
+m.saved = (() => {
+const { CONFIG } = m.config;
+const clean = (list, ok) => new Set(Array.isArray(list) ? list.filter(ok) : []);
+function load() {
+  let kept = {};
+  try { kept = JSON.parse(localStorage.getItem(CONFIG.storageKey)) ?? {}; } catch { /* start empty */ }
+  const shared = new URLSearchParams(location.search).get('pass'); // a shared link's passes come before the kept ones
+  return {
+    favorites: clean(kept.favorites, id => typeof id === 'string'),
+    passes: clean(shared?.split(',') ?? kept.passes, p => Object.hasOwn(CONFIG.passes, p)),
+    view: Object.hasOwn(CONFIG.views, kept.view ?? '') ? kept.view : 'pow',
+    onlyFavorites: false, onlySmall: false, onlyHeadlines: false, // these start off on every visit
+    place: { square: Number.isInteger(kept.place?.square?.row) && Number.isInteger(kept.place.square.col) ? kept.place.square : null, approximate: kept.place?.approximate !== false, asked: kept.place?.asked === true },
+  };
+}
+function save({ favorites, passes, place, view }) {
+  try { localStorage.setItem(CONFIG.storageKey, JSON.stringify({ favorites: [...favorites], passes: [...passes], place, view })); } catch { /* still works in this page */ }
+  const url = new URL(location.href);
+  if (passes.size) url.searchParams.set('pass', [...passes].join(',')); else url.searchParams.delete('pass');
+  try { history.replaceState(null, '', url.href.replace(/%2C/g, ',')); } catch { /* a preview frame may not allow it */ }
+}
+return { load, save };
+})();
+m.filter = (() => {
+const { CONFIG } = m.config;
+const REGIONS = 'AL Alabama|AK Alaska|AZ Arizona|CA California|CO Colorado|CT Connecticut|ID Idaho|IL Illinois|IN Indiana|IA Iowa|ME Maine|MD Maryland|MA Massachusetts|MI Michigan|MN Minnesota|MO Missouri|MT Montana|NV Nevada|NH New Hampshire|NJ New Jersey|NM New Mexico|NY New York|NC North Carolina|ND North Dakota|OH Ohio|OR Oregon|PA Pennsylvania|RI Rhode Island|SD South Dakota|TN Tennessee|UT Utah|VT Vermont|VA Virginia|WA Washington|WV West Virginia|WI Wisconsin|WY Wyoming|AB Alberta|BC British Columbia|MB Manitoba|NB New Brunswick|NL Newfoundland and Labrador|NS Nova Scotia|NT Northwest Territories|ON Ontario|PE Prince Edward Island|QC Quebec|SK Saskatchewan|YT Yukon';
+const region = Object.fromEntries(REGIONS.split('|').map(r => [r.slice(0, 2), r.slice(3)]));
+const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f.'’]/g, '').toLowerCase();
+const address = a => { try { return /^https?:$/.test(new URL(a).protocol) ? a : null; } catch { return null; } };
+function labelled(list) {
+  const open = list.filter(r => r.active !== false), times = {};
+  for (const r of open) times[r.name] = (times[r.name] ?? 0) + 1;
+  return Object.fromEntries(open.map(r => [r.id, { ...r, report: address(r.report), label: times[r.name] > 1 ? `${r.name} (${r.state})` : r.name, sort: (times[r.name] > 1 ? `${r.name} (${r.state})` : r.name).toLowerCase(), find: plain(`${r.name} ${r.state} ${region[r.state] ?? ''}`).split(/[\s-]+/) }]));
+}
+const passCounts = resorts => Object.fromEntries(Object.keys(CONFIG.passes).map(p => [p, resorts.filter(r => r.passes?.includes(p)).length]));
+const isSmall = r => r.small === true;
+function matches(r, { passes, onlyFavorites, onlySmall, favorites }, search, joins = false) {
+  const words = plain(search).split(/[\s-]+/).filter(Boolean);
+  return (!passes.size || !!r.passes?.some(p => passes.has(p))) && (!onlyFavorites || favorites.has(r.id))
+    && (onlySmall ? isSmall(r) : !isSmall(r) || joins || favorites.has(r.id) || passes.size > 0 || words.length > 0)
+    && words.every(w => r.find.some(f => f.startsWith(w)));
+}
+return { labelled, passCounts, isSmall, matches };
+})();
+m.place = (() => {
+const { CONFIG } = m.config;
+const squareOf = (lat, lng) => ({ row: Math.floor((lat + 90) * 10), col: Math.floor((lng + 180) * 10) });
+const blockOf = ({ row, col }) => `${Math.floor(row / 10)}-${Math.floor(col / 10)}`;
+const numberIn = ({ row, col }) => (row % 10) * 10 + (col % 10);
+const RAD = Math.PI / 180;
+function milesTo({ row, col }, { lat, lon }) { // straight line, from the middle of the square
+  const a = (row / 10 - 90 + .05) * RAD, b = lat * RAD, dLat = b - a, dLng = lon * RAD - (col / 10 - 180 + .05) * RAD;
+  return Math.round(7917.5 * Math.asin(Math.sqrt(Math.sin(dLat / 2) ** 2 + Math.cos(a) * Math.cos(b) * Math.sin(dLng / 2) ** 2)));
+}
+function driveFrom(square, approximate, file, resorts, one, name = approximate ? 'your approximate location' : 'your location') {
+  const near = !file && one && milesTo(square, CONFIG.onePlace) <= CONFIG.onePlace.within;
+  const times = file?.minutes[numberIn(square)] ?? [], minutes = near ? { ...one.minutes } : {}, miles = {};
+  file?.resorts.forEach((id, i) => { if (times[i] != null) minutes[id] = times[i]; });
+  for (const r of Object.values(resorts)) {
+    const at = r.base ?? r; // {lat, lon}, on its own or beside the name
+    if (minutes[r.id] == null && at.lat != null && at.lon != null) miles[r.id] = milesTo(square, at);
+  }
+  return { town: near ? one.from : null, from: name, approximate, minutes, miles };
+}
+const ask = () => new Promise((yes, no) => navigator.geolocation.getCurrentPosition(p => yes(squareOf(p.coords.latitude, p.coords.longitude)), no, { maximumAge: 36e5 }));
+const permission = async () => { try { return await navigator.permissions.query({ name: 'geolocation' }); } catch { return null; } };
+async function approximate() {
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), CONFIG.locationWaitMs);
+  try {
+    const at = await (await fetch(CONFIG.approximateLocation, { signal: stop.signal })).json(), lat = parseFloat(at.latitude), lng = parseFloat(at.longitude);
+    return Number.isFinite(lat) && Number.isFinite(lng) ? squareOf(lat, lng) : null;
+  } catch { return null; } finally { clearTimeout(timer); }
+}
+async function locate(kept, found) {
+  let done = false; // an exact answer always wins, even one that comes after the approximate one
+  const exact = async () => { const square = await ask(); done = true; found(square, false); };
+  const rough = async () => { const square = await approximate(); if (!done) found(square, true); };
+  const status = await permission(), allowed = status?.state;
+  status?.addEventListener?.('change', () => { done = false; if (status.state === 'granted') exact().catch(rough); else if (status.state === 'denied') rough(); });
+  if (kept.square && !(allowed === 'denied' && !kept.approximate)) found(kept.square, kept.approximate); // instant on a return visit
+  if (!navigator.geolocation || allowed === 'denied') return rough();
+  if (kept.asked && allowed !== 'granted') return kept.square && !kept.approximate ? undefined : rough();
+  let answered = false;
+  const waited = new Promise(r => setTimeout(r, CONFIG.locationWaitMs)).then(() => { if (!answered) return rough(); });
+  try { await exact(); answered = true; } catch { if (!answered) { answered = true; await rough(); } }
+  return waited;
+}
+const askAgain = found => ask().then(square => { found(square, false); return true; }, () => false);
+const testZip = () => new URLSearchParams(location.search).get('zip')?.trim().slice(0, 10) || null;
+async function squareOfZip(zip, getJSON) {
+  if (!/^\d{5}(-\d{4})?$/.test(zip)) return null;
+  const at = (await getJSON(`zips/${zip[0]}.json`)).zips[zip.slice(0, 5)];
+  return at ? squareOf(...at) : null;
+}
+return { squareOf, blockOf, numberIn, milesTo, driveFrom, locate, askAgain, testZip, squareOfZip };
+})();
+m.renew = (() => {
+const { CONFIG } = m.config;
+const KEY = `${CONFIG.storageKey}.back`, TRIED = `${CONFIG.storageKey}.builds`; // for this tab only
+const read = key => { try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; } };
+const mine = document.documentElement.dataset.build;
+async function newerBuild() {
+  try {
+    const res = await fetch('build.json', { cache: 'no-cache' }), stamp = res.ok && (await res.json()).build;
+    if (!mine || !stamp || stamp === mine || read(TRIED)?.includes(stamp)) return null;
+    const page = await fetch(location.pathname + location.search, { cache: 'reload' });
+    return page.ok && (await page.text()).includes(`data-build="${stamp}"`) ? stamp : null;
+  } catch { return null; }
+}
+function renew(stamp, kept) {
+  try {
+    sessionStorage.setItem(TRIED, JSON.stringify([...read(TRIED) ?? [], stamp]));
+    sessionStorage.setItem(KEY, JSON.stringify({ ...kept, at: Date.now() }));
+  } catch { return; } // nowhere to keep the place, so the page stays as it is
+  history.scrollRestoration = 'manual';
+  location.reload();
+}
+function cameBack() {
+  const kept = read(KEY);
+  if (!kept) return null;
+  sessionStorage.removeItem(KEY);
+  history.scrollRestoration = 'auto';
+  return Date.now() - kept.at < 60e3 ? kept : null;
+}
+return { newerBuild, renew, cameBack };
+})();
+m.app = (() => {
+const { CONFIG } = m.config;
+const { totalSnow, openPct, blankRow, best, recent, onlyCounts, sameDay } = m.rules;
+const { headline, longDate, distance, whyUnknown, passesText, noPassText, smallTip } = m.words;
+const { rowHTML, popupHTML, skyPopupHTML, menuHTML, skeletonHTML, fiveNames, eightNames } = m.look;
+const { SKIERS, weekOf, viewFrom, keyText, noneText, whySky } = m.skiers;
+const { reportHTML, whyReport } = m.report;
+const { load, save } = m.saved;
+const { locate, askAgain, blockOf, driveFrom, testZip, squareOfZip } = m.place;
+const { labelled, passCounts, matches, isSmall } = m.filter;
+const { newerBuild, renew, cameBack } = m.renew;
+const $ = id => document.getElementById(id);
+const list = $('rows'), popup = $('popup'), tip = $('tip'), chips = [...document.querySelectorAll('[data-pass]')];
+const saved = load();
+let back = cameBack(); // what this page kept when it loaded a new build of itself a moment ago
+if (back) Object.assign(saved, { passes: new Set(back.passes), onlyFavorites: back.onlyFavorites, onlySmall: back.onlySmall === true, onlyHeadlines: back.onlyHeadlines });
+const state = {
+  resorts: {}, rows: new Map(), drive: null,
+  files: {}, version: null, publishedAt: null, date: null, failing: false, old: false, // old: the table is too old, so only % open is left of it
+  sort: back?.sort ?? null, order: [], reorder: false,
+  view: viewFrom(location.hash) ?? back?.view ?? saved.view, sky: null, skyFailed: false, weeks: new Map(), levels: new Map(), reports: new Map(), opened: new Set(back?.opened), room: new Map(), // sky is data/skier.json, only read when a view or the menu needs it
+};
+const rowOf = id => state.rows.get(id) ?? blankRow(id);
+const roomy = matchMedia('(min-width:900px)'); // room for all 8 days in BlueBird and GroomerDay
+const eight = () => roomy.matches && state.view !== 'pow';
+function weekFor(id, view = state.view) {
+  const key = `${view} ${id}`;
+  if (!state.weeks.has(key)) state.weeks.set(key, weekOf(view, rowOf(id), state.sky?.resorts[id]));
+  return state.weeks.get(key);
+}
+const kept = (map, key, make) => { let v = map.get(key); if (v === undefined) map.set(key, v = make()); return v; };
+const levelOf = (id, view = state.view) => kept(state.levels, `${view} ${id}`, () => view === 'pow' ? best(rowOf(id)).level : weekFor(id, view).level);
+const forget = () => { for (const m of [state.weeks, state.levels]) m.clear(); };
+const put = (el, text) => { if (el.textContent !== String(text)) el.textContent = text; };
+const counted = (id, view = state.view) => view === 'pow' || !isSmall(state.resorts[id]) || saved.favorites.has(id);
+const groomCounts = () => Object.values(state.sky?.resorts ?? {}).filter(r => r.groomed?.runs != null && recent(r.groomed)).length;
+const told = id => state.view === 'pow' && saved.favorites.has(id);
+const noSky = () => !state.sky || state.sky.old;
+const bundled = $('bundle') && JSON.parse($('bundle').textContent); // only the one-file preview has this
+async function getJSON(path, fresh, folder = '../data/') {
+  if (bundled) return bundled[path];
+  const res = await fetch(`${folder}${path}`, fresh ? { cache: 'no-cache' } : undefined);
+  if (!res.ok) throw new Error(`${path}: ${res.status}`);
+  const file = await res.json();
+  if (file.sample) throw new Error('sample data is never shown');
+  return file;
+}
+async function refresh(path = 'latest.json') {
+  const latest = await getJSON(path, true);
+  if (latest.version === state.version) return;
+  const f = latest.files, lost = [];
+  const optional = p => p ? getJSON(p, true).catch(() => { lost.push(p); return null; }) : null;
+  const [resorts, data, drive] = await Promise.all([getJSON(f.resorts, true), getJSON(f.table, true), optional(f.drive)]);
+  const empty = !state.rows.size;
+  if (empty && state.view !== 'pow') await Promise.race([readSky(), new Promise(r => setTimeout(r, 1500))]); // so the sun is there from the first drawing
+  state.resorts = labelled(resorts.resorts);
+  state.old = tooOld(Date.parse(data.publishedAt)); // old numbers are never shown as if they were current
+  state.rows = new Map(data.rows.map(r => [r.id, state.old ? onlyCounts(r) : sameDay(r)]));
+  forget();
+  state.fallback = drive?.source ? drive : null; // times that don't say where they come from are not used
+  setDrive();
+  if (empty) findPlace();
+  Object.assign(state, { files: f, date: state.old ? null : labelDate(data), publishedAt: Date.parse(data.publishedAt), version: lost.length ? null : latest.version });
+  const before = empty ? back?.order : state.order;
+  arrange();
+  if (before) { // Rows already on the page stay where they are. New resorts wait at the end until the next sort or return to the top.
+    const old = before.filter(id => state.resorts[id]), known = new Set(old);
+    state.order = [...old.filter(id => state.order.includes(id)), ...state.order.filter(id => !known.has(id))];
+    state.reorder = true;
+  }
+  draw();
+  if (back) goBack();
+}
+async function readReports() {
+  const version = state.version ?? state.publishedAt, ids = [...saved.favorites].filter(id => told(id) && state.resorts[id] && state.reports.get(id)?.version !== version);
+  if (!ids.length) return;
+  for (const id of ids) state.reports.set(id, { version, file: state.reports.get(id)?.file });
+  await Promise.all(ids.map(async id => {
+    const file = await getJSON(`reports/${id}.json`, true).catch(() => null), own = state.reports.get(id);
+    if (own.version === version) own.file = file ?? own.file ?? null;
+  }));
+  if (state.order.length) paint(true);
+}
+let reading = null;
+const readSky = () => reading ??= (async () => {
+  const had = state.sky, failed = state.skyFailed;
+  try {
+    const file = await getJSON('skier.json', true);
+    if (!file?.resorts) throw new Error('skier.json: nothing to use');
+    if (file.version !== had?.version || file.publishedAt !== had?.publishedAt) state.sky = file;
+    state.skyFailed = false;
+  } catch (err) { state.skyFailed = !had; console.warn('Sun and temperature not refreshed:', err.message); }
+  if (state.sky && !state.sky.old && tooOld(Date.parse(state.sky.publishedAt))) state.sky = { ...state.sky, old: true, resorts: Object.fromEntries(Object.entries(state.sky.resorts).map(([id, { groomed }]) => [id, { groomed }])) };
+  if (state.sky?.old) state.skyFailed = true;
+  const news = state.sky !== had || state.skyFailed !== failed;
+  if (news) forget();
+  reading = null;
+  return news;
+})();
+async function freshSky() {
+  if (!await readSky() || !state.rows.size) return;
+  if (state.view === 'pow') return menu();
+  if (top() >= 0 && !popup.open) arrange(); else state.reorder = true;
+  draw();
+}
+const tooOld = (at = state.publishedAt) => !(Date.now() - at < CONFIG.maxAgeHours * 36e5);
+function labelDate({ date, rows }) {
+  const now = new Date(), here = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+  return rows.some(r => r.date === here) ? here : date;
+}
+const clock = t => {
+  const d = new Date(t), today = d.toDateString() === new Date().toDateString();
+  return d.toLocaleString([], { ...(today ? {} : { month: 'short', day: 'numeric' }), hour: 'numeric', minute: '2-digit' });
+};
+function note() {
+  if (!state.publishedAt) return state.failing ? "The latest data can't be loaded right now, so everything is hatched. This page keeps trying." : null;
+  if (state.old) return `The last update was ${clock(state.publishedAt)}, too long ago to show, so the forecast is hatched.`;
+  return `Updated ${clock(state.publishedAt)}${state.failing ? ". Newer data can't be loaded right now." : ''}`;
+}
+let checking = false;
+async function check() {
+  if (document.hidden || checking) return;
+  checking = true;
+  if (state.publishedAt) renewed();
+  try { await refresh().catch(() => refresh(`latest.json?${Date.now()}`)); state.failing = false; } catch (err) { state.failing = true; console.warn('Data not refreshed:', err.message); }
+  checking = false;
+  if (state.view !== 'pow' && state.rows.size) await freshSky();
+  if (state.publishedAt && !state.old && tooOld()) { // it grew old while the page was open
+    Object.assign(state, { rows: new Map([...state.rows].map(([id, r]) => [id, onlyCounts(r)])), date: null, old: true });
+    forget();
+    arrange(); draw();
+  }
+  $('asof').textContent = note() ?? $('asof').textContent;
+  if (state.failing && !state.rows.size) setTimeout(check, CONFIG.retrySeconds * 1000); // nothing to show yet, so try again soon
+}
+let touched = Date.now(), returned = 0;
+for (const type of ['pointerdown', 'wheel', 'touchmove', 'keydown', 'input', 'scroll']) addEventListener(type, () => { touched = Date.now(); }, { passive: true, capture: true });
+const typing = () => document.activeElement === $('search');
+function quiet() {
+  if (document.hidden || popup.open || !$('skiers').hidden || !$('passes').hidden || place.looking) return false;
+  return (returned > touched && !typing()) || Date.now() - touched > CONFIG.idleMinutes * 60e3;
+}
+async function renewed() {
+  if (bundled) return;
+  const stamp = await newerBuild();
+  if (!stamp || !quiet()) return; // the next check asks again
+  const y = -top(), i = Math.min(rowAt(y), state.order.length - 1), down = y > 0 && i >= 0;
+  renew(stamp, {
+    view: state.view, sort: state.sort, passes: [...saved.passes], onlyFavorites: saved.onlyFavorites, onlySmall: saved.onlySmall, onlyHeadlines: saved.onlyHeadlines, opened: [...state.opened],
+    search: $('search').value, typing: typing(), howto: $('howto').open, scroll: scrollY,
+    ...(down && { order: state.order, row: state.order[i], into: y - starts[i] }), // from further down, the same row at the same height
+  });
+}
+function goBack() {
+  const { row, into, scroll, typing } = back, i = state.order.indexOf(row);
+  back = null;
+  if (typing) $('search').focus({ preventScroll: true });
+  if (i >= 0) scrollBy(0, top() + starts[i] + Math.min(into, starts[i + 1] - starts[i]));
+  else if (scroll) scrollBy(0, scroll - scrollY);
+}
+const place = { index: null, square: null, approximate: false, file: null, looking: false, zip: testZip() };
+function setDrive() {
+  state.drive = !place.index ? state.fallback : place.square ? driveFrom(place.square, place.approximate, place.file, state.resorts, state.fallback, place.zip ? `ZIP ${place.zip}` : undefined) : null;
+  if (place.index && state.drive && ![state.drive.minutes, state.drive.miles].some(m => Object.keys(m).length)) state.drive = null; // nothing is known from there
+}
+async function findPlace() {
+  if (place.index || place.looking) return;
+  place.looking = true;
+  place.index = await getJSON('drive/index.json', true).catch(() => Object.values(state.resorts).some(r => (r.base ?? r).lat != null) ? { blocks: [] } : null);
+  if (place.index) {
+    setDrive(); draw();
+    if (place.zip) await found(await squareOfZip(place.zip, p => getJSON(p, false, '')).catch(() => null), false); // no question, and nothing kept
+    else await locate(saved.place, found);
+  }
+  place.looking = false;
+  placeNote();
+}
+async function found(square, approximate) {
+  const block = square && blockOf(square);
+  const file = block && place.index.blocks.includes(block) ? await getJSON(`drive/${block}.json`).catch(() => null) : null;
+  if (place.square && !place.approximate && approximate && square) return; // an exact answer came first
+  Object.assign(place, { square, approximate, file });
+  if (!place.zip) { saved.place = { square, approximate, asked: true }; save(saved); }
+  setDrive();
+  if (top() >= 0 && !popup.open) arrange(); else state.reorder = true;
+  draw();
+}
+function placeNote() {
+  const none = place.index && !place.square, exact = place.square && !place.approximate;
+  $('placeText').textContent = !place.index ? '' : place.zip ? (exact ? `Test: from ZIP ${place.zip}.` : place.looking ? '' : `Test: ZIP ${place.zip} isn't in the list.`)
+    : none ? (place.looking ? 'Finding drive times near you…' : 'Drive times need a location.')
+    : exact ? '' : state.drive ? '* From your approximate location.' : 'No distances from your approximate location yet.';
+  $('place').hidden = !$('placeText').textContent;
+  $('locate').hidden = exact || place.zip != null || (none && place.looking) || !navigator.geolocation;
+}
+$('locate').addEventListener('click', async () => {
+  if (!await askAgain(found)) { $('placeText').textContent += " Your browser isn't sharing your location. Allow it in the browser's settings for this site."; $('locate').hidden = true; }
+});
+const NAME = id => state.resorts[id].sort, AZ = new Intl.Collator();
+const SORTS = {
+  resort: NAME,
+  outlook: id => state.view === 'pow' ? totalSnow(rowOf(id)) : weekFor(id).total,
+  drive: id => distance(state.drive, id).order,
+  open: id => openPct(rowOf(id).open),
+  pow: id => { if (state.view !== 'pow') return weekFor(id).rank; const b = best(rowOf(id)); return b.level ? -(b.level * 1000 + rowOf(id).fit.pow.hi) : null; },
+};
+function arrange() {
+  const [key, dir] = (state.sort ?? (state.drive ? 'drive' : 'pow')).split('-'), way = dir === 'down' ? -1 : 1;
+  $('sort').value = state.sort ?? key;
+  const keyed = Object.keys(state.resorts).filter(id => matches(state.resorts[id], saved, $('search').value, state.view === 'pow' && levelOf(id) > 0) && (!saved.onlyHeadlines || levelOf(id)))
+    .map(id => ({ id, fav: saved.favorites.has(id), v: SORTS[key](id) }));
+  keyed.sort((a, b) => b.fav - a.fav || (a.v === null) - (b.v === null)
+    || (a.v === null ? 0 : typeof a.v === 'string' ? AZ.compare(a.v, b.v) : a.v - b.v) * way || AZ.compare(NAME(a.id), NAME(b.id)));
+  state.order = keyed.map(k => k.id);
+  state.lastFavorite = keyed.findLast(k => k.fav)?.id;
+  state.reorder = false;
+}
+$('sort').addEventListener('change', e => { state.sort = e.target.value; show(); });
+const top = () => list.getBoundingClientRect().top - $('days').offsetHeight; // below zero once the first row is out of view
+function show() {
+  if (!Object.keys(state.resorts).length) return;
+  const down = top() < 0; // asked before anything changes, when the browser has nothing to lay out again for it
+  arrange(); paint(true, true); controls();
+  if (down && top() < 0) scrollBy(0, top());
+}
+const OVER = 6, STEP = 2;
+let win = [-1, -1];
+const element = html => { const t = document.createElement('template'); t.innerHTML = html; return t.content.firstElementChild; };
+function rowFor(id) {
+  const r = state.resorts[id], how = { favorite: saved.favorites.has(id), last: id === state.lastFavorite, headlined: saved.onlyHeadlines, date: state.date, wide: eight(), report: told(id) ? reportHTML(rowOf(id), { ...r, id }, state.reports.get(id)?.file, { opened: state.opened.has(id) }) : '' }, week = row => state.view === 'pow' ? null : row ? weekFor(id) : weekOf(state.view, blankRow(id));
+  try { return rowHTML(rowOf(id), r, state.drive, { ...how, week: week(true) }); } catch (err) { console.warn(`${id} not drawn:`, err.message); return rowHTML(blankRow(id), { name: r.name, label: r.label, state: r.state }, null, { ...how, week: week(false) }); }
+}
+const drawn = new Map(); // id to the HTML last drawn for it
+let starts = [0];
+function measure() {
+  const css = getComputedStyle(list), px = name => parseFloat(css.getPropertyValue(name)), head = saved.onlyHeadlines ? px('--head') : 0, tall = px('--tall') + head;
+  starts = [0];
+  for (const id of state.order) starts.push(starts.at(-1) + tall + (told(id) ? state.room.get(id) ?? 60 : 0)); // a report's room is a guess until it is drawn
+}
+const rowAt = y => { let lo = 0, hi = state.order.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (starts[mid + 1] <= y) lo = mid + 1; else hi = mid; } return lo; };
+let spare = 0;
+function paint(force, lean = false) {
+  if (force) measure();
+  if (lean) { cancelAnimationFrame(spare); spare = requestAnimationFrame(() => setTimeout(paint)); }
+  const over = lean ? 1 : OVER, step = lean ? 1 : STEP, n = state.order.length, y = -top(), at = Math.max(0, Math.min(rowAt(y), n - 1) - over), first = at - at % step;
+  const last = Math.min(n, rowAt(y + innerHeight) + 1 + over + (lean ? 0 : STEP));
+  if (!force && first === win[0] && last === win[1]) return;
+  win = [first, last];
+  const made = [], want = state.order.slice(first, last), wanted = new Set(want), have = new Map();
+  for (const li of [...list.children]) if (wanted.has(li.dataset.id)) have.set(li.dataset.id, li); else { drawn.delete(li.dataset.id); li.remove(); }
+  let next = list.firstElementChild;
+  want.forEach((id, i) => {
+    let li = have.get(id);
+    const html = li && !force ? drawn.get(id) : rowFor(id); // while scrolling, a row that's already there is still right
+    if (!li || drawn.get(id) !== html) {
+      const fresh = element(html), focus = li ? [...li.querySelectorAll('a,button')].indexOf(document.activeElement) : -1;
+      if (li) { if (next === li) next = fresh; li.replaceWith(fresh); }
+      if (focus >= 0) fresh.querySelectorAll('a,button')[focus]?.focus({ preventScroll: true });
+      li = fresh; drawn.set(id, html); made.push(li);
+    }
+    if (li === next) next = next.nextElementSibling; else list.insertBefore(li, next);
+    if (li.ariaSetSize !== `${n}`) li.setAttribute('aria-setsize', n);
+    if (li.ariaPosInSet !== `${first + i + 1}`) li.setAttribute('aria-posinset', first + i + 1);
+  });
+  const pad = () => { list.style.paddingTop = `${starts[first]}px`; list.style.paddingBottom = `${starts[n] - starts[last]}px`; };
+  pad();
+  let above = 0, changed = false;
+  for (const li of force ? list.children : made) {
+    const room = li.querySelector('.rep')?.offsetHeight, id = li.dataset.id, old = state.room.get(id);
+    if (room == null || room === old) continue;
+    state.room.set(id, room); changed = true;
+    if (starts[state.order.indexOf(id) + 1] <= y) above += room - (old ?? 60);
+  }
+  if (changed) { measure(); pad(); if (above) scrollBy(0, above); }
+}
+function draw() {
+  const { resorts, drive } = state;
+  paint(true, !drawn.size);
+  const head = headline([...state.rows.values()].filter(r => resorts[r.id]), resorts, drive);
+  $('headline').textContent = head.text || 'The latest snow is missing';
+  $('near').textContent = head.near;
+  $('date').textContent = state.date ? `${longDate(state.date)}. ` : '';
+  dayNames();
+  placeNote();
+  if (popup.open) fillPopup(popup.dataset.id);
+  controls();
+  readReports();
+}
+function dayNames() {
+  const names = eight() ? eightNames(state.date) : fiveNames(state.date);
+  if (state.view !== 'pow' && !eight() && state.date) names[4] = `Best, ${names[4]}`;
+  const html = names.map(n => `<span>${n}</span>`).join('');
+  if (html !== dayNames.last) $('days').children[1].innerHTML = dayNames.last = html;
+}
+function dress() { // everything outside the rows that goes with the view
+  const { view } = state, s = SKIERS[view], counts = groomCounts(), key = state.skyFailed && view !== 'pow' ? "The sun and temperature can't be loaded right now, so they're hatched." : view === 'groom' && !state.sky ? '' : keyText(view, counts);
+  document.querySelector('main').dataset.view = view;
+  document.querySelector('main').classList.toggle('eight', eight());
+  put($('skier').firstElementChild, s.name);
+  $('skier').setAttribute('aria-label', `${s.name}, change what you're after`);
+  put($('key'), key); $('key').hidden = !key;
+  for (const [value, text] of [['pow', s.best], ['outlook-down', s.most], ['outlook', s.least]]) put($('sort').querySelector(`[value="${value}"]`), text);
+  for (const p of document.querySelectorAll('#howto [data-for]')) p.hidden = p.dataset.for !== view;
+  dayNames(); menu();
+}
+function menu() {
+  if ($('skiers').hidden) return;
+  const ids = Object.keys(state.resorts), at = document.activeElement?.dataset?.view;
+  const those = v => ids.filter(id => counted(id, v)), good = v => !state.rows.size || state.old || (v !== 'pow' && noSky()) ? null : those(v).filter(id => levelOf(id, v)).length;
+  $('skiers').innerHTML = menuHTML(state.view, { pow: good('pow'), blue: good('blue'), groom: good('groom') }, v => those(v).length, state.sky ? groomCounts() : null);
+  if (at) $('skiers').querySelector(`[data-view="${at}"]`).focus();
+}
+function openMenu(open, focus = true) {
+  $('skiers').hidden = !open;
+  $('skier').setAttribute('aria-expanded', open);
+  if (!open) return focus && $('skier').focus();
+  menu();
+  $('skiers').querySelector('[aria-pressed=true]').focus();
+  if (!state.sky) freshSky(); // ready before one is picked, and for the counts
+}
+function setView(view) {
+  if (view === state.view) return;
+  Object.assign(state, { view });
+  saved.view = view; save(saved);
+  try { history.replaceState(null, '', view === 'pow' ? location.pathname + location.search : `#${SKIERS[view].name.toLowerCase()}`); } catch { /* a preview frame may not allow it */ }
+  if (popup.open) popup.close();
+  dress();
+  if (state.rows.size) { show(); if (view !== 'pow' && !state.sky) freshSky(); readReports(); } else waiting();
+}
+const waiting = () => { if (!state.rows.size && !Object.keys(state.resorts).length) list.innerHTML = eight() ? skeletonHTML(8, Array(8).fill(1)) : skeletonHTML(8); };
+$('skier').addEventListener('click', () => openMenu($('skiers').hidden));
+$('skiers').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) { openMenu(false); setView(b.dataset.view); } });
+document.addEventListener('click', e => { if (!$('skiers').hidden && !e.target.closest('.pick')) openMenu(false, false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('skiers').hidden) openMenu(false); });
+addEventListener('hashchange', () => { const v = viewFrom(location.hash); if (v) setView(v); });
+roomy.addEventListener('change', () => { dress(); if (state.view !== 'pow') { if (state.order.length) paint(true); else waiting(); } });
+function controls() {
+  const known = Object.values(state.resorts), counts = passCounts(known), hills = known.filter(isSmall).length;
+  $('controls').hidden = !known.length;
+  for (const c of chips) { // a pass whose resorts aren't in the data yet has no place in the list, unless a link chose it
+    const p = c.dataset.pass, on = saved.passes.has(p);
+    c.setAttribute('aria-pressed', on); c.hidden = !counts[p] && !on; put(c.lastElementChild, counts[p] || '');
+  }
+  $('pass').classList.toggle('on', saved.passes.size > 0);
+  put($('pass').children[0], passesText(saved.passes));
+  const stars = [...saved.favorites].filter(id => state.resorts[id]).length;
+  $('all').setAttribute('aria-pressed', !saved.passes.size && !saved.onlyFavorites && !saved.onlySmall && !saved.onlyHeadlines);
+  $('onlyFavorites').setAttribute('aria-pressed', saved.onlyFavorites);
+  put($('onlyFavorites').lastElementChild, stars);
+  $('onlySmall').hidden = !hills && !saved.onlySmall; $('aboutSmall').hidden = !hills;
+  $('onlySmall').setAttribute('aria-pressed', saved.onlySmall);
+  put($('onlySmall').lastElementChild, hills);
+  $('onlyHeadlines').setAttribute('aria-pressed', saved.onlyHeadlines);
+  put($('onlyHeadlines').lastElementChild, state.view !== 'pow' && noSky() ? '' : known.filter(r => counted(r.id) && levelOf(r.id)).length);
+  dress();
+  $('empty').hidden = !known.length || state.order.length > 0;
+  $('emptyText').textContent = saved.onlyFavorites && !stars ? 'No favorites yet. Tap the star beside a resort to add one.'
+    : saved.passes.size && [...saved.passes].every(p => !counts[p]) ? noPassText(saved.passes)
+    : saved.onlySmall ? 'No small hills match.'
+    : saved.onlyHeadlines ? noneText(state.view, groomCounts()) : 'No resorts match.';
+}
+function openPasses(open, focus = true) {
+  $('passes').hidden = !open;
+  $('pass').setAttribute('aria-expanded', open);
+  if (!open) return focus && $('pass').focus();
+  underPass();
+  $('passes').querySelector('[aria-pressed=true]:not([hidden]),button:not([hidden])')?.focus({ preventScroll: true });
+}
+function underPass() { // on phones the button moves with its row
+  if ($('passes').hidden) return;
+  const all = document.querySelector('.top').getBoundingClientRect(), b = $('pass').getBoundingClientRect();
+  $('passes').style.left = `${Math.max(-8, Math.min(b.left - all.left, all.width + 8 - $('passes').offsetWidth))}px`;
+  $('passes').style.top = `${b.bottom - all.top + 2}px`;
+}
+$('pass').addEventListener('click', () => openPasses($('passes').hidden));
+document.querySelector('.chips').addEventListener('scroll', underPass, { passive: true });
+addEventListener('resize', underPass);
+document.addEventListener('click', e => { if (!$('passes').hidden && !e.target.closest('#pass,#passes')) openPasses(false, false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('passes').hidden) openPasses(false); });
+chips.forEach(c => c.addEventListener('click', () => {
+  const p = c.dataset.pass;
+  if (!saved.passes.delete(p)) saved.passes.add(p);
+  save(saved); show();
+}));
+$('onlyFavorites').addEventListener('click', () => { saved.onlyFavorites = !saved.onlyFavorites; save(saved); show(); });
+$('onlySmall').title = smallTip;
+$('onlySmall').addEventListener('click', () => { saved.onlySmall = !saved.onlySmall; show(); });
+$('onlyHeadlines').addEventListener('click', () => { saved.onlyHeadlines = !saved.onlyHeadlines; show(); });
+$('search').addEventListener('input', show);
+const all = () => { saved.passes.clear(); saved.onlyFavorites = saved.onlySmall = saved.onlyHeadlines = false; $('search').value = ''; save(saved); show(); };
+$('all').addEventListener('click', all);
+$('clear').addEventListener('click', () => { all(); $('search').focus(); });
+function star(id) {
+  if (!saved.favorites.delete(id)) saved.favorites.add(id);
+  save(saved);
+  if (top() >= 0) arrange(); else state.reorder = true;
+  paint(true); controls(); readReports();
+}
+addEventListener('scroll', () => {
+  if (!state.order.length) return;
+  const settle = state.reorder && top() >= 0; // a waiting order is applied on return to the top
+  if (settle) arrange();
+  paint(settle);
+}, { passive: true });
+addEventListener('resize', () => { if (state.order.length) paint(true); });
+function fillPopup(id) {
+  if (!state.resorts[id]) return popup.close();
+  popup.dataset.id = id;
+  popup.dataset.view = state.view;
+  popup.innerHTML = state.view === 'pow' ? popupHTML(rowOf(id), state.resorts[id]) : skyPopupHTML(weekFor(id), rowOf(id), state.resorts[id]);
+}
+list.addEventListener('click', e => {
+  const li = e.target.closest('li'), id = li?.dataset.id, cell = e.target.closest('.snow'), hatch = hatchAt(e), open = e.target.closest('.open');
+  if (hatch) { e.preventDefault(); return explain(hatch, id, e); }
+  if (!id) return;
+  if (e.target.closest('.star')) return star(id);
+  if (e.target.closest('.say')) { if (!state.opened.delete(id)) state.opened.add(id); return paint(true); }
+  if (open) return say(open, open.title, e);
+  if (!cell) return;
+  fillPopup(id);
+  popup.showModal();
+  const r = cell.getBoundingClientRect(), y = e.detail ? e.clientY : r.top + r.height / 2; // Enter key has no tap point
+  popup.style.top = `${Math.max(8, Math.min(y - popup.offsetHeight / 2, innerHeight - popup.offsetHeight - 8))}px`;
+});
+popup.addEventListener('click', e => {
+  const hatch = hatchAt(e);
+  if (hatch) explain(hatch, popup.dataset.id, e);
+  else if (before) before = null; // this tap only put the note away
+  else popup.close();
+});
+popup.addEventListener('close', () => unsay());
+let timer, hiding, start, pressed = false, touch = false, shown = null, before = null; // before is what the note was about when this tap began
+function say(about, text, { clientX: x, clientY: y }) {
+  if (before === about) { before = null; return; } // a second tap on the same thing puts its note away
+  clearTimeout(hiding);
+  shown = about;
+  (popup.open ? popup : document.body).append(tip); // an open popup covers everything outside it
+  tip.textContent = text;
+  tip.classList.add('on');
+  tip.style.left = `${Math.max(8, Math.min(x - tip.offsetWidth / 2, document.documentElement.clientWidth - tip.offsetWidth - 8))}px`;
+  const above = y - tip.offsetHeight - 18;
+  tip.style.top = `${above < 8 ? y + 18 : above}px`;
+}
+function unsay() { clearTimeout(hiding); shown = null; tip.classList.remove('on'); }
+function hatchAt(e) {
+  const hit = e.target.closest('.q,.hatch'), area = e.target.closest('.grid');
+  if (hit || !area || !e.detail) return hit;
+  const away = q => { const r = q.getBoundingClientRect(); return Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); };
+  return [...area.querySelectorAll('.q')].map(q => ({ q, d: away(q) })).filter(x => x.d <= (touch ? 14 : 3)).sort((a, b) => a.d - b.d)[0]?.q ?? null;
+}
+const reasons = () => { // read once for each version of the data, and only when someone asks
+  if (state.reasons?.version !== state.version) state.reasons = { version: state.version, file: getJSON('status.json', true).catch(() => null) };
+  return state.reasons.file;
+};
+async function explain(hatch, id, e) {
+  if (id && hatch.closest('.rep')) return say(hatch, whyReport(hatch.dataset.what, rowOf(id), +hatch.dataset.days, state.reports.get(id)?.file), e);
+  if (!id) return say(hatch, state.failing ? "The data can't be loaded right now. Hatched means unknown, never zero." : 'Still loading.', e);
+  const own = hatch.closest('[data-days]')?.dataset.days.split(',').map(Number); // BlueBird and GroomerDay say which days a hatch stands for
+  const spot = hatch.closest('.spot'), i = spot ? [...spot.parentNode.children].indexOf(spot) : -1;
+  const what = hatch.dataset.what ?? 'Snow', how = { days: own ?? (i < 0 ? [] : !popup.open && i === 4 ? [4, 5, 6, 7] : [i]), located: !!place.square };
+  const sky = state.view !== 'pow' && whySky(what, weekFor(id), state.resorts[id].label, { days: own ?? [], failed: state.skyFailed, counts: groomCounts() });
+  const why = status => sky || whyUnknown(what, rowOf(id), state.resorts[id], { ...how, status });
+  say(hatch, why(null), e);
+  if (what !== 'Percent open' || shown !== hatch) return;
+  const status = await reasons();
+  if (shown === hatch) say(hatch, why(status), e);
+}
+const cancel = () => { clearTimeout(timer); start = null; if (pressed && shown) hiding = setTimeout(unsay, shown.closest('.chips') ? 5000 : 1200); };
+document.addEventListener('pointerdown', e => {
+  before = shown; unsay();
+  pressed = false; touch = e.pointerType === 'touch';
+  if (!touch) return;
+  const el = e.target.closest('#rows [title],.chips [title]');
+  if (!el) return;
+  start = [e.clientX, e.clientY];
+  timer = setTimeout(() => { pressed = true; before = null; say(el, el.title, e); }, 450);
+});
+document.addEventListener('pointermove', e => { if (start && Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 10) cancel(); });
+document.addEventListener('pointerup', cancel);
+document.addEventListener('pointercancel', cancel);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') unsay(); });
+addEventListener('scroll', () => { if (shown && !pressed) unsay(); }, { passive: true });
+document.addEventListener('contextmenu', e => { if (pressed || (e.pointerType === 'touch' && e.target.closest('#rows,.chips'))) e.preventDefault(); });
+document.addEventListener('click', e => { if (pressed) { e.preventDefault(); e.stopPropagation(); pressed = false; } }, true);
+if (back) { $('search').value = back.search; $('howto').open = back.howto; }
+dress(); if (eight()) waiting();
+check();
+setInterval(check, CONFIG.pollMinutes * 60e3);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) returned = Date.now(); check(); });
+return {  };
+})();}</script><script>
+const say=o=>parent.postMessage({page:'held',...o},'*');
+(async()=>{
+ const base='../data/', keep={};
+ const get=async p=>keep[p]=await (await fetch(base+p)).text();
+ const L=JSON.parse(await get('latest.json')); await Promise.all([get(L.files.resorts),get(L.files.table),get(L.files.drive),get('skier.json'),get('drive/index.json')]);
+ const real=fetch.bind(window);
+ window.fetch=async(u,o)=>{const k=String(u).replace(base,'').split('?')[0]; return k in keep?new Response(keep[k]):real(u,o)};
+ const bench=(()=>{const t=performance.now();let n=0;while(performance.now()-t<500){let s='';for(let k=0;k<10000;k++)s+='a';if(s.length===1)throw 1;n++}return Math.round(n/5)})();
+ const paint=()=>new Promise(r=>requestAnimationFrame(()=>{const c=new MessageChannel();c.port1.onmessage=()=>r(performance.now());c.port2.postMessage(0)}));
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ await wait(800);
+ const s=document.createElement('script'); s.textContent=document.getElementById('app').textContent;
+ const t0=performance.now(); document.body.append(s); const t1=performance.now();
+ while(!document.querySelector('#rows li:not(.skeleton)')) await new Promise(r=>setTimeout(r,0));
+ const t2=performance.now(), t3=await paint();
+ await wait(1500);
+ const med=a=>a.sort((x,y)=>x-y)[a.length>>1], out={};
+ const act=async(name,f)=>{const a=[],b=[];for(let k=0;k<7;k++){f(k);const x=performance.now();fire();const y=performance.now();const z=await paint();a.push(y-x);b.push(z-x);await wait(60)}out[name]=[+med(a).toFixed(1),+med(b).toFixed(1)]};
+ let fire;
+ const $=i=>document.getElementById(i),sort=$('sort');
+ fire=()=>sort.dispatchEvent(new Event('change')); await act('sort',k=>{sort.value=['resort','drive','outlook-down','open-down','pow','resort-down','drive-down'][k]});
+ fire=()=>$('search').dispatchEvent(new Event('input')); await act('search',k=>{$('search').value=['c','cr','cry','','mt','bc','']['0123456'[k]]});
+ fire=()=>$('onlyHeadlines').click(); await act('headlines',()=>{});  if($('onlyHeadlines').getAttribute('aria-pressed')==='true')$('onlyHeadlines').click();
+ fire=()=>document.querySelector('[data-pass=indy]').click(); await act('pass',()=>{}); $('all').click();
+ const sc=[];let y=0;for(let k=0;k<80;k++){y+=700;scrollTo(0,y);const x=performance.now();dispatchEvent(new Event('scroll'));sc.push(performance.now()-x);await paint()}
+ sc.sort((a,b)=>a-b);
+ scrollTo(0,0);await wait(300);
+ const views={};for(const v of ['blue','groom','pow']){$('skier').click();await wait(200);const x=performance.now();document.querySelector('#skiers [data-view='+v+']').click();const z=performance.now();views[v]=[+(z-x).toFixed(1),+((await paint())-x).toFixed(1)];await wait(400)}
+ const nav=performance.getEntriesByType('navigation')[0];
+ say({bench,script:+(t1-t0).toFixed(1),rows:+(t2-t0).toFixed(1),painted:+(t3-t0).toFixed(1),...out,scroll:{mid:+sc[40].toFixed(1),p95:+sc[76].toFixed(1),max:+sc[79].toFixed(1)},views,htmlParse:+(nav.domInteractive-nav.responseEnd).toFixed(1),fcp:performance.getEntriesByType('paint').map(e=>e.name+' '+e.startTime.toFixed(0)),nodes:document.querySelectorAll('*').length});
+})().catch(e=>say({error:String(e.stack||e)}));
+</script>
+</body>
+</html>

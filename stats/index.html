@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZhnSklgEwEmKJkiwGpxDzCVG4Mx4B3sv33T9BqPZYAo=' 'sha256-LEY7WoyEzrDZ99+wurAamKi+rplP8aqPILFZrrLqozk=' https://www.googletagmanager.com; style-src 'unsafe-inline'; font-src 'self'; img-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; connect-src 'self' https://raw.githubusercontent.com/mattbp/PowDay-preview/live/ https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>PowDay stats</title>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TK7T5Y5BYM"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-TK7T5Y5BYM');</script>
+<style>
+@font-face{font-family:"DM Sans";src:url(../fonts/dm-sans.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+:root{color-scheme:light;--ink:#08283f;--mut:#4b6678;--ln:#d5e2ea;--deep:#14557f;--soft:#7db4d3;--ht:#8ba2b1;--warn:#8d3a05;--hot:#c93a08;--pale:#f1f6f9}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.4 "DM Sans","Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button,select,summary{cursor:pointer}
+:is(a,button,input,select,summary):focus-visible{outline:2px solid var(--hot);outline-offset:2px;border-radius:4px}
+[hidden]{display:none!important}
+main{max-width:1180px;margin:0 auto;padding:12px 16px 48px}
+header{display:flex;align-items:center;gap:4px}
+h1{flex:1;font-size:20px;font-weight:700;white-space:nowrap}
+h2{font-size:17px;font-weight:700;margin:32px 0 8px}
+.btn,.link{background:none;border:0;padding:0 8px;min-height:44px;display:inline-flex;align-items:center;font-weight:600;text-decoration:none}
+.link{text-decoration:underline;padding:0}
+.mut,.sub{color:var(--mut)}.sub{font-size:13px}
+.warn{color:var(--warn);font-weight:600}
+.num,td.n{font-variant-numeric:tabular-nums}
+#say{padding:10px 0;color:var(--mut)}#say:empty{display:none}
+#gate{display:grid;gap:10px;max-width:360px;margin:12vh auto 0}
+#gate label{font-weight:600}#gate .check{font-weight:400;display:flex;align-items:center;gap:8px;min-height:44px}
+#gate .check input{width:20px;height:20px;margin:0}
+#gate input[type=password]{height:48px;font-size:16px;padding:0 12px;border:1px solid var(--ht);border-radius:8px;width:100%}
+#gate button{height:48px;border:0;border-radius:8px;background:var(--ink);color:#fff;font-weight:600}
+#gate button:disabled{opacity:.6}
+.shut #say{max-width:360px;margin:0 auto}
+#asof{color:var(--mut)}
+nav{position:sticky;top:0;z-index:3;background:#fff;display:flex;gap:2px;margin:4px -16px 0;padding:0 12px;overflow-x:auto;border-bottom:1px solid var(--ln)}
+nav button{flex:1 1 auto;max-width:130px;background:none;border:0;border-bottom:3px solid transparent;height:46px;padding:0 2px;font-weight:600;color:var(--mut)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+
+.health{margin-top:16px;padding:12px 14px;border-radius:8px;background:#e9f5ee}.health.look{background:#fdf1e8}
+.health p{font-size:19px;font-weight:700;display:flex;align-items:center;gap:10px}
+.health i{flex:none;width:24px;height:24px;border-radius:50%;background:#12713a;color:#fff;font-style:normal;font-size:15px;line-height:24px;text-align:center}.look i{background:var(--hot)}
+.health li{padding-top:6px}
+#now h2{margin-top:18px}#now h2 .sub{font-weight:400}
+.job{padding:12px 0;border-bottom:1px solid var(--ln)}.job .top{display:flex;justify-content:space-between;gap:12px;font-size:17px}
+.track{height:12px;border-radius:6px;background:var(--ln);margin:8px 0;overflow:hidden}.track i{display:block;height:100%;background:var(--deep);border-radius:6px 4px 4px 6px;min-width:6px}
+#now>p{padding-top:6px}
+.load{padding-bottom:8px}.load svg{display:block;width:100%;height:44px;margin-top:6px;border-bottom:1px solid var(--ht)}.load .sub{display:block}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:20px 16px;margin-top:20px}
+.tiles b{display:block;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.02em}
+.tiles b small{font-size:15px;font-weight:500;letter-spacing:0;color:var(--mut)}
+.bar{display:flex;gap:2px;height:16px;margin:6px 0}
+.bar i{display:block;min-width:3px}.bar i:first-child{border-radius:4px 0 0 4px}.bar i:last-child{border-radius:0 4px 4px 0}.bar i:only-child{border-radius:4px}
+.s3{background:#b9cfdd}.s4{background:#4b6678}.s5{background:#d9d4c8}
+.s1{background:var(--deep)}.s2{background:var(--soft)}
+.s0{background:repeating-linear-gradient(135deg,var(--ht) 0 2px,#fff 2px 6px);box-shadow:inset 0 0 0 1px var(--ht)}
+.legend{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:14px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.split+.split{margin-top:16px}
+.two{display:grid;gap:0 40px;grid-template-columns:minmax(0,1fr)}
+.split+.facts{margin-top:14px}
+.last>div{padding-bottom:22px}.last h3{margin-bottom:4px}
+.chart{padding-bottom:14px}.chart .chart{padding:12px 0 0}h4{margin:0;font-size:14px;font-weight:600}.cols{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--ht);margin-top:6px}
+.cols button{flex:1 1 0;max-width:36px;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;background:none;border:0;padding:0}.cols i{flex:none;width:100%;background:var(--deep)}.cols i:first-child{border-radius:4px 4px 0 0}
+.cols button:is(:hover,:focus) i{background:var(--hot)}
+.cols .s2{background:var(--soft)}.cols .bad,.chart .bad{background:var(--hot)}.cols .off{background:#fdf1e8}.cloud .cols button:is(:hover,:focus) i:not(.bad){background:var(--ink)}
+.chart>.sub span{margin-left:12px;white-space:nowrap}.chart>.sub i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.cloud{margin-top:22px}.late{padding-top:6px}.trouble li{padding:6px 0}.trouble li .sub{display:block;overflow-wrap:anywhere}
+.ends{min-width:min(100%,260px);display:flex;justify-content:space-between;font-size:13px;color:var(--mut);padding-top:3px}.said{font-size:14px;padding-top:4px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:5px 16px}.facts dt{color:var(--mut)}.facts dd{text-align:right;overflow-wrap:anywhere}
+.scroll{overflow-x:auto;margin:0 -16px;padding:0 16px}
+table{border-collapse:collapse;width:100%}
+th{font-weight:600;color:var(--mut);font-size:13px;text-align:left;white-space:nowrap}
+th,td{padding:7px 14px 7px 0;border-bottom:1px solid var(--ln);vertical-align:top}
+th.n,td.n,.scroll td{white-space:nowrap}th.n,td.n{text-align:right}th:last-child,td:last-child{padding-right:0}
+.len{display:flex;align-items:center;gap:8px;white-space:nowrap}.len i{height:8px;border-radius:0 4px 4px 0;background:var(--deep);min-width:2px}
+.reasons li{border-bottom:1px solid var(--ln)}
+.reasons button{white-space:normal;display:flex;gap:16px;width:100%;min-height:44px;align-items:center;padding:6px 0;background:none;border:0;text-align:left}
+.reasons button>span{flex:1;min-width:0}.reasons button b{margin-left:auto;font-variant-numeric:tabular-nums}
+@media(hover:hover){.reasons button:hover span,.btn:hover{text-decoration:underline}}
+
+.sources li{display:grid;gap:2px;padding:11px 0;border-bottom:1px solid var(--ln)}.sources li>b{font-size:16px}
+.steps{max-width:420px;margin-top:8px}
+.sites{margin-top:6px}.sites summary{font-weight:600;min-height:44px;padding-top:11px}
+.whys{margin:0;border-bottom:1px solid var(--ln)}.whys summary{padding:11px 0;margin-left:16px;list-style-position:outside}.whys summary .mut{font-weight:400;white-space:nowrap}
+.whys ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px 28px;padding:2px 0 16px 16px}.whys li{overflow-wrap:anywhere}.whys li>.sub,.whys li>.warn{display:block}
+.terms{margin-top:32px;max-width:70ch}.terms summary{font-weight:700;font-size:17px;min-height:44px;display:list-item;padding-top:9px}.terms dt{font-weight:600;margin-top:10px}
+.deploy{display:grid;grid-template-columns:76px 1fr;gap:0 12px;padding:9px 0;border-bottom:1px solid var(--ln)}
+.deploy time{color:var(--mut);font-variant-numeric:tabular-nums}
+.deploy h3{font-size:15px;font-weight:400}.deploy.quiet h3{color:var(--mut)}.deploy b{font-weight:700}
+.deploy li{padding-left:14px;position:relative}.deploy li::before{content:"";position:absolute;left:2px;top:.62em;width:4px;height:4px;border-radius:50%;background:var(--mut)}
+.deploy a{text-decoration:none}.deploy a:hover{text-decoration:underline}
+
+.tools{display:flex;flex-wrap:wrap;gap:8px 14px;padding:14px 0 4px}
+.tools input,.tools select{height:44px;font-size:16px;border:1px solid var(--ht);border-radius:8px;background:#fff;padding:0 10px}
+.tools input{flex:1 1 100%;min-width:0}.tools label{flex:1 1 140px;display:flex;align-items:center;gap:8px;color:var(--mut);min-width:0}.tools select{flex:1;min-width:0;color:var(--ink)}
+#changes .first{padding-top:14px}
+#picked{padding:6px 0;font-weight:600}
+#count{color:var(--mut);padding-top:6px}
+.key{font-size:13px;color:var(--mut);padding:2px 0 6px}.key .m:not(:first-child){margin-left:10px}
+.m{display:inline-block;flex:none;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--deep);vertical-align:-1px}
+.m.full{background:var(--deep)}.m.part{background:linear-gradient(90deg,var(--deep) 50%,#fff 50%)}
+.m.none{border-color:var(--ht);background:repeating-linear-gradient(135deg,var(--ht) 0 1.5px,#fff 1.5px 3.5px)}
+#list details{border-bottom:1px solid var(--ln);content-visibility:auto;contain-intrinsic-size:auto 84px}
+#list summary{list-style:none;padding:9px 0}#list summary::-webkit-details-marker{display:none}
+.line{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.45fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr);gap:3px 4px}
+.line>span{min-width:0}
+.line .who{grid-area:1/1/2/6}.line .cell{grid-row:2}.cell:nth-child(2){grid-column:1}.cell:nth-child(3){grid-column:2}.cell:nth-child(4){grid-column:3}.cell:nth-child(5){grid-column:4}.cell:nth-child(6){grid-column:5}.line .page{grid-area:3/1/4/6}.who b{font-weight:700}.who small{font-size:13px;color:var(--mut);margin-left:6px}
+.cell{font-size:13px;white-space:nowrap}.cell .v{display:none}.page{font-size:13px;color:var(--mut)}.page .m{display:none}
+.head{display:none}
+.more{padding:2px 0 16px;max-width:760px}.more h3{font-size:14px;margin:12px 0 4px}.more .facts{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}.more .facts dd{text-align:left}
+.more li{padding:2px 0}
+
+@media(min-width:760px){
+.tiles{grid-template-columns:repeat(3,1fr)}
+.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.tiles.few{grid-template-columns:repeat(4,1fr)}
+.tools input{flex:2 1 240px}.tools label{flex:0 1 auto}
+.line{grid-template-columns:minmax(170px,1.7fr) minmax(112px,1fr) minmax(112px,1fr) 58px 58px minmax(120px,1.1fr) minmax(170px,1.5fr);justify-content:stretch;gap:0 12px;align-items:start}
+.line .who{grid-area:1/1}.line .cell{grid-row:1}.cell:nth-child(2){grid-column:2}.cell:nth-child(3){grid-column:3}.cell:nth-child(4){grid-column:4}.cell:nth-child(5){grid-column:5}.cell:nth-child(6){grid-column:6}.line .page{grid-area:1/7}
+.who small{display:block;margin:0}
+.cell,.page{font-size:14px;color:var(--ink);white-space:normal}.cell .k{display:none}.cell .v{display:inline}.page .m{display:inline-block}.page .fa{display:none}
+.cell small,.page small{display:block;font-size:13px;color:var(--mut);padding-left:16px}
+.head{display:grid;position:sticky;top:47px;z-index:2;background:#fff;padding:8px 0;border-bottom:1px solid var(--ln);font-size:13px;font-weight:600;color:var(--mut)}
+#list details{contain-intrinsic-size:auto 60px}
+}
+@media(min-width:760px){.tiles.load{grid-template-columns:repeat(4,1fr)!important}}
+@media(min-width:1000px){.tiles:not(.few){grid-template-columns:repeat(6,1fr)}}
+@media(max-width:759px){.cell small{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>PowDay stats</h1><a href="../" class="btn">Open PowDay</a><button type="button" id="lock" class="btn" hidden>Lock</button></header>
+<form id="gate" hidden>
+<label for="password">Password</label>
+<input type="text" name="username" value="powday-stats" autocomplete="username" hidden>
+<input id="password" name="password" type="password" autocomplete="current-password" required>
+<label class="check"><input type="checkbox" id="stay"> Keep it open on this device</label>
+<button type="submit">Show stats</button>
+</form>
+<p id="say" role="status">Loading…</p>
+<noscript><p>This page needs JavaScript to unlock its data.</p></noscript>
+<div id="open" hidden>
+<p id="asof"></p>
+<nav role="tablist" aria-label="Sections">
+<button type="button" role="tab" id="tab-system" aria-controls="system">System</button>
+<button type="button" role="tab" id="tab-changes" aria-controls="changes">Changes</button>
+<button type="button" role="tab" id="tab-coverage" aria-controls="coverage">Coverage</button>
+<button type="button" role="tab" id="tab-resorts" aria-controls="resorts">Resorts</button>
+</nav>
+<section id="system" role="tabpanel" aria-labelledby="tab-system"></section>
+<section id="changes" role="tabpanel" aria-labelledby="tab-changes" hidden></section>
+<section id="coverage" role="tabpanel" aria-labelledby="tab-coverage" hidden></section>
+<section id="resorts" role="tabpanel" aria-labelledby="tab-resorts" hidden>
+<div class="tools">
+<input id="find" type="search" placeholder="Find a resort or state" aria-label="Find a resort or state" autocomplete="off" spellcheck="false">
+<label>Show <select id="only"></select></label>
+<label>Sort <select id="sort"></select></label>
+</div>
+<p id="picked" hidden><span></span> <button type="button" class="link">Clear</button></p>
+<p id="count" role="status"></p>
+<p class="key"><i class="m full"></i> from the best source <i class="m part"></i> partly there, or from a stand-in <i class="m none"></i> missing</p>
+<div class="line head" aria-hidden="true"><span>Resort</span><span>Snow today</span><span>Forecast</span><span>Wind</span><span>Fog</span><span>% open</span><span>Resort website</span></div>
+<div id="list"></div>
+</section>
+</div>
+</main>
+<script>'use strict';const m = {};
+m.crypto = (() => {
+
+const S = () => globalThis.crypto.subtle, CURVE = { name: 'ECDH', namedCurve: 'P-256' };
+const utf = t => new TextEncoder().encode(t), MAGIC = utf('PDS1');
+const ROUNDS = 1_000_000, SHORTEST = 14;
+const b64 = u => { let s = ''; for (const x of new Uint8Array(u)) s += String.fromCharCode(x); return btoa(s); };
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const random = n => globalThis.crypto.getRandomValues(new Uint8Array(n));
+async function fromPassword(password, salt, rounds) {
+  const base = await S().importKey('raw', utf(password.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+  return S().deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: rounds }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function fileKey(mine, theirs, once, name) {
+  const base = await S().importKey('raw', await S().deriveBits({ name: 'ECDH', public: theirs }, mine, 256), 'HKDF', false, ['deriveKey']);
+  return S().deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: once, info: utf('powday-stats/' + name) }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+const through = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+/** key.json for a new password. The password itself goes nowhere. */
+async function makeKey(password, rounds = ROUNDS) {
+  if ([...password].length < SHORTEST) throw new Error(`The password needs at least ${SHORTEST} characters.`);
+  const pair = await S().generateKey(CURVE, true, ['deriveBits']), salt = random(16), iv = random(12);
+  const locked = await S().encrypt({ name: 'AES-GCM', iv }, await fromPassword(password, salt, rounds), await S().exportKey('pkcs8', pair.privateKey));
+  return { v: 1, rounds, salt: b64(salt), iv: b64(iv), locked: b64(locked), pub: b64(await S().exportKey('raw', pair.publicKey)), made: new Date().toISOString() };
+}
+/** The private half, or null when the password is wrong. It can't be copied out of the browser that opened it. */
+async function openKey(key, password) {
+  try {
+    const raw = await S().decrypt({ name: 'AES-GCM', iv: unb64(key.iv) }, await fromPassword(password, unb64(key.salt), key.rounds), unb64(key.locked));
+    return await S().importKey('pkcs8', raw, CURVE, false, ['deriveBits']);
+  } catch (e) { if (e.name === 'OperationError') return null; throw e; }
+}
+async function lock(key, name, data) {
+  const pub = await S().importKey('raw', unb64(key.pub), CURVE, false, []), pair = await S().generateKey(CURVE, true, ['deriveBits']);
+  const once = new Uint8Array(await S().exportKey('raw', pair.publicKey)), iv = random(12);
+  const body = await S().encrypt({ name: 'AES-GCM', iv }, await fileKey(pair.privateKey, pub, once, name), await through(utf(JSON.stringify(data)), new CompressionStream('gzip')));
+  const out = new Uint8Array(81 + body.byteLength);
+  out.set(MAGIC); out.set(once, 4); out.set(iv, 69); out.set(new Uint8Array(body), 81);
+  return out;
+}
+async function unlock(priv, name, file) {
+  if (file.length < 97 || MAGIC.some((x, i) => file[i] !== x)) throw new Error(`${name} is not a locked stats file`);
+  const once = file.slice(4, 69), theirs = await S().importKey('raw', once, CURVE, false, []);
+  const body = await S().decrypt({ name: 'AES-GCM', iv: file.slice(69, 81) }, await fileKey(priv, theirs, once, name), file.slice(81));
+  return JSON.parse(new TextDecoder().decode(await through(new Uint8Array(body), new DecompressionStream('gzip'))));
+}
+return { ROUNDS, b64, unb64, makeKey, openKey, lock, unlock };
+})();
+m.page = (() => {
+const { openKey, unlock } = m.crypto;
+
+let frozen = null;                                   // a preview stays at the time it was made
+const $ = s => document.querySelector(s), NOW = () => frozen ?? Date.now() / 6e4, LATE = 4 * 60, WAITS = 65;     // minutes: the longest planned gap between runs is a little over 3 hours, and one waits up to an hour for the run before it
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const web = u => /^https?:\/\//i.test(u ?? '') ? esc(u) : null;
+const REPO = { data: 'PowDay-preview', code: 'PowDay' }, commit = (repo, sha) => `https://github.com/mattbp/${REPO[repo]}/commit/${esc(sha)}`;
+const say = (m, o) => new Date(m * 6e4).toLocaleString(undefined, o);
+const clock = m => say(m, { hour: 'numeric', minute: '2-digit' });
+const day = m => say(m, { weekday: 'short', month: 'short', day: 'numeric' });
+const when = m => m == null ? 'not recorded' : `${day(m)}, ${clock(m)}`;
+function age(m, now = NOW()) {
+  if (m == null) return 'not recorded';
+  const n = Math.max(0, Math.round(now - m));
+  return n < 1 ? 'just now' : n < 60 ? `${n} min ago` : n < 48 * 60 ? `${Math.round(n / 60)} h ago` : `${Math.round(n / 1440)} days ago`;
+}
+const inches = x => x > 0 && x < .5 ? '&lt;1"' : `${Math.round(x)}"`;
+const size = b => b < 1024 ? `${b} B` : b < 1048576 ? `${Math.round(b / 1024)} KB` : `${n(Math.round(b / 1048576))} MB`;
+const length = s => s == null ? 'not recorded' : s < 90 ? `${Math.round(s)} s` : s >= 3570 ? span(s / 60) : `${Math.floor(Math.round(s) / 60)} min${Math.round(s) % 60 ? ` ${Math.round(s) % 60} s` : ''}`;
+const SOURCE = { resort: 'the resort website', station: 'the avalanche center station', onthesnow: 'OnTheSnow', travelwisconsin: 'Wisconsin\'s state snow report', nws: 'the NOAA Weather Service API', nbm: 'the NOAA blend by Open-Meteo', gfs: 'the NOAA global model by Open-Meteo', 'eccc-hrdps': 'Environment Canada\'s fine model by Open-Meteo', 'eccc-rdps': 'Environment Canada\'s regional model by Open-Meteo', 'eccc-gdps': 'Environment Canada\'s global model by Open-Meteo' };
+const source = s => (s ?? '').split('+').map(x => SOURCE[x] ?? x).join(' and ');
+const n = x => x == null ? 'not recorded' : x.toLocaleString();
+const many = (k, one, more = one + 's') => `${n(k)} ${k === 1 ? one : more}`;
+const own = r => r.snowSrc === 'resort' || r.snowSrc === 'station';
+function marks(r) {
+  const of = (k, all) => k === all ? 'full' : k ? 'part' : 'none';
+  return { snow: r.snow == null ? 'none' : own(r) ? 'full' : 'part', days: of(r.days, 7), wind: of(r.wind, 8), fog: of(r.fog, 8),
+    open: r.shut ? 'full' : r.open == null ? 'none' : r.openSrc === 'resort' ? 'full' : 'part' };
+}
+/** Does today's row hold anything from the resort's own page? Then the page was read, even if when it was isn't on record. */
+const usesOwn = r => r.snowSrc === 'resort' || r.openSrc === 'resort' || r.reported != null;
+/** Resorts whose website isn't used, by what a look at it gave (collector/review.py): [name, colour]. */
+const LOOK = { look: ['Needs a look', 's1'], unchecked: ['Not checked yet', 's0'], waiting: ['Waiting for opening day', 's2'], judged: ['Has something we can\'t use', 's3'], none: ['Checked, none there', 's4'], closed: ['Can\'t be read', 's5'] };
+/** What happened with the resort's own page: [mark, words, small words]. */
+function visit(r, now = NOW()) {
+  const last = r.read != null ? `last read ${age(r.read, now)}` : r.reported != null ? `its last report is from ${age(r.reported, now)}` : usesOwn(r) ? 'read before' : 'never read';
+  if (!r.on) return ['none', r.look ? LOOK[r.look[0]]?.[0] ?? 'Not set up yet' : 'Not set up yet', r.look?.[1] ? `looked at ${dated(noon(r.look[1]))}` : ''];
+  if (r.until != null && r.until > now) return ['none', r.refused ? 'Refused our browser' : 'Resting after failures', `next try ${age2(r.until, now)}, ${last}`];
+  if (r.failed) return ['none', r.refused || /^blocked/.test(r.failed) ? 'Refused our browser' : 'Last try failed', last];
+  if (r.read == null) return r.reported != null ? [now - r.reported < 24 * 60 ? 'full' : 'part', `Its report is from ${age(r.reported, now)}`, ''] : usesOwn(r) ? ['full', 'Read in the last day', ''] : ['none', 'No figures from its website yet', ''];
+  return [now - r.read < 24 * 60 ? 'full' : 'part', `Read ${age(r.read, now)}`, r.secs == null ? '' : `took ${length(r.secs)}`];
+}
+const age2 = (m, now) => { const k = Math.round(m - now); return k < 60 ? `in ${Math.max(1, k)} min` : `in ${Math.round(k / 60)} h`; };
+const forecastTime = r => r.daySrc.includes('nws') ? r.issued : r.asked;
+const COST = { full: 0, part: 1, none: 3 };
+const lacking = r => Object.values(marks(r)).reduce((s, m) => s + COST[m], 0) + (visit(r)[0] === 'none' ? 1 : 0);
+const plain = t => t.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d+\b/g, 'an earlier day').replace("; the weather service's estimate is shown", '').replace(/^no reader for this resort's site yet/i, 'this resort\'s website isn\'t set up yet');
+/** Reasons for gaps, most common first: [reason, what is missing, set of resort numbers]. */
+function reasons(d) {
+  const by = new Map();
+  d.resorts.forEach((r, i) => r.why.forEach(([what, k]) => {
+    const text = plain(d.reasons[k]), g = by.get(text) ?? by.set(text, [text, new Set(), new Set()]).get(text);
+    g[1].add(what.split(':')[0].replace('reported snow', 'snow')); g[2].add(i);
+  }));
+  return [...by.values()].map(g => [g[0], [...g[1]], g[2]]).sort((a, b) => b[2].size - a[2].size);
+}
+const JOB = { morning: 'Morning reports', pages: 'Resort websites', forecasts: 'NOAA and Open-Meteo', groomed: 'OnTheSnow website', drive: 'Drive times', finding: 'Looking for resorts\' snow pages', passes: 'Pass Scan' };
+const STEP = { starting: ['Starting'], forecasts: ['Asking NOAA and Open-Meteo for forecasts', 'requests'], pages: ['Visiting resort websites', 'resorts'], grooming: ['Visiting OnTheSnow for groomed runs', 'pages'], build: ['Building the table'], publish: ['Publishing'],
+  roads: ['Reading OpenStreetMap roads', 'map files'], join: ['Joining the roads'], search: ['Working out drives', 'resorts'], write: ['Writing and checking the files'] };
+const PLAN = { morning: ['forecasts', 'pages', 'build', 'publish'], pages: ['forecasts', 'pages', 'build', 'publish'], forecasts: ['forecasts', 'build', 'publish'], groomed: ['forecasts', 'grooming', 'build', 'publish'], drive: ['roads', 'join', 'search', 'write'] };
+const span = m => m < 1 ? 'under a minute' : m < 60 ? `${Math.round(m)} min` : `${Math.floor(Math.round(m) / 60)} h${Math.round(m) % 60 ? ` ${Math.round(m) % 60} min` : ''}`;
+const fresh = m => m < .3 ? 'just now' : m < 1.5 ? `${Math.round(m * 60)} s ago` : `${Math.round(m)} min ago`;
+/** An update comes every minute during a run, otherwise every 10. Some lateness is normal, because the file host can hold one back for 5 minutes. */
+const silent = (L, now = NOW()) => now - L.made > L.every + 8;
+function job(r, now, dead) {
+  const [words, unit] = STEP[r.step] ?? ['Working'], plan = PLAN[r.kind] ?? [], at = plan.indexOf(r.step), share = r.total ? r.done / r.total : null, left = r.eta == null ? null : r.eta - now, still = r.changed == null ? 0 : now - r.changed;
+  const head = dead ? 'Was running' : r.waiting ? 'Waiting' : left == null ? 'Running' : left < -1 ? 'Longer than usual' : left < 1 ? 'Almost done' : `About ${span(left)} left`;
+  return `<div class="job"><p class="top"><b>${JOB[r.kind] ?? 'Other work'}</b><b class="num">${head}</b></p>
+${share == null ? '' : `<div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="${r.total}" aria-valuenow="${r.done}" aria-label="${esc(words)}"><i style="width:${(100 * share).toFixed(1)}%"></i></div>`}
+<p>${esc(words)}${r.total ? `: <b class="num">${n(r.done)} of ${n(r.total)}</b> ${unit ?? ''}` : ''}${at < 0 ? '' : ` <span class="mut">(step ${at + 1} of ${plan.length})</span>`}${r.failed ? `, ${n(r.failed)} without an answer` : ''}${r.last ? `<span class="mut">. Last done: ${esc(r.last)}</span>` : ''}</p>
+${r.waiting && !dead ? `<p>It is holding off for ${esc(r.waiting)}, and goes on by itself.</p>` : ''}${!dead && still > (r.kind === 'drive' ? 15 : 4) ? `<p class="warn">No progress for ${span(still)}.</p>` : ''}
+<p class="sub">Started ${clock(r.started)}, ${dead ? '' : `${span(now - r.started)} ago`}${left != null && left >= 1 && !dead ? `. Should finish around ${clock(r.eta)}` : ''}${r.usual ? `. Runs like this take about ${span(r.usual / 60)}` : ''}${r.mb ? `. Uses ${n(r.mb)} MB of memory${r.cpu == null ? '' : ` and ${r.cpu}% of the processor`}` : ''}.</p></div>`.replace(', .', '.').replace(', . ', '. ');
+}
+function spark(label, big, note, points) {
+  const w = 240, h = 44, x = i => points.length < 2 ? 0 : (i * w / (points.length - 1)).toFixed(1), y = v => (h - 1 - v / 100 * (h - 2)).toFixed(1), line = points.map((v, i) => `${x(i)},${y(v)}`).join(' ');
+  return `<div><span class="mut">${label}</span><b class="num">${big}</b><span class="sub">${note}</span>${points.length > 2 ? `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${esc(label)} in the last ${points.length} minutes, from ${Math.min(...points)}% to ${Math.max(...points)}%"><polygon fill="#d5e2ea" points="0,${h} ${line} ${w},${h}"/><polyline fill="none" stroke="#14557f" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${line}"/></svg><span class="sub">${Math.min(...points)}% to ${Math.max(...points)}% in the last ${points.length > 58 ? 'hour' : `${points.length} min`}</span>` : ''}</div>`;
+}
+/** Trouble with the server itself. Only the Linux server says this (server/powday.py): every 5 minutes, so old news is trouble too. */
+function serverPart(h, now, dead) {
+  if (!h) return '';
+  const wrong = [...h.problems, ...(!dead && now - h.at / 60 > 30 ? [`The server hasn't checked itself since ${when(h.at / 60)}.`] : [])];
+  return wrong.length ? `<div class="warn"><p>${many(wrong.length, 'thing')} on the server ${wrong.length === 1 ? 'needs' : 'need'} a look:</p><ul>${wrong.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+}
+function nowPart(L, d, now = NOW()) {
+  const next = (L?.planned ?? d.planned ?? []).find(x => x[0] > now), coming = next ? `Next: ${low(next[1])} at ${clock(next[0])}, ${age2(next[0], now)}.` : '';
+  if (L === undefined) return '<h2>Running now</h2><p class="mut">Asking the server…</p>';
+  if (!L) return `<h2>Running now</h2><p>The server's live updates can't be reached right now. ${coming}</p>`;
+  const dead = silent(L, now), s = L.server, sent = d.runs.find(r => r.live != null);
+  const ended = [L.ended[0], sent && { kind: sent.kind, started: sent.at, ended: sent.live, ok: true }].filter(Boolean).sort((a, b) => b.ended - a.ended)[0];
+  return `<h2>Running now <span class="sub">${dead ? '' : `updated ${fresh(now - L.made)}`}</span></h2>
+${dead ? `<p class="warn">Updates stopped at ${when(L.made)}, ${age(L.made, now)}. The server may be off or offline.${L.runs.length ? ' This is what it last said.' : ''}</p>` : ''}
+${serverPart(L.health, now, dead)}${L.runs.map(r => job(r, now, dead)).join('') || (dead ? '' : `<p>Nothing is running. ${coming}</p>`)}
+${ended ? `<p class="sub">Last to finish: ${ended.kind === 'drive' ? 'drive times' : low(ended.kind)}, ${when(ended.ended)}, after ${span(ended.ended - ended.started)}. ${ended.ok ? 'It went well.' : esc(ended.result === 'not sent' ? 'It was a run by hand, not published.' : ended.result.replace(/^don't publish\.? */i, 'It wasn\'t published: ').replace(/\.?$/, '.'))}</p>` : ''}
+${dead ? '' : `<div class="tiles load">
+${spark('Server processor', `${s.cpu}%`, 'everything on it', s.hour.map(x => x[1]))}${spark('Server memory', `${s.mem}%`, `${Math.round(s.freeMB / 1024)} GB free`, s.hour.map(x => x[2]))}
+${tile('Free disk', `${n(Math.round(s.diskGB))} GB`, '', 'on the server')}${s.downMB == null || !L.runs.length ? '' : tile('Downloading', `${s.downMB > 0 && s.downMB < 1 ? '&lt;1' : Math.round(s.downMB)} MB/s`, '', 'on average since the last update')}</div>`}`;
+}
+const tile = (label, big, of, note) => `<div><span class="mut">${label}</span><b class="num">${big}${of ? ` <small>${of}</small>` : ''}</b><span class="sub">${note}</span></div>`;
+function split(title, about, all, parts, show = n) {
+  parts = parts.filter(p => p[1]);
+  return `<div class="split"><h3>${title}</h3>${about ? `<p class="sub">${about}</p>` : ''}<div class="bar" role="img" aria-label="${esc(parts.map(p => `${p[0]} ${show(p[1])}`).join(', '))}">${parts.map(p => `<i class="${p[2]}" style="flex:${p[1]}" title="${esc(p[0])}: ${show(p[1])}"></i>`).join('')}</div>
+<p class="legend">${parts.map(p => `<span><i class="${p[2]}"></i>${p[0]} <b class="num">${show(p[1])}</b> <span class="mut">${100 * p[1] / all < .5 ? '&lt;1' : Math.round(100 * p[1] / all)}%</span></span>`).join('')}</p></div>`;
+}
+const facts = list => `<dl class="facts">${list.filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd class="num">${v}</dd>`).join('')}</dl>`;
+const KIND = { morning: 'Morning reports', pages: 'Resort websites', forecasts: 'NOAA and Open-Meteo', groomed: 'OnTheSnow website' }, low = k => k === 'pages' ? 'resort websites' : k === 'morning' ? 'morning reports' : KIND[k] ?? 'other work';
+/** Did it go out? A run made by hand and never sent has no result and no time it went live. */
+const outcome = (r, d) => (r.at === d.at && !d.note) || r.live != null || r.result?.startsWith('published') ? 'Went live' : r.result ? 'Not published' : 'Not sent';
+const DAY = 1440;
+/** Which runs count for what, in one place: the lines that need a look, the tiles and the sources all go by it, and so does look.py.
+ *  Most runs are short rounds ("morning"), which open only resort pages and reuse the last forecasts.
+ *  asked: the newest run that asked for forecasts. opened: the newest that opened resort pages, a round included. full: the newest full visit
+ *  to them. peak: the run of the last 24 hours with the server's memory at its fullest. disk: the newest that says how much disk is free. */
+function deciding(d, now = NOW()) {
+  const find = f => d.runs.find(f), day = d.runs.filter(r => r.at > now - DAY && r.machinePeakMemoryPct != null);
+  return { asked: find(r => r.api?.weatherAsked != null), opened: find(r => (r.kind === 'pages' || r.kind === 'morning') && r.tried), full: find(r => r.kind === 'pages'),
+    peak: day.reduce((a, r) => !a || r.machinePeakMemoryPct > a.machinePeakMemoryPct ? r : a, null), disk: find(r => r.diskFreeGB != null) };
+}
+const STANDS_IN = { forecasts: ['forecasts', 'groomed', 'pages'] };              // these ask for forecasts too. A round never stands in for a planned run
+/** Planned starts in the last day, each with the run that covered it, if any. Plans older than our first record don't count, and neither
+ *  does one without a run that may still be waiting for its turn. */
+function planCheck(d, now = NOW()) {
+  const first = Math.min(...d.runs.map(r => r.at));
+  return (d.planned ?? []).filter(([at]) => at > now - DAY && at >= first && at < d.made - 5).map(([at, kind]) => [at, kind, d.runs.find(r => (STANDS_IN[kind] ?? [kind]).includes(r.kind) && r.at + Math.ceil((r.seconds ?? 0) / 60) + 1 >= at && r.at <= at + WAITS) ?? null])
+    .filter(([at, , r]) => r || at < d.made - WAITS);
+}
+/** What needs a look, most serious first. Empty means all is well. */
+function concerns(d, now = NOW()) {
+  const out = [], missed = planCheck(d, now).filter(x => !x[2]), { asked, full: pages, peak, disk } = deciding(d, now), calls = apiCalls(d, now);
+  if (d.note) out.push(`The newest run was not published, so visitors still see the data from ${when(d.at)}. ${esc(d.note.replace(/^NOT published: /, 'Why: '))}`);
+  if (now - d.at > LATE) out.push(`The live data is ${age(d.at, now).replace(' ago', '')} old. A new one is planned at least every 4 hours.`);
+  else if (asked && now - asked.at > LATE) out.push(`The forecasts are ${age(asked.at, now).replace(' ago', '')} old. We last asked for them ${when(asked.at)}, and it is planned at least every 4 hours.`);
+  if (missed.length) out.push(`${many(missed.length, 'planned run')} didn't happen in the last 24 hours: ${missed.map(x => `${low(x[1])} at ${clock(x[0])}`).join(', ')}.`);
+  const bad = pages && pages.tried ? pages.tried - (pages.read ?? pages.tried) : 0;
+  if (bad > .25 * (pages?.tried ?? 0) && (pages.due == null || pages.tried >= 40)) out.push(`The last visit to resort websites couldn't read ${n(bad)} of ${n(pages.tried)}.`);
+  const api = asked?.api ?? {}, then = asked && `when we last asked, ${when(asked.at)}`;
+  const broke = d.blocked.filter(b => b[4] != null);
+  if (broke.length) out.push(`${many(broke.length, 'site')} that used to work now ${broke.length === 1 ? 'refuses' : 'refuse'} our browser: ${esc(broke.slice(0, 5).map(b => b[0]).join(', '))}.`);
+  if (api.weatherAsked > api.weatherGot) out.push(`The NOAA Weather Service API gave no forecast for ${many(api.weatherAsked - api.weatherGot, 'resort')} ${then}.`);
+  if (api.modelsAsked > api.modelsGot) out.push(`Open-Meteo gave no forecast for ${many(api.modelsAsked - api.modelsGot, 'resort')} ${then}.`);
+  if (calls != null && calls > 8000) out.push(`We used ${n(calls)} of the 10,000 requests that Open-Meteo allows a day.`);
+  for (const [id, lost] of givenUp(d)) out.push(`${nameOf(d, id)} changed its website, and ${n(triesOf(d, id, lost).filter(t => t[2] === 'failed').length)} tries to fix our reading of it failed.`);
+  const scan = d.passScan;
+  if (scan?.broken) out.push(`The Pass Scan's result can't be read: ${esc(scan.broken)}.`);
+  else for (const p of scan?.passes ?? []) if (keptWorry(p, now)) out.push(`${esc(p[1])} kept its list${p[3] ? ` from ${day(noon(p[3]))}` : ''} in the last Pass Scan: ${esc(p[4])}.`);
+  for (const b of scan?.blackouts ?? []) if (blackoutWorry(b, now)) out.push(blackoutLine(b));
+  if (scan?.next && now > (scan.next.length > 10 ? Date.parse(scan.next) / 6e4 + 120 : noon(scan.next) + DAY)) out.push(`The Pass Scan planned for ${day(noon(scan.next.slice(0, 10)))} hasn't run.`);
+  const late = cloudBehind(d), stuck = d.cloudflare?.trouble.find(t => !t[3]);
+  if (late != null) out.push(`Cloudflare has been behind since ${when(late)}. ${stuck ? `${because(stuck[4])}, ${many(stuck[2], 'failed try', 'failed tries')} so far.` : 'No copy was tried since.'}`);
+  if (peak?.machinePeakMemoryPct > 90) out.push(`Server memory reached ${peak.machinePeakMemoryPct}% in the run of ${when(peak.at)}.`);
+  if (disk?.diskFreeGB < 10) out.push(`Only ${n(Math.round(disk.diskFreeGB))} GB of disk is free on the VPS.`);
+  return out;
+}
+function apiCalls(d, now) {
+  const known = d.runs.filter(r => r.at > now - DAY && r.api?.openMeteoCalls != null);
+  return known.length ? known.reduce((s, r) => s + r.api.openMeteoCalls, 0) : null;
+}
+/** One line for each reason, most sites first, that opens to its sites. Those with no reason yet come last. */
+function reasonGroups(d, now) {
+  const G = new Map();
+  for (const b of d.blocked) G.set(b[5] ?? '', [...G.get(b[5] ?? '') ?? [], b]);
+  return `${[...G].sort((a, b) => !a[0] - !b[0] || b[1].length - a[1].length).map(([why, list]) => `<details class="sites whys"${G.size === 1 && list.length < 9 ? ' open' : ''}><summary>${why ? esc(why) : 'Reason not known until the next try'} <span class="mut">${many(list.length, 'site')}</span></summary><ul>${list.sort((a, b) => (b[4] ?? 0) - (a[4] ?? 0) || (a[0] < b[0] ? -1 : 1)).map(b => refusedSite(d, b, now)).join('')}</ul></details>`).join('')}`;
+}
+const refusedSite = (d, [host, since, next, ids, worked, , last, seen], now) => `<li><b>${esc(host)}</b>${ids.length ? ` <span class="mut">${ids.map(i => nameOf(d, i)).join(', ')}</span>` : ''}${worked == null ? '' : `<span class="warn">Worked until ${when(worked)}</span>`}
+<span class="sub">Since ${say(since, { month: 'short', day: 'numeric' })}. ${last == null ? '' : `Last try ${age(last, now)}. `}${next > now ? `Next ${age2(next, now)}` : ids.length ? 'Next with the coming visit' : 'No resort needs it now'}.${seen != null && last - seen > 60 ? ` Reason seen ${age(seen, now)}.` : ''}</span></li>`;
+/** How many sites refuse us, whether that is growing, and whether any of them used to work. */
+function refusals(d, now = NOW()) {
+  const B = d.blocked, broke = B.filter(b => b[4] != null), steps = [];
+  for (const r of d.runs.filter(r => r.refusing != null).reverse()) if (!steps.length || steps.at(-1).refusing !== r.refusing) steps.push(r);
+  const shown = steps.slice(-6), top = Math.max(1, ...shown.map(r => r.refusing)), before = d.runs.filter(r => r.refusing != null && r.at > now - DAY).at(-1), grew = before ? B.length - before.refusing : null;
+  return `<h2>Sites that refused our browser <span class="mut">${n(B.length)}</span></h2>
+<p>${[grew == null ? '' : grew > 0 ? `Up ${n(grew)} in the last 24 hours.` : grew < 0 ? `Down ${n(-grew)} in the last 24 hours.` : 'No change in the last 24 hours.', !B.length ? '' : broke.length ? `<b class="warn">${n(broke.length)} of them used to work.</b>` : 'None of them ever worked, so no resort has been lost.'].filter(Boolean).join(' ')}</p>
+${shown.length > 1 ? `<table class="steps"><thead><tr><th>When it changed</th><th>Sites refusing</th></tr></thead><tbody>${shown.map(r => `<tr><td>${when(r.at)}</td><td><span class="len"><i style="width:${Math.round(110 * r.refusing / top)}px"></i>${n(r.refusing)}</span></td></tr>`).join('')}</tbody></table>` : ''}
+${reasonGroups(d, now)}`;
+}
+const noon = date => Date.parse(date + 'T12:00') / 6e4, dated = m => say(m, { month: 'long', day: 'numeric', year: 'numeric' });
+/** Resorts whose own page still opens but has lost figures it used to give, and what was done about it. */
+const FIGURE = { snow: 'snowfall', forecast: 'the resort\'s own forecast', lifts: 'lifts open', trails: 'runs open', acres: 'acres open', groomed: 'groomed runs', depth: 'snow depth' };
+const and = list => list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list.join('');
+const nameOf = (d, id) => esc(d.resorts.find(r => r.id === id)?.name ?? id);
+const triesOf = (d, id, lost) => { const since = Object.values(lost).map(x => x[1]).sort()[0]; return (d.tries ?? []).filter(t => t[0] === id && t[1] >= since); };
+const givenUp = d => (d.changed ?? []).filter(([id, lost]) => triesOf(d, id, lost).filter(t => t[2] === 'failed').length > 1);
+function changedSites(d) {
+  const now = d.changed ?? [], cost = T => { const c = T.reduce((s, t) => s + (t[3] ?? 0), 0); return c ? `, using ${n(c)}% of a week's Claude limit` : ''; };
+  const rows = now.map(([id, lost]) => {
+    const T = triesOf(d, id, lost), last = T.at(-1), failed = T.filter(t => t[2] === 'failed').length, days = [...new Set(Object.values(lost).map(x => x[1]))].sort();
+    const gone = days.map(x => `${and(Object.keys(lost).filter(k => lost[k][1] === x).map(k => FIGURE[k] ?? esc(k)))} since ${day(noon(x))}`).join('; ');
+    return [id, gone, !last ? 'Not tried yet' : !last[2] ? `Being tried since ${day(noon(last[1]))}` : last[2] === 'fixed' ? `Fixed ${day(noon(last[1]))}${cost(T)}. Waiting for the next visit` : failed > 1 ? `<b class="warn">${n(failed)} tries failed</b>${cost(T)}` : `One try failed${cost(T)}`];
+  });
+  for (const t of (d.tries ?? []).filter(t => t[2] === 'fixed' && !now.some(x => x[0] === t[0])).slice(-10).reverse()) rows.push([t[0], 'nothing now', `Fixed ${day(noon(t[1]))}${cost([t])}`]);
+  return `<h2>Resort websites that changed <span class="mut">${n(now.length)}</span></h2><p class="sub">The page still opens, but a figure it used to give has been missing for two days in a row.</p>
+${rows.length ? `<div class="scroll"><table class="changed"><thead><tr><th>Resort</th><th>What's missing</th><th>Fix</th></tr></thead><tbody>${rows.map(([id, gone, fix]) => `<tr><td>${nameOf(d, id)}</td><td>${gone[0].toUpperCase() + gone.slice(1)}</td><td>${fix}</td></tr>`).join('')}</tbody></table></div>` : '<p>None so far.</p>'}`;
+}
+/** Lift counts that fell far below the trails and the count before, in the last day: a real stop, or a page read too early (#227). */
+function droppedLifts(d) {
+  const rows = d.dropped ?? [], of = v => v ? `${n(v[0])} of ${n(v[1])}` : 'not known';
+  return `<h2>Lift counts that dropped <span class="mut">${n(rows.length)}</span></h2><p class="sub">In the last 24 hours: the lifts fell by more than half while the trails stayed open. Such a count is shown only when a second look, about 15 minutes later, agrees.</p>
+${rows.length ? `<div class="scroll"><table class="changed"><thead><tr><th>Resort</th><th>Lifts</th><th>Trails</th><th>Second look</th></tr></thead><tbody>${rows.map(([id, at, was, lifts, trails, same]) => `<tr><td>${nameOf(d, id)}</td><td>${of(lifts)}, before ${of(was)}<span class="sub">${when(at)}</span></td><td>${of(trails)}</td><td>${same ? 'Said the same' : 'Not the same, or not yet'}</td></tr>`).join('')}</tbody></table></div>` : '<p>None.</p>'}`;
+}
+/** A pass that kept its last good list needs a look when its new one lost many resorts, or when it couldn't be read for days.
+ *  A list for next season is expected each spring: the entry says so, and that is enough. */
+const waits = p => p[5] === 'season' || (!p[5] && /season/i.test(p[4]));
+const keptWorry = (p, now = NOW()) => !!p[4] && !waits(p) && (p[5] === 'lost' || p[3] == null || now - noon(p[3]) > 3 * DAY);
+/** Blackout dates: [pass, day its page was last read, what is off, kind, [[what, resorts, the page's dates, PowDay's]]]. The scan changes
+ *  nothing here, so dates that differ stay on this page until someone has changed ours. A page counts as unread after 3 days. */
+const blackoutWorry = (b, now = NOW()) => !!b[2] && (b[3] === 'changed' || b[3] === 'unread' && (b[1] == null || now - noon(b[1]) > 3 * DAY));
+const blackoutLine = ([name, read, why, kind]) => kind === 'unread' ? `${esc(name)}'s blackout dates weren't checked${read ? `, last on ${day(noon(read))}` : ''}: ${esc(why)}.` : `${esc(name)}'s blackout dates: ${esc(why)}.`;
+/** The Pass Scan: what each pass holds now, and what the last scans changed. */
+function passScan(p) {
+  if (!p.passes.length) return '';
+  const title = Object.fromEntries(p.passes.map(x => [x[0], x[1]])), changed = (label, list) => list.length ? `<h3>${label}</h3><ul>${Object.entries(list.reduce((o, x) => ((o[x[0]] ??= []).push(x), o), {})).map(([id, xs]) => `<li><b>${esc(title[id] ?? id)}</b> <span class="mut">${esc(xs.map(x => x[1]).join(', '))}</span></li>`).join('')}</ul>` : '';
+  const kept = p.passes.filter(x => x[4]).map(x => `<p class="${waits(x) ? 'mut' : 'warn'}">${esc(x[1])} kept its list${x[3] ? ` from ${day(noon(x[3]))}` : ''}: ${esc(x[4])}.</p>`).join('');
+  const B = p.blackouts ?? [], off = B.filter(b => b[2]).map(b => `<p class="${blackoutWorry(b) ? 'warn' : 'mut'}">${blackoutLine(b)}</p>`).join('') + (B.length && B.every(b => !b[2]) ? '<p>Every pass\'s blackout dates are the ones PowDay uses.</p>' : '');
+  const both = B.flatMap(([name, , , , differ]) => differ.map(([, who, page, ours]) => `<li><b>${esc(name)}</b> <span class="mut">${esc(who.join(', '))}. Its page: ${esc(page)}. PowDay: ${esc(ours)}.</span></li>`)).join('');
+  return `${kept}${off}<details class="sites"><summary>See the ${many(p.passes.length, 'pass', 'passes')}</summary><table class="steps"><thead><tr><th>Pass</th><th class="n">Resorts</th><th class="n">List from</th></tr></thead><tbody>${p.passes.map(([, name, k, read]) => `<tr><td>${esc(name)}</td><td class="n">${n(k)}</td><td class="n">${read ? day(noon(read)) : 'not recorded'}</td></tr>`).join('')}</tbody></table>
+<div class="more">${both ? `<h3>Blackout dates that differ</h3><ul>${both}</ul>` : ''}${p.changed.map(([at, added, removed]) => changed(`Added ${day(at)}`, added) + changed(`Removed ${day(at)}`, removed)).join('')}${changed('On a pass, but not one of our resorts', p.unmatched)}</div></details>`;
+}
+/** Every source, in the order the page always lists them. The three sections about them (where the data comes from, how long each
+ *  takes, how its last run went) are all drawn from this one list, so a source can't be in one and missing from another.
+ *  at, next: its last and next read. got: what the last one gave. times: [when, seconds, a few words], newest first.
+ *  untimed: what to say while there are none. facts: its last run. */
+function sources(d, now = NOW()) {
+  const R = d.resorts, count = f => R.filter(f).length, plan = (...kinds) => (d.planned ?? []).find(x => x[0] > now && (!kinds.length || kinds.includes(x[1])))?.[0], newest = xs => xs.reduce((a, b) => b != null && b > a ? b : a, 0) || null;
+  const all = (had, asked) => asked == null ? null : had === asked ? `all ${n(asked)}` : `${n(had)} of ${n(asked)}`, timed = (f, words) => d.runs.filter(r => f(r) != null).map(r => [r.at, f(r), words?.(r) ?? '']), took = (T, at) => { const t = T.find(x => at == null || x[0] === at); return ['Took', t ? length(t[1]) : 'not recorded']; };
+  const first = (next, what) => `No time recorded yet. The first one comes with ${what}${next == null ? '' : `, at ${clock(next)} (${age2(next, now)})`}.`;
+  const { asked: W, opened, full } = deciding(d, now), P = opened ?? full, on = count(r => r.on), webNext = plan('pages'), web = timed(pagesTook, r => `read ${n(r.read)} of ${many(r.tried, 'resort')}`), long = web.filter(t => kindAt(d, t[0]) === 'pages'), short = web.filter(t => kindAt(d, t[0]) !== 'pages'), wrong = Object.entries(P?.problems ?? {}).sort((x, y) => y[1] - x[1]), unread = P?.tried ? P.tried - (P.read ?? 0) : 0;
+  const some = P?.due != null;                 // it opened only the pages whose hour was up
+  const extra = P?.tried && !some ? Math.max(0, on - P.tried) : 0, fresh = Math.min(extra, count(r => r.on && r.tried == null)), resting = some ? count(r => r.on && r.until > now) : extra - fresh, lately = count(r => r.on && r.read > now - 120);
+  const added = fresh ? `${n(fresh)} more ${fresh === 1 ? 'was' : 'were'} set up after that visit, so the next one is ${fresh === 1 ? 'its' : 'their'} first` : '', left = resting ? `${n(resting)} ${resting === 1 ? 'was' : 'were'} skipped, resting after repeated failures` : '';
+  const soon = d.nextRound != null && (webNext == null || d.nextRound < webNext) ? d.nextRound : null;      // the next round, when it comes before the next full visit
+  const O = d.runs.find(r => r.kind === 'pages' || r.kind === 'groomed'), ots = timed(r => r.took?.onthesnow ?? (r.kind === 'groomed' ? r.steps?.grooming : null), r => r.kind === 'groomed' ? 'state pages and groomed runs' : 'state pages'), otsAt = newest([d.states.at(-1), d.groomedAt]), otsNext = plan('pages', 'groomed');
+  const opens = count(r => !r.shut && r.open != null && r.openSrc === 'onthesnow'), combed = count(r => r.groomed?.[0] === 'onthesnow' && now - r.groomed[1] < 2 * DAY), G = d.runs.find(r => r.groomedPages?.due != null);
+  const noaa = timed(r => r.api?.weatherSeconds, r => `${n(r.api.weatherGot)} of ${n(r.api.weatherAsked)} US resorts answered`);
+  const M = d.runs.find(r => r.api?.openMeteoCalls), models = timed(r => r.api?.openMeteoCalls ? r.api.modelsSeconds : null, r => `${n(r.api.openMeteoCalls)} requests`), A = d.runs.find(r => r.api?.modelsAsked != null), calls = apiCalls(d, now), asked = newest(R.map(r => r.asked)) ?? W?.at;
+  const S = timed(r => r.took?.stations), roads = d.roads ? noon(d.roads) : null, drives = (d.driveTook ?? []).map(([at, secs, files]) => [at, secs, files ? `${n(files)} map files` : '']), withRoads = count(r => r.drive), scan = d.passScan, kept = scan?.passes.filter(p => p[4]).length ?? 0;
+  const moved = !scan || scan.at == null ? null : scan.added.length + scan.removed.length ? `${many(scan.added.length, 'resort')} added, ${n(scan.removed.length)} removed` : 'no resort added or removed';
+  return [
+    { name: 'Resort websites', what: `Chromium opens the snow and lift pages of the ${many(on, 'resort')} set up so far. Each is read from 5 AM on the resort's own clock, then every 15 to 30 minutes until it shows that day's report, or until noon. After that every hour until 9 PM.`, at: P?.at, next: soon ?? webNext, nextText: soon == null || soon > now ? null : now - soon > 30 ? `was due ${when(soon)}` : 'any minute now',
+      got: P?.tried ? [`${n(P.read)} of the ${n(P.tried)} visited ${P.tried === 1 ? 'was' : 'were'} read`, some && `${n(lately)} of ${n(on)} were read in the last 2 hours`, left, added].filter(Boolean).join('. ') : null,
+      times: long, untimed: first(webNext, 'the next visit'), also: short.length ? ['Short rounds, only the resorts whose turn it was', short] : null,
+      facts: P && [d.morning && ['Morning reports in today', `${n(d.morning[0])}, ${n(d.morning[1])} still looked at`], ['Started', when(P.at)], took(web, P.at), full && full !== P && full.tried && ['Last full visit', `${when(full.at)}, read ${n(full.read)} of ${n(full.tried)}`], P.live != null && ['Went live', clock(P.live)], P.tried && ['Set up now', many(on, 'resort')], P.tried && ['Visited', many(P.tried, 'resort')], P.tried && ['Read', n(P.read)], ...(unread ? wrong.length ? wrong.map(([k, v]) => [`Not read: ${esc(k)}`, n(v)]) : [['Not read', n(unread)]] : []),
+        left && ['Skipped, resting after repeated failures', n(resting)], fresh > 0 && ['Set up since', `${n(fresh)}, not visited yet`], P.pagesOpened > 0 && ['Pages opened', n(P.pagesOpened)], P.pageSeconds && ['Time per website', `half under ${length(P.pageSeconds[0])}, 95% under ${length(P.pageSeconds[1])}`], P.mostPagesOpen != null && ['Most pages open at once', n(P.mostPagesOpen)],
+        P.slowed.length > 0 && ['Sites that slowed down', esc(P.slowed.map(x => ({ epic: 'Epic\'s resorts', alterra: 'Alterra\'s resorts' })[x] ?? x).join(', '))]] },
+    { name: 'OnTheSnow website', what: 'Chromium opens it for % open and groomed runs that resort websites don\'t give.', at: otsAt, next: otsNext, got: `% open for ${many(opens, 'resort')}, groomed runs for ${n(combed)}`,
+      times: ots, untimed: first(otsNext, 'the next read'), facts: otsAt != null && [['Read', when(otsAt)], took(ots, O?.at), ['State pages on file', n(d.states.length)], ['% open used', many(opens, 'resort')], ['Groomed runs used', many(combed, 'resort')], G && ['Pages opened for groomed runs', all(G.groomedPages.due - (G.groomedPages.left ?? 0), G.groomedPages.due)]] },
+    { name: 'NOAA Weather Service API', what: 'Forecasts for US resorts. Every planned run asks for them, and there is no daily limit. The short rounds in between use its last answers.', at: W?.at, next: plan(), got: W ? `${n(W.api.weatherGot)} of ${n(W.api.weatherAsked)} US resorts` : null,
+      times: noaa, untimed: first(plan(), 'the next run'), facts: W && [['Asked', when(W.at)], took(noaa, W.at), ['US resorts answered', all(W.api.weatherGot, W.api.weatherAsked)]] },
+    { name: 'Open-Meteo API', what: 'NOAA and Environment Canada models: Canada\'s forecasts, and what the Weather Service leaves out. An answer is kept for up to 4 hours, so not every planned run asks.', at: asked, next: plan(), got: A ? `${n(A.api.modelsGot)} of ${n(A.api.modelsAsked)} resorts` : null,
+      times: models, untimed: first(null, 'the next run that finds the last answer over 4 hours old'), facts: asked != null && [['Asked', when(M?.at ?? asked)], took(models, M?.at), A && ['Resorts answered', all(A.api.modelsGot, A.api.modelsAsked)], M && ['Requests', n(M.api.openMeteoCalls)], calls != null && ['Requests in the last 24 hours', `${n(calls)} of 10,000`]] },
+    { name: 'Northwest Avalanche Center stations', what: 'Two public station pages, for Crystal Mountain\'s report. At most 4 reads a day.', at: d.stations, next: webNext,
+      times: S, untimed: first(webNext, 'the next read'), facts: d.stations != null && [['Read', when(d.stations)], took(S), d.stationReads != null && ['Reads in the last 24 hours', `${n(d.stationReads)} of 4`]] },
+    { name: 'Drive times', what: 'Worked out from OpenStreetMap roads, once a season.', at: roads, dayOnly: true, got: `${n(withRoads)} of ${n(R.length)} resorts have road times`,
+      times: drives, untimed: 'It runs once a season, and the time of the last run isn\'t on record.', facts: roads != null && [['Published', dated(roads)], took(drives), drives[0]?.[2] && ['Read', drives[0][2]], ['Resorts with road times', all(withRoads, R.length)], d.season && ['Good for', `the ${d.season.replace(/^20/, '').replace('-', '/')} season`], ['Next', 'before next season']] },
+    ...(scan ? [{ name: 'Pass Scan', what: 'Reads each pass\'s own resort list once a day, and updates the Pass filter. A resort counts even if the pass gives only a day or two there. It also compares the pass\'s blackout dates with ours.', at: scan.at, never: 'hasn\'t run yet', got: moved, nextText: scan.next ? scan.next.length > 10 ? when(Date.parse(scan.next) / 6e4) : day(noon(scan.next)) : null, more: passScan(scan),
+      times: scan.took?.length ? scan.took.map(([at, secs]) => [at, secs, '']) : scan.at != null && scan.seconds != null ? [[scan.at, scan.seconds, '']] : [], untimed: 'It hasn\'t run yet.',
+      facts: scan.at != null && [['Read', when(scan.at)], ['Took', scan.seconds == null ? 'not recorded' : length(scan.seconds)], ['Passes read', all(scan.passes.length - kept, scan.passes.length)], ['Resorts', moved]] }] : [])];
+}
+const kindAt = (d, at) => d.runs.find(r => r.at === at).kind;
+/** How long the visit to the resorts' own websites took: until the last resort was done. OnTheSnow and the stations are read beside it. */
+const pagesTook = r => (r.kind === 'pages' || r.kind === 'morning') && r.resortsDone != null && r.steps?.forecasts != null ? Math.max(1, r.resortsDone - r.steps.forecasts) : null;
+const sourceList = (L, now) => `<h2>Where the data comes from</h2><ul class="sources">${L.map(x => `<li><b>${x.name}</b><span class="mut">${x.what}</span>
+<span>Last: <b class="num">${x.at == null ? x.never ?? 'not recorded' : x.dayOnly ? dated(x.at) : when(x.at)}</b>${x.at == null || x.dayOnly ? '' : ` <span class="mut">(${age(x.at, now)})</span>`}${x.got ? `. ${x.got[0].toUpperCase() + x.got.slice(1)}` : ''}.${x.nextText ? ` Next: <b class="num">${x.nextText}</b>.` : x.next == null ? '' : ` Next: <b class="num">${clock(x.next)}</b> <span class="mut">(${age2(x.next, now)})</span>.`}</span>${x.more ?? ''}</li>`).join('')}</ul>`;
+/** A graph of columns, oldest first. A tap or hover on one says what it was. list: [{ at, bars: [[share of the height, colour class]], said, off }] */
+function graph(name, note, list, ends = when, tag = 'h3') {
+  const at = list.at(-1);
+  return `<div class="chart"><${tag}>${name}</${tag}><p class="sub">${note}</p><div class="cols">${list.map(x => `<button type="button" data-said="${esc(x.said)}" aria-label="${esc(x.said.replace(/<.*?>/g, ''))}"${x.off ? ' class="off"' : ''}>${x.bars.filter(b => b[0]).map(([share, kind = '']) => `<i class="${kind}" style="height:${Math.max(3, 100 * share)}%"></i>`).join('')}</button>`).join('')}</div>
+<p class="ends" style="max-width:${38 * list.length - 2}px"><span>${ends(list[0].at)}</span>${list.length > 1 ? `<span>${ends(at.at)}</span>` : ''}</p><p class="said" role="status">${at.said}</p></div>`;
+}
+/** One column a run. */
+function columns({ name, times, untimed, also }) {
+  const draw = (name, times, tag) => {
+    const list = times.slice(0, 30).reverse(), top = Math.max(...list.map(t => t[1]));
+    return graph(name, list.length > 1 ? `Longest ${length(top)}` : 'One on record so far', list.map(t => ({ at: t[0], bars: [[t[1] / top]], said: told(t) })), when, tag);
+  }, more = also ? draw(...also, 'h4') : '';                  // never on one scale: a full visit takes many times longer than a round
+  return times.length ? draw(name, times).replace(/<\/div>$/, more + '</div>') : `<div class="chart"><h3>${name}</h3><p class="mut">${untimed}</p>${more}</div>`;
+}
+const told = t => `<b>${when(t[0])}</b> took ${length(t[1])}${t[2] ? `, ${t[2]}` : ''}`;
+const legend = parts => parts.map(([kind, words]) => `<span><i class="${kind}"></i>${words}</span>`).join('');
+/** Why a try failed, in plain words. What the log says stands behind it. */
+const because = why => /^git ls-remote/.test(why) ? 'GitHub didn\'t say whether there was something new' : /^git fetch/.test(why) ? 'GitHub didn\'t give the new version' : /wasn't reached/.test(why) ? 'Cloudflare couldn\'t be reached' : /said 5/.test(why) ? 'Cloudflare had a fault of its own' : /said 40[13]/.test(why) ? 'Cloudflare refused our key' : /said 429/.test(why) ? 'Cloudflare asked us to slow down' : 'It stopped halfway';
+/** Since when Cloudflare misses something that is out: after a failed try, or without any try since the last data. null when it has everything.
+ *  A copy starts within a minute and takes one or two, so 20 minutes is no longer normal. */
+function cloudBehind(d) {
+  const C = d.cloudflare, since = C && (C.waiting ?? (d.published > (C.last?.[0] ?? 0) ? d.published : null));
+  return since != null && C.made - since > 20 ? since : null;
+}
+function cloudPart(d, now = NOW()) {
+  const C = d.cloudflare;
+  if (!C) return '';                                 // none was ever made, or the server doesn't note them yet
+  const [good, bad, usual, longest] = C.day, T = C.tries, D = C.days, went = T.filter(t => t[3] != null), date = s => day(noon(s)), top = (xs, k) => Math.max(1, ...xs.map(x => x[k] ?? 0)), failed = T.filter(t => t[4]).length, since = cloudBehind(d);
+  const Tm = top(went, 3), Tk = top(T, 1), Dn = Math.max(1, ...D.map(x => x[1] + x[2])), Dm = top(D, 4), one = (list, words) => list.length > 1 ? words : 'One on record so far';
+  return `<h2>Publishing to Cloudflare</h2><p class="sub">The server looks for something new every minute, and copies what changed to powday.powday.workers.dev.</p>
+${since == null ? '' : `<p class="warn late">Cloudflare has been behind since ${when(since)}.</p>`}<div class="tiles few">
+${tile('Last copy', C.last ? age(C.last[0], now) : 'None yet', '', C.last ? `${n(C.last[2])} of ${n(C.last[3])} files${C.last[1] == null ? '' : `, ${length(C.last[1])}`}` : 'every try has failed')}
+${tile('Copies that worked', n(good), `of ${n(good + bad)}`, 'in the last 24 hours')}
+${tile('Usual delay', usual == null ? 'Unknown' : length(usual), '', 'from published to live at Cloudflare')}
+${tile('Longest delay', longest == null ? 'Unknown' : length(longest), '', 'in the last 24 hours')}
+</div><div class="two cloud">
+${went.length ? graph('From published to live, each copy', one(went, `Longest ${length(Tm)}`), went.map(t => ({ at: t[0], bars: [[t[3] / Tm]], said: `<b>${when(t[0])}</b> live ${length(t[3])} after it was published` }))) : ''}
+${T.length ? graph('How long each copy took', `${one(T, `Longest ${length(Tk)}`)}${failed ? legend([['bad', `${n(failed)} failed`]]) : ''}`, T.map(t => ({ at: t[0], off: !!t[4], bars: [[(t[1] ?? 0) / Tk || .03, t[4] ? 'bad' : '']], said: `<b>${when(t[0])}</b> ${t[4] ? `failed${t[1] == null ? '' : ` after ${length(t[1])}`}: ${low1(because(t[4]))}` : `took ${length(t[1])}, ${many(t[2], 'file')} sent`}` }))) : ''}
+${graph('Copies each day', `${one(D, `Most ${n(Dn)}`)}${legend([['s1', 'Worked'], ['bad', D.some(x => x[2]) ? 'Failed' : 'Failed, none so far']])}`, D.map(x => ({ at: x[0], bars: [[x[2] / Dn, 'bad'], [x[1] / Dn]], said: `<b>${date(x[0])}</b> ${x[1] + x[2] ? x[2] ? `${n(x[1])} worked, ${n(x[2])} failed` : x[1] > 1 ? `all ${n(x[1])} worked` : 'the only one worked' : 'nothing was copied'}` })), date)}
+${graph('From published to live, each day', `${one(D, `Longest ${length(Dm)}`)}${legend([['s1', 'Usual'], ['s2', 'Longest that day']])}`, D.map(x => ({ at: x[0], bars: x[4] == null ? [] : [[(x[4] - x[3]) / Dm, 's2'], [x[3] / Dm]], said: `<b>${date(x[0])}</b> ${x[4] == null ? 'no delay on record' : `usually ${length(x[3])}, longest ${length(x[4])}`}` })), date)}
+</div><div class="trouble"><h3>When copying failed</h3>${C.trouble.length ? `<ul>${C.trouble.map(([from, to, tries, over, why]) => `<li><b>${when(from)}${to - from < 1 ? '' : ` to ${day(to) === day(from) ? clock(to) : when(to)}`}</b> ${over ? '' : '<span class="warn">Not over yet.</span> '}${many(tries, 'failed try', 'failed tries')}. ${because(why)}. <span class="sub">${esc(why)}</span></li>`).join('')}</ul>` : `<p>No copy has failed since ${date(D[0][0])}.</p>`}</div>`;
+}
+const low1 = t => t.startsWith('It ') ? 'it' + t.slice(2) : t;
+const lastRun = ({ name, facts: list, never }) => `<div><h3>${name}</h3>${list ? facts(list) : `<p class="mut">${never ? 'It hasn\'t run yet.' : 'None on record yet.'}</p>`}</div>`;
+/** What a run opened, by the names above. */
+const opened = r => [...(r.kind === 'pages' ? ['resort websites'] : []), ...(r.kind === 'morning' ? ['resort websites'] : r.kind === 'forecasts' ? ['NOAA'] : ['OnTheSnow', 'NOAA']), ...(r.api?.openMeteoCalls === 0 ? [] : ['Open-Meteo']), ...(r.took?.stations != null ? ['avalanche center'] : [])].join(', ').replace(/^r/, 'R');
+function system(d, now = NOW()) {
+  const R = d.resorts, last = d.runs[0], { peak } = deciding(d, now), from = sources(d, now), plans = planCheck(d, now), next = (d.planned ?? []).find(x => x[0] > now), wrong = concerns(d, now), calls = apiCalls(d, now), recent = d.runs.filter(r => r.at > now - DAY), counted = recent.filter(r => r.api?.openMeteoCalls != null);
+  const first = d.sizes.filter(s => s[3]), longest = Math.max(1, ...d.runs.slice(0, 15).map(r => r.seconds ?? 0)), slow = R.filter(r => r.secs != null && r.read != null).sort((a, b) => b.secs - a.secs).slice(0, 8);
+  return `<div id="now"></div><div class="health ${wrong.length ? 'look' : 'fine'}"><p><i aria-hidden="true">${wrong.length ? '!' : '✓'}</i>${wrong.length ? `${many(wrong.length, 'thing')} ${wrong.length === 1 ? 'needs' : 'need'} a look` : 'Running normally'}</p>${wrong.length ? `<ul>${wrong.map(w => `<li>${w}</li>`).join('')}</ul>` : ''}</div>
+<div class="tiles">
+${tile('Last refresh', age(d.at, now), '', last ? `${low(last.kind)}, ${length(last.seconds).replace(/ /g, '&nbsp;')}` : 'no record of the run')}
+${tile('Next run', next ? clock(next[0]) : 'Unknown', '', next ? `${low(next[1])}, ${age2(next[0], now)}` : 'no plan on record')}
+${tile('Planned runs made', n(plans.filter(x => x[2]).length), `of ${n(plans.length)}`, 'in the last 24 hours')}
+${tile('Open-Meteo requests', calls == null ? 'Unknown' : n(calls), calls == null ? '' : 'of 10,000', counted.length === recent.length ? 'its free daily limit' : `its free daily limit, from ${n(counted.length)} of ${n(recent.length)} runs`)}
+${tile('Server memory', peak ? `${peak.machinePeakMemoryPct}%` : 'Unknown', '', peak ? `at its fullest in 24 hours, ${clock(peak.at)}` : 'at its fullest in 24 hours')}
+${tile('A first visit loads', size(first.reduce((s, x) => s + x[2], 0)), '', 'compressed, without logos')}
+</div>
+${sourceList(from, now)}
+<h2>How long each run takes</h2><p class="sub">Each source's own time. Several are read side by side, so they don't add up to the length of a run.</p><div class="two">${from.map(columns).join('')}</div>
+<div id="cloud">${cloudPart(d, now)}</div>
+<h2>Last run</h2><div class="two last">${from.map(lastRun).join('')}</div>
+${refusals(d, now)}
+${changedSites(d)}
+${droppedLifts(d)}
+<h2>Recent runs</h2>
+<div class="scroll"><table><thead><tr><th>Started</th><th>What it opened</th><th>Took</th><th class="n">Build and publish</th><th class="n">Websites read</th><th class="n">Open-Meteo requests</th><th class="n">Our memory, processor</th><th class="n">Server memory, processor</th><th>Result</th><th>Version</th></tr></thead><tbody>
+${d.runs.slice(0, 15).map(r => `<tr><td>${when(r.at)}</td><td>${opened(r)}</td><td><span class="len"><i style="width:${Math.round(70 * (r.seconds ?? 0) / longest)}px"></i>${length(r.seconds)}</span></td><td class="n">${r.steps?.build == null ? '–' : length((r.steps.build ?? 0) + (r.steps.publish ?? 0))}</td>
+<td class="n">${r.kind === 'pages' || r.kind === 'morning' ? r.tried == null ? '–' : `${n(r.read)} of ${n(r.tried)}` : ''}</td><td class="n">${r.api?.openMeteoCalls == null ? '–' : n(r.api.openMeteoCalls)}</td><td class="n">${r.peakMemoryMB == null ? '–' : `${n(r.peakMemoryMB)} MB${r.avgCpuPct == null ? '' : `, ${r.avgCpuPct}%`}`}</td><td class="n">${r.machinePeakMemoryPct == null ? '–' : `${r.machinePeakMemoryPct}%${r.machinePeakCpuPct == null ? '' : `, ${r.machinePeakCpuPct}%`}`}</td><td>${outcome(r, d)}</td><td>${r.code ? `<a href="${commit('code', r.code)}">${esc(r.code.slice(0, 7))}</a>` : '–'}</td></tr>`).join('') || '<tr><td colspan="10">No runs on record yet.</td></tr>'}</tbody></table></div>
+<div class="two"><div><h2>Data size</h2><table><thead><tr><th>File</th><th class="n">Size</th><th class="n">Compressed</th></tr></thead><tbody>
+${d.sizes.map(s => `<tr><td>${esc(s[0])}${s[3] ? '' : ' <span class="sub">(visitors don\'t load it)</span>'}</td><td class="n">${size(s[1])}</td><td class="n">${size(s[2])}</td></tr>`).join('')}</tbody></table></div>
+<div><h2>Slowest resort websites</h2>${slow.length ? `<table><tbody>${slow.map(r => `<tr><td>${esc(r.name)}</td><td class="n">${length(r.secs)}</td></tr>`).join('')}</tbody></table>` : '<p class="mut">No page times on record yet.</p>'}</div></div>
+<details class="terms"><summary>What these words mean</summary><dl>
+<dt>Run</dt><dd>The server starts one at set times. Each one asks NOAA and, when its last answer is over 4 hours old, Open-Meteo. Rounds in between read only the resort websites whose turn it is: every 15 to 30 minutes from 5 AM their time until the day's report is in, then every hour until 9 PM. Four runs a day also visit OnTheSnow and the avalanche center, and one more goes to OnTheSnow for groomed runs. Pass Scan and drive times run on their own.</dd>
+<dt>Build and publish</dt><dd>Putting the figures of all sources into one table, checking it, and sending it to the live page.</dd>
+<dt>Open-Meteo requests</dt><dd>Open-Meteo is a free service that carries the NOAA and Environment Canada models. Each place counts as one request, or more when several models are asked for. The free limit is 10,000 a day. If it ran out, the last answer would be reused for up to a day, and then forecasts would show gaps.</dd>
+<dt>Refused our browser</dt><dd>The site turned our browser away. It is left alone for 4 hours, then 12, then a day at a time.</dd>
+<dt>Our memory, server memory</dt><dd>Ours is what PowDay itself used: the most memory, and the processor on average. The server's is the most that everything on the VPS used together.</dd>
+<dt>Compressed</dt><dd>The size that travels to a visitor's phone.</dd></dl></details>`;
+}
+function coverage(d, now = NOW()) {
+  const R = d.resorts, all = R.length, count = f => R.filter(f).length, openAny = count(r => r.open != null || r.shut), on = count(r => r.on), today = count(r => r.on && r.read != null && now - r.read < DAY);
+  const old = R.map(forecastTime).filter(x => x != null).sort((a, b) => a - b)[0];
+  return `<div class="tiles few">
+${tile("Have today's snow", n(count(r => r.snow != null)), `of ${n(all)}`, `resorts, ${n(count(own))} by their own report`)}
+${tile('Have all 7 forecast days', n(count(r => r.days === 7)), `of ${n(all)}`, old == null ? 'resorts, age not recorded' : `resorts, oldest from ${age(old, now)}`)}
+${tile('Have % open', n(openAny), `of ${n(all)}`, 'resorts')}
+${R.some(r => r.read != null) ? tile('Websites read', n(today), `of ${n(on)}`, 'in the last 24 hours') : tile('Websites used', n(count(usesOwn)), `of ${n(on)}`, 'for snow or % open today')}
+</div>
+<h2>Where the figures come from</h2>
+${split('Snow today', "Fresh snow in the last 12 hours, or 24 if that is all the resort reports. Without a report from today, it is the estimate from NOAA or Open-Meteo for the last 12 hours.", all, [['Resort websites', count(r => r.snow != null && r.snowSrc === 'resort'), 's1'], ['NOAA Weather Service API', count(r => r.snow != null && !own(r) && /^nws/.test(r.snowSrc)), 's2'], ['Open-Meteo API', count(r => r.snow != null && !own(r) && !/^nws/.test(r.snowSrc)), 's3'], ['Northwest Avalanche Center stations', count(r => r.snow != null && r.snowSrc === 'station'), 's4'], ['Unknown', count(r => r.snow == null), 's0']])}
+${split('% open', 'How much of each resort is open: its lifts, runs and acres, whichever are published.', all, [['Resort websites', count(r => r.shut || (r.open != null && r.openSrc === 'resort')), 's1'], ['OnTheSnow website or a state\'s report', count(r => !r.shut && r.open != null && r.openSrc !== 'resort'), 's2'], ['Unknown', all - openAny, 's0']])}
+${R.some(r => r.look) ? split('Websites not used', 'Resorts whose own website gives us nothing so far. "Checked, none there" needs a saved picture of the finished page and no sign of a figure on it. Those with a sign need a look first. Each one is looked at again every week.', all - on, Object.entries(LOOK).map(([k, [name, color]]) => [name, count(r => r.look?.[0] === k), color])) : ''}
+<h2>Why figures are missing</h2><p class="sub">Tap a reason to see its resorts.</p>
+<ul class="reasons">${reasons(d).slice(0, 12).map((g, i) => `<li><button type="button" data-reason="${i}"><span>${esc(g[0][0].toUpperCase() + g[0].slice(1))} <span class="mut">(${esc(g[1].slice(0, 4).join(', '))})</span></span><b>${n(g[2].size)}</b></button></li>`).join('')}</ul>`;
+}
+const bold = (html, yes) => yes ? `<b>${html}</b>` : html;
+function changeLog(log) {
+  const quiet = d => d.kind === 'test' || (d.kind === 'data' && !d.items?.length), groups = [];
+  for (const d of log.deploys) {
+    const g = groups.at(-1);
+    if (quiet(d) && g?.quiet && g.kind === d.kind && day(g.list[0].at) === day(d.at)) g.list.push(d);
+    else groups.push({ quiet: quiet(d), kind: d.kind, list: [d] });
+  }
+  let shown = '', out = '';
+  for (const g of groups) {
+    const d = g.list[0], k = g.list.length;
+    if (day(d.at) !== shown) out += `<h2>${shown = day(d.at)}</h2>`;
+    const head = g.quiet ? (g.kind === 'test' ? `${many(k, 'try-out')} on the test page` : `${many(k, 'data refresh', 'data refreshes')}, no code changes`) + (k > 1 ? `, back to ${clock(g.list.at(-1).at)}` : '')
+      : g.kind === 'data' ? 'Data collector' : null;
+    const title = d.sha && !g.quiet ? `<a href="${commit('data', d.sha)}">${esc(head ?? d.title)}</a>` : esc(head ?? d.title);
+    out += `<div class="deploy${g.quiet ? ' quiet' : ''}"><time datetime="${new Date(d.at * 6e4).toISOString()}">${clock(d.at)}</time><div><h3>${bold(title, !g.quiet && d.kind === 'page' && d.prog !== false)}</h3>${d.items?.length ? `<ul>${d.items.map(([t, sha, prog]) => `<li>${bold(`<a href="${commit('code', sha)}">${esc(t)}</a>`, prog !== false)}</li>`).join('')}</ul>` : ''}</div></div>`;
+  }
+  if (log.deploys.some(d => d.about)) out = '<p class="sub first">Collector changes in the earliest data deploys are matched by time, because those didn\'t note their version.</p>' + out;
+  return out ? `<p class="sub first"><b>Bold</b> is a change to the page's or the server's code. The rest is data, lists and notes.</p>${out}` : '<p class="mut">No deploys on record.</p>';
+}
+const STATE = r => r.state ?? '';
+const FILTERS = [['all', 'All resorts', () => true], ['open', '% open missing', r => marks(r).open === 'none'], ['estimate', 'Snow is an estimate', r => marks(r).snow === 'part'],
+  ['read', 'Website read in 24 h', r => visit(r)[0] === 'full'], ['bad', 'Refused or failed', r => r.on && (!!r.failed || (r.until ?? 0) > NOW())], ['unread', 'Website gave nothing yet', r => r.on && r.read == null && !usesOwn(r)],
+  ['noreader', 'Website not used', r => !r.on], ['look', 'Needs a look', r => r.look?.[0] === 'look'], ['unchecked', 'Not checked yet', r => r.look?.[0] === 'unchecked'], ['none', 'Checked, none there', r => r.look?.[0] === 'none'], ['nothing', 'Not set up, and not on OnTheSnow', r => !r.on && !r.ots], ['noroad', 'No road times yet', r => !r.drive]];
+const PASS = { collective: 'Mountain Collective', power: 'Power Pass', snow: 'Snow Pass', alliance: 'Powder Alliance', freedom: 'Freedom Pass' };
+const passName = id => PASS[id] ?? id.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+/** The filters, then one for each pass that any resort is on. */
+const filters = d => [...FILTERS, ...[...new Set(d.resorts.flatMap(r => r.passes))].sort().map(p => ['pass ' + p, d.passScan?.passes.find(x => x[0] === p)?.[1] ?? passName(p), r => r.passes.includes(p)])];
+const last = (a, b) => (a == null) - (b == null) || a - b, name = (a, b) => a.name.localeCompare(b.name);
+const SORTS = [['name', 'Name', name], ['gaps', 'Most gaps', (a, b) => lacking(b) - lacking(a)], ['state', 'State', (a, b) => STATE(a).localeCompare(STATE(b))], ['page', 'Website read longest ago', (a, b) => last(a.read, b.read)],
+  ['forecast', 'Oldest forecast', (a, b) => last(forecastTime(a), forecastTime(b))], ['slow', 'Slowest website', (a, b) => last(a.secs == null ? null : -a.secs, b.secs == null ? null : -b.secs)], ['open', 'Most open', (a, b) => last(a.open == null ? null : -a.open, b.open == null ? null : -b.open)]];
+function pick(d, { find = '', only = 'all', sort = 'name', reason = null } = {}) {
+  const fold = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), q = fold(find.trim()), set = reason == null ? null : reasons(d)[reason][2];
+  const f = (filters(d).find(x => x[0] === only) ?? FILTERS[0])[2], s = SORTS.find(x => x[0] === sort)[2];
+  return d.resorts.map((r, i) => [r, i]).filter(([r, i]) => (!set || set.has(i)) && f(r) && (!q || fold(r.name).includes(q) || fold(STATE(r)) === q)).sort((a, b) => s(a[0], b[0]) || name(a[0], b[0])).map(x => x[1]);
+}
+function resortRow(r, i, now = NOW()) {
+  const m = marks(r), v = visit(r, now), cell = (k, label, value, small = '') => `<span class="cell"><i class="m ${m[k]}"></i> <span class="k">${label}</span><span class="v">${value}</span>${small ? `<small>${small}</small>` : ''}</span>`, t = forecastTime(r);
+  return `<details data-i="${i}"><summary class="line"><span class="who"><b>${esc(r.name)}</b><small>${esc([r.state, ...r.passes.map(passName)].filter(Boolean).join(', '))}</small></span>
+${cell('snow', 'Snow', r.snow == null ? 'Unknown' : inches(r.snow), r.snow == null ? '' : own(r) ? 'from the resort' : 'estimate')}${cell('days', 'Forecast', `${r.days} of 7 days`, t == null ? '' : age(t, now))}${cell('wind', 'Wind', `${r.wind}/8`)}${cell('fog', 'Fog', `${r.fog}/8`)}
+${cell('open', 'Open', r.shut ? 'Closed' : r.open == null ? 'Unknown' : `${r.open}%`, r.open == null ? '' : r.openSrc === 'resort' ? 'website' : source(r.openSrc))}
+<span class="page">${t == null ? '' : `<span class="fa">Forecast from ${age(t, now)}. Website: </span>`}<i class="m ${v[0]}"></i> ${esc(v[1])}${v[2] ? `<span class="fa">, </span><small>${esc(v[2])}</small>` : ''}</span></summary></details>`;
+}
+function resortMore(r, d, now = NOW()) {
+  const at = m => m == null ? null : `${when(m)} (${age(m, now)})`, parts = ['lifts', 'runs', 'acres'].map((k, i) => r.parts[i] == null ? null : `${k} ${Math.round(r.parts[i])}%`).filter(Boolean).join(', ');
+  const list = [['Snow today', r.snow == null ? 'unknown' : `${inches(r.snow)} from ${esc(source(r.snowSrc))}`], r.reported != null && ["Resort's report from", at(r.reported)],
+    ['Forecast', `${r.days} of 7 days from ${esc(r.daySrc.map(source).join(', ')) || 'no source'}`], r.daySrc.includes('nws') && ['NOAA issued it', at(r.issued)], ['Open-Meteo asked', at(r.asked)],
+    ['Wind and fog', `${r.wind} of 8 days, ${r.fog} of 8 days`], ['% open', r.shut ? `closed: ${esc(r.shut)}` : r.open == null ? 'unknown' : `${r.open}% (${parts}) from ${esc(source(r.openSrc))}${r.counted.length ? ', counted by us' : ''}`],
+    r.groomed && ['Groomed runs', `from ${esc(source(r.groomed[0]))}, ${at(r.groomed[1])}`],
+    ['OnTheSnow', r.ots ? (r.otsAt == null ? (r.openSrc === 'onthesnow' ? 'gives today\'s % open' : 'lists it') : `updated ${at(r.otsAt)}`) : 'not matched to a listing'], ['Website last read', r.on ? (at(r.read)) : 'no reader yet'], r.look?.[2] && ['Why its website isn\'t used', esc(r.look[2])],
+    r.secs != null && ['That read took', length(r.secs)], r.on && ['Last tried', at(r.tried)], r.on && r.failed && ['What went wrong', esc(r.failed)], r.until != null && r.until > now && ['Next try', when(r.until)],
+    ['Road times', r.drive ? 'yes' : 'not yet'], web(r.url) && ['Website', `<a href="${web(r.url)}" rel="noopener noreferrer">${esc(new URL(r.url).hostname.replace(/^www\./, ''))}</a>`]].filter(Boolean), gone = list.filter(x => x[1] == null).map(x => x[0]);
+  return `<div class="more">${facts(list.filter(x => x[1] != null))}${gone.length ? `<p class="sub">Times not in this data: ${esc(gone.join(', '))}.</p>` : ''}
+${r.why.length ? `<h3>Gaps and stand-ins</h3><ul>${r.why.map(([w, k]) => `<li><b>${esc((w[0].toUpperCase() + w.slice(1)).replace(': ', ', '))}:</b> <span class="mut">${esc(d.reasons[k].replace(/^no reader for this resort's site yet/i, 'this resort\'s website isn\'t set up yet'))}</span></li>`).join('')}</ul>` : ''}</div>`;
+}
+const TABS = ['system', 'changes', 'coverage', 'resorts'];
+const LIVE = 'https://raw.githubusercontent.com/mattbp/PowDay-preview/live/';
+let D = null, L, view = { find: '', only: 'all', sort: 'name', reason: null };
+function list() {
+  const ids = pick(D, view);
+  $('#count').textContent = `${many(ids.length, 'resort')}${ids.length < D.resorts.length ? ` of ${n(D.resorts.length)}` : ''}`;
+  $('#list').innerHTML = ids.map(i => resortRow(D.resorts[i], i)).join('');
+  $('#picked').hidden = view.reason == null;
+  if (view.reason != null) $('#picked span').textContent = `Reason: ${reasons(D)[view.reason][0]}`;
+}
+function tab(id, move = true) {
+  for (const t of TABS) { $('#' + t).hidden = t !== id; $('#tab-' + t).setAttribute('aria-selected', t === id); $('#tab-' + t).tabIndex = t === id ? 0 : -1; }
+  if (move) { try { history.replaceState(null, '', '#' + id); } catch { /* a preview frame may refuse */ } scrollTo(0, 0); }
+}
+function draw(run, log) {
+  D = run; copies();
+  document.body.classList.remove('shut');
+  $('#asof').textContent = `Live data from ${when(D.at)}, ${age(D.at)}.`;
+  $('#system').innerHTML = system(D); drawNow();
+  $('#coverage').innerHTML = coverage(D);
+  $('#changes').innerHTML = changeLog(log);
+  options($('#only'), filters(D)); $('#only').value = view.only;
+  list();
+  $('#gate').hidden = true; $('#say').textContent = ''; $('#open').hidden = false;
+}
+/** The server's updates know of newer copies than the data does. */
+function copies() { if (L?.cloudflare && L.cloudflare.made > (D.cloudflare?.made ?? 0)) D.cloudflare = L.cloudflare; }
+function drawNow() { const el = $('#now'), html = nowPart(L, D); if (el && el.innerHTML !== html) el.innerHTML = html; }
+/** Times like "in 13 min" move on while the page stays open. Only what holds them is swapped, so opened lists and picked columns stay. */
+function tick() {
+  if (!D || document.hidden) return;
+  const t = document.createElement('template'); t.innerHTML = system(D);
+  for (const what of ['.health', '.health + .tiles', '#cloud .tiles', '.sources li > span:last-of-type']) {
+    const now = $('#system').querySelectorAll(what), then = t.content.querySelectorAll(what);
+    if (now.length === then.length) now.forEach((el, i) => { if (el.outerHTML !== then[i].outerHTML) el.replaceWith(then[i].cloneNode(true)); });
+  }
+  const old = $('#cloud'), made = t.content.querySelector('#cloud'), what = x => [...x.querySelectorAll('.cols, .warn, .trouble')].map(c => c.innerHTML).join();
+  if (what(old) !== what(made)) old.replaceWith(made);                                      // only with a new copy or trouble, so a picked column stays until then
+  $('#asof').textContent = `Live data from ${when(D.at)}, ${age(D.at)}.`;
+}
+const options = (el, xs) => { el.innerHTML = xs.map(x => `<option value="${esc(x[0])}">${esc(x[1])}</option>`).join(''); };
+function store(mode, f) {
+  return new Promise((ok, no) => {
+    const o = indexedDB.open('powday-stats', 1);
+    o.onupgradeneeded = () => o.result.createObjectStore('keys');
+    o.onerror = () => no(o.error);
+    o.onsuccess = () => { const t = o.result.transaction('keys', mode), q = f(t.objectStore('keys')); t.oncomplete = () => { ok(q.result); o.result.close(); }; t.onerror = () => no(t.error); };
+  }).catch(() => null);
+}
+const get = async (f, as) => { const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`); return as === 'json' ? r.json() : new Uint8Array(await r.arrayBuffer()); };
+async function show(priv) {
+  const [a, b] = await Promise.all([get('run.enc'), get('changes.enc')]);
+  draw(await unlock(priv, 'run', a), await unlock(priv, 'changes', b));
+}
+/** The server puts each update under the name of the coming minutes: an address nobody asked for before is never an old copy. */
+async function watch(priv) {
+  let asked = 0, busy = false;
+  const look = async () => {
+    if (busy || document.hidden || Date.now() - asked < 5e4) return;
+    busy = true; asked = Date.now();
+    try {
+      const file = await get(`${LIVE}${Math.floor(NOW())}.enc`).catch(() => get(LIVE + 'latest.enc')), got = await unlock(priv, 'now', file);
+      if (!L || got.made > L.made) L = got;
+      copies();
+      if (L.version > D.version && !document.querySelector('#list details[open]')) await show(priv);       // a run has gone out since this page was opened
+    } catch { L ??= null; }                            // the last update stays, and says how old it is
+    busy = false; drawNow();
+  };
+  setInterval(() => { drawNow(); tick(); look(); }, 1e4);
+  document.addEventListener('visibilitychange', look);
+  await look();
+}
+async function start() {
+  options($('#sort'), SORTS);
+  document.querySelectorAll('[role=tab]').forEach((t, i, all) => {
+    t.onclick = () => tab(t.id.slice(4));
+    t.onkeydown = e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { const x = all[(i + k + all.length) % all.length]; x.focus(); x.click(); } };
+  });
+  tab(TABS.find(t => location.hash === '#' + t) ?? 'system', false);
+  let wait; $('#find').oninput = e => { view.find = e.target.value; clearTimeout(wait); wait = setTimeout(list, 120); };
+  $('#only').onchange = e => { view.only = e.target.value; list(); };
+  $('#sort').onchange = e => { view.sort = e.target.value; list(); };
+  $('#picked button').onclick = () => { view.reason = null; list(); };
+  const tell = e => { const b = e.target.closest?.('[data-said]'); if (b) b.closest('.chart').querySelector('.said').innerHTML = b.dataset.said; };
+  for (const on of ['click', 'mouseover', 'focusin']) $('#system').addEventListener(on, tell);
+  $('#coverage').onclick = e => { const b = e.target.closest('[data-reason]'); if (b) { view = { ...view, find: '', only: 'all', reason: +b.dataset.reason }; $('#find').value = ''; $('#only').value = 'all'; list(); tab('resorts'); } };
+  $('#list').addEventListener('toggle', e => { const x = e.target; if (x.open && !x.querySelector('.more')) x.insertAdjacentHTML('beforeend', resortMore(D.resorts[+x.dataset.i], D)); }, true);
+  const bundle = document.getElementById('bundle');
+  if (bundle) { const b = JSON.parse(bundle.textContent); frozen = b.live?.made ?? b.run.made; L = b.live ?? null; draw(b.run, b.changes); $('#say').textContent = `${b.say} Everything is as of ${when(b.run.made)}.`; return; }
+  document.body.classList.add('shut');
+  let key;
+  try { key = await get('key.json', 'json'); } catch { $('#say').textContent = "The stats can't be reached right now. Reload to try again."; return; }
+  const failed = e => { document.body.classList.add('shut'); $('#gate').hidden = false; $('#say').textContent = e?.name === 'OperationError' ? 'The password was changed a moment ago. Try again in a few minutes.' : "The stats can't be loaded right now. Try again in a minute."; };
+  const kept = await store('readonly', s => s.get('key'));
+  $('#lock').onclick = async () => { await store('readwrite', s => s.clear()); location.replace(location.pathname); location.reload(); };
+  if (kept?.pub === key.pub) {
+    try { await show(kept.priv); $('#lock').hidden = false; watch(kept.priv); return; } catch (e) { failed(e); }
+  } else { $('#gate').hidden = false; $('#say').textContent = ''; $('#password').focus(); }
+  $('#gate').onsubmit = async e => {
+    e.preventDefault();
+    const b = $('#gate button'); b.disabled = true; $('#say').textContent = 'Opening…';
+    try {
+      const priv = await openKey(key, $('#password').value);
+      if (!priv) { $('#say').textContent = "That password doesn't open it."; $('#password').select(); return; }
+      await show(priv);
+      $('#password').value = ''; $('#lock').hidden = false; watch(priv);
+      if ($('#stay').checked) await store('readwrite', s => s.put({ pub: key.pub, priv }, 'key'));
+    } catch (x) { failed(x); } finally { b.disabled = false; }
+  };
+}
+if (typeof document !== 'undefined') start();
+return { esc, clock, day, age, size, length, own, marks, usesOwn, LOOK, visit, forecastTime, lacking, plain, reasons, silent, nowPart, outcome, deciding, planCheck, concerns, refusals, changedSites, droppedLifts, keptWorry, blackoutWorry, sources, cloudBehind, cloudPart, system, coverage, changeLog, FILTERS, filters, SORTS, pick, resortRow, resortMore };
+})();</script>
+</body>
+</html>
