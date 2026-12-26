@@ -109,7 +109,7 @@ def w_tour(p):
     """The tour on a first visit, in light and in dark: does its dark layer reach the bottom of the screen? (#281)"""
     for color in ("light", "dark"):
         p.dark(color == "dark"); p.fresh(True); p.go("?zip=98103#powday"); time.sleep(3); p.say(color, p.js("[innerHeight, screen.height, ...['#tour', '#tour .shade'].flatMap(q => { const e = document.querySelector(q); if (!e) return [q, null]; const r = e.getBoundingClientRect(); return [q, Math.round(r.top), Math.round(r.bottom)]; })]")); p.look(f"tour-{color}-1", False)
-        for i in range(2, 8 if color == "light" else 4):
+        for i in range(2, 8):
             r = p.rect("#tour .next"); p.press(r[0] + r[2] / 2, r[1] + r[3] / 2); time.sleep(1.4); p.look(f"tour-{color}-{i}", False)
     p.js("localStorage.setItem('powday.v1.toured', '1')")
 def w_live(p):
