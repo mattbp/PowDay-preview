@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="400cb51b7101" data-tour="tour.js?v=b7a7faac06f3" data-regions="regions.js?v=bcf09dc1bf0a" data-feedback="feedback.js?v=ed3c223acbc7" data-picture="picture.js?v=ebc48321a990">
+<html lang="en" data-build="24adfb19f551" data-tour="tour.js?v=b7a7faac06f3" data-regions="regions.js?v=bcf09dc1bf0a" data-feedback="feedback.js?v=ed3c223acbc7" data-picture="picture.js?v=ebc48321a990">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1686,7 +1686,7 @@ const LEAST = 3; // inches a day's forecast needs
 const count = v => Number.isInteger(v) && v >= 0;
 const bestDay = (row, file, now) => { const p = powPlan(row, file, now); return (p ? p.past ? null : p.day : bestMorning(row, file, now)?.i) ?? null; };
 const confidentOf = (row, resort, file, now = Date.now()) => row.date == null || !file?.confidence ? null : chance(row, resort, file, bestDay(row, file, now), now);
-function chance(row, resort, file, i, now) {
+function chance(row, resort, file, i, now = Date.now()) {
   const c = file?.confidence, d = row.days[i];
   if (!c || row.date == null || closed(row)) return null;
   if (!(d?.hi >= LEAST) || i <= dayOffset(row.date, there(row, now).today)) return null; // today and what is over get none
