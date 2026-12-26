@@ -108,9 +108,10 @@ def w_feedback(p):
 def w_tour(p):
     """The tour on a first visit, in light and in dark: does its dark layer reach the bottom of the screen? (#281)"""
     for color in ("light", "dark"):
-        p.dark(color == "dark"); p.fresh(True); p.go("?zip=98103#powday"); time.sleep(3); p.say(color, p.js("[innerHeight, screen.height, ...['#tour', '#tour .shade'].flatMap(q => { const e = document.querySelector(q); if (!e) return [q, null]; const r = e.getBoundingClientRect(); return [q, Math.round(r.top), Math.round(r.bottom)]; })]")); p.look(f"tour-{color}-1", False)
+        p.dark(color == "dark"); time.sleep(6); p.fresh(True); p.go("?zip=98103#powday"); time.sleep(3); p.say(color, p.js("[innerHeight, screen.height, ...['#tour', '#tour .shade'].flatMap(q => { const e = document.querySelector(q); if (!e) return [q, null]; const r = e.getBoundingClientRect(); return [q, Math.round(r.top), Math.round(r.bottom)]; })]")); p.look(f"tour-{color}-1", False)
         for i in range(2, 8):
             r = p.rect("#tour .next"); p.press(r[0] + r[2] / 2, r[1] + r[3] / 2); time.sleep(1.4); p.look(f"tour-{color}-{i}", False)
+        r = p.rect("#tour .next"); p.press(r[0] + r[2] / 2, r[1] + r[3] / 2); time.sleep(1.5); p.look(f"tour-{color}-after-done", False); p.down(); p.say(color, "after Done, left over:", p.js("['#tour', '#tourBelow', '#tourTop'].filter(q => document.querySelector(q)).join(' ') || 'nothing'"), "| a swipe moves the list to", p.y())
     p.js("localStorage.setItem('powday.v1.toured', '1')")
 def w_live(p):
     """Feedback on the page as it is now: opened, keyboard away, box tapped, typed, closed (#277, #259)"""
@@ -144,8 +145,14 @@ def w_strip(p):
         p.say(color, p.js("(() => { try { document.head.insertAdjacentHTML('beforeend', '<style>' + " + json.dumps(css) + " + '</style>'); " + run + " return document.documentElement.scrollHeight; } catch (e) { return String(e); } })()"), "high, before", n); p.look(f"strip-{color}-1", False)
         for i in range(2, most + 1):
             r = p.rect("#tour .next"); p.press(r[0] + r[2] / 2, r[1] + r[3] / 2); time.sleep(1.4); p.look(f"strip-{color}-{i}", False); p.say(color, i, "list at", p.y(), "strip from", p.js("Math.round(document.querySelector('#tourBelow').getBoundingClientRect().top)"), "of", p.js("innerHeight"))
+def w_top(p):
+    """The thin line at the top edge that darkens the clock's bar in light colors, above the tour (#281)"""
+    p.dark(False); time.sleep(6); p.fresh(True); p.go("?zip=98103#powday"); time.sleep(2.5)
+    p.js("(() => { document.head.insertAdjacentHTML('beforeend', '<style>#tourTop{position:fixed;top:0;left:0;right:0;height:6px;z-index:71;pointer-events:none;background:color-mix(in srgb,#03121e 85%,var(--bg))}</style>'); const t = document.createElement('div'); t.id = 'tourTop'; document.body.append(t); })()"); p.look("top-1", False)
+    r = p.rect("#tour .next"); p.press(r[0] + r[2] / 2, r[1] + r[3] / 2); time.sleep(1.4); p.look("top-2", False)
+    p.tap("#tour .end"); p.js("document.querySelector('#tourTop').remove()"); time.sleep(1.5); p.look("top-after", False)
 VISITORS = {
- "strip": dict(dark=False, steps=[w_strip]), "below": dict(dark=False, steps=[w_below]), "why": dict(steps=[w_feedback]), "live": dict(dark=False, steps=[w_tour, w_live]),
+ "last": dict(dark=False, steps=[w_tour, w_top]), "strip": dict(dark=False, steps=[w_strip]), "below": dict(dark=False, steps=[w_below]), "why": dict(steps=[w_feedback]), "live": dict(dark=False, steps=[w_tour, w_live]),
  "seattle": dict(steps=[s_list, s_headlines, s_popup, s_hold, s_map]),
  "boston": dict(dark=False, zone="America/New_York", first=True, steps=[b_first, b_tour, b_bluebird, b_region, b_search]),
  "denver": dict(zone="America/Denver", steps=[d_list, d_popup, d_pass, d_turn, d_map]),
