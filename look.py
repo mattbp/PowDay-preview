@@ -14,6 +14,9 @@ with sync_playwright() as p:
         g.route("**/*", lambda r: r.continue_() if r.request.url.startswith((HOME, "data:")) else r.abort())
         g.add_init_script("localStorage.setItem('powday.tipsmock.toured', '1')")
         g.goto(HOME); g.wait_for_selector("#rows li .two"); g.wait_for_timeout(500)
+        for n in (1, 2):
+            r = g.evaluate("i => { const li = document.querySelector(`#rows li[data-id='${i}']`); li.scrollIntoView({ block: 'center' }); const r = li.querySelectorAll('.spot')[1].getBoundingClientRect(); return [r.left + 15, r.bottom - 5]; }", "crystal-mountain-wa")
+            (g.touchscreen.tap if w < 700 else g.mouse.click)(*r); g.wait_for_timeout(1200); pic(g, f"{w}{theme}-{n}"); g.locator("#popup .x").click(); g.wait_for_timeout(200)
         g.evaluate("localStorage.setItem('powday.tipsmock.tips', JSON.stringify(['two', 'two', 'bars']))"); g.reload(); g.wait_for_selector("#rows li .two"); g.wait_for_timeout(500)
         for i, name in (("mount-ashland-or", "Ashland"), ("mt-washington-bc", "Mt. Washington"), ("boreal-mountain-ca", "Boreal")):
             g.locator("#search").fill(name); g.wait_for_timeout(500)

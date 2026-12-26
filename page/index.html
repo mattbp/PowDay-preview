@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="24adfb19f551" data-tour="tour.js?v=b7a7faac06f3" data-regions="regions.js?v=bcf09dc1bf0a" data-feedback="feedback.js?v=ed3c223acbc7" data-picture="picture.js?v=ebc48321a990">
+<html lang="en" data-build="80226dbc11e8" data-tour="tour.js?v=b7a7faac06f3" data-regions="regions.js?v=bcf09dc1bf0a" data-feedback="feedback.js?v=ed3c223acbc7" data-picture="picture.js?v=ebc48321a990">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1945,7 +1945,7 @@ function putTip() {
   const r = about.getBoundingClientRect(), box = about.closest('dialog')?.getBoundingClientRect() ?? { left: 4, right: document.documentElement.clientWidth - 4 }, free = now.free?.()?.getBoundingClientRect(), w = now.el.offsetWidth, mid = r.left + r.width / 2;
   let x = mid - w / 2; if (free && x + w > free.left - 6) x = Math.min(x, Math.max(free.left - 6 - w, mid - w + 17));
   x = Math.max(box.left + 4, Math.min(x, box.right - w - 4));
-  Object.assign(now.el.style, { left: `${x}px`, top: `${r.bottom + 6}px` }); now.el.style.setProperty('--at', `${Math.max(14, Math.min(mid - x, w - 14))}px`);
+  Object.assign(now.el.style, { left: `${x}px`, top: `${(now.below?.()?.getBoundingClientRect() ?? r).bottom + 6}px` }); now.el.style.setProperty('--at', `${Math.max(14, Math.min(mid - x, w - 14))}px`);
 }
 function tipOn(tip, own = false) {
   const about = allowed && tip.under(); tipOff(); if (!about) return;
@@ -2604,7 +2604,7 @@ const barsTip = () => ({ ...BARS, words: () => barsHTML(saved.snowHours), under:
 } });
 function sureTip(day) {
   const id = popup.dataset.id, c = day < 0 ? null : countsOf(rowOf(id), state.resorts[id], state.reports.get(id)?.file, day);
-  return c && { ...SURE, words: () => sureHTML(c), under: () => popup.querySelector('.sure>.on .conf') };
+  return c && { ...SURE, words: () => sureHTML(c), under: () => popup.querySelector('.sure>.on .conf'), below: () => popup.querySelector('.sure') }; // the line has two rows on the smallest phones
 }
 function offerOne(day = -1) {
   if (popView !== 'pow') return;
