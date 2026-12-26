@@ -15,10 +15,11 @@ with sync_playwright() as p:
         g.add_init_script("localStorage.setItem('powday.tipsmock.toured', '1')")
         g.goto(HOME); g.wait_for_selector("#rows li .two"); g.wait_for_timeout(500)
         g.evaluate("localStorage.setItem('powday.tipsmock.tips', JSON.stringify(['two', 'two', 'bars']))"); g.reload(); g.wait_for_selector("#rows li .two"); g.wait_for_timeout(500)
-        for i, name in (("mount-ashland-or", "Ashland"), ("mt-washington-bc", "Washington")):
+        for i, name in (("mount-ashland-or", "Ashland"), ("mt-washington-bc", "Mt. Washington"), ("boreal-mountain-ca", "Boreal")):
             g.locator("#search").fill(name); g.wait_for_timeout(500)
+            if not g.locator(f"#rows li[data-id='{i}']").count(): print('SAY no row', i); continue
             r = g.evaluate("i => { const li = document.querySelector(`#rows li[data-id='${i}']`); li.scrollIntoView({ block: 'center' }); const r = li.querySelectorAll('.spot')[1].getBoundingClientRect(); return [r.left + 15, r.bottom - 5]; }", i)
-            (g.touchscreen.tap if w < 700 else g.mouse.click)(*r); g.wait_for_timeout(350)
+            (g.touchscreen.tap if w < 700 else g.mouse.click)(*r); g.wait_for_timeout(600); print("SAY line", i, g.evaluate("[...document.querySelectorAll('.sure>p')].map(p => p.className + ':' + p.textContent).join(' | ')"), flush=True)
             if g.evaluate("!!document.querySelector('.sure>.on .conf')"):
                 g.wait_for_timeout(900); print("SAY", w, theme, i, g.evaluate("document.getElementById('hint')?.outerHTML"), g.evaluate("document.querySelector('.sure>.on .conf').title"), flush=True); pic(g, f"{w}{theme}-3"); g.locator("#popup .x").click(); break
             if g.evaluate("document.getElementById('popup').open"): g.locator("#popup .x").click()
