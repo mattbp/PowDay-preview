@@ -6,11 +6,13 @@ def http(m, path, body=None, t=600):
     r = urllib.request.Request(HUB + path, method=m, data=None if body is None else json.dumps(body).encode(), headers={"Content-Type": "application/json"})
     try: return json.load(urllib.request.urlopen(r, timeout=t))["value"]
     except urllib.error.HTTPError as e: raise RuntimeError(e.read().decode(errors="replace")[:300])
-sim = lambda *a: subprocess.run(["xcrun", "simctl", *a], capture_output=True, text=True, timeout=90)
+def sim(*a):
+    try: return subprocess.run(["xcrun", "simctl", *a], capture_output=True, text=True, timeout=90)
+    except subprocess.TimeoutExpired: print("SAY", "round iphone", "the Mac took over 90 seconds for", a[0], flush=True) # a slow Mac (Dec 26); the next try may still work
 class IPhone(Device):
     kind = "iphone"
     def __init__(s):
-        caps = {"platformName": "iOS", "browserName": "Safari", "appium:automationName": "XCUITest", "appium:udid": UDID, "appium:noReset": True, "appium:newCommandTimeout": 600, "appium:wdaLaunchTimeout": 240000, "appium:wdaConnectionTimeout": 240000, "appium:webviewConnectTimeout": 60000, "appium:webviewConnectRetries": 20, **json.loads(os.environ.get("CAPS") or "{}")}
+        caps = {"platformName": "iOS", "browserName": "Safari", "appium:automationName": "XCUITest", "appium:udid": UDID, "appium:noReset": True, "appium:simulatorStartupTimeout": 360000, "appium:newCommandTimeout": 600, "appium:wdaLaunchTimeout": 240000, "appium:wdaConnectionTimeout": 240000, "appium:webviewConnectTimeout": 60000, "appium:webviewConnectRetries": 20, **json.loads(os.environ.get("CAPS") or "{}")}
         for n in range(1, 4): # right after its start the phone is so busy that the helper app sometimes never answers (Dec 25, iOS 27)
             t = time.time()
             try: v = http("POST", "/session", {"capabilities": {"alwaysMatch": caps}}, 460); print("SAY", "round iphone", "try", n, "answered after", round(time.time() - t), "seconds", flush=True); break
