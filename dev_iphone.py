@@ -48,8 +48,12 @@ class IPhone(Device):
     def back(s): s.tap("#popup .x") # an iPhone has no Back button
     def keys(s, t): s.do("keys", keys=list(t)); time.sleep(1)
     def ask(s, what):
-        try: b = s.do("alert", action="getButtons"); s.say("the phone asked:", b); no = next((x for x in b if x.lower().startswith("don") or "deny" in x.lower()), None); s.do("alert", action="dismiss", **({"buttonLabel": no} if no else {})); time.sleep(1.5); s.look("after-the-question", False)
-        except Exception as e: s.say("no question about the location", str(e)[:120])
+        for n in range(3): # the phone asks for Safari, and then again for the page
+            try: b = s.do("alert", action="getButtons")
+            except Exception: break
+            no = next((x for x in b if x.lower().startswith("don") or "deny" in x.lower()), None); s.say("the phone asked:", b, "answered:", no or "dismissed"); s.do("alert", action="dismiss", **({"buttonLabel": no} if no else {})); time.sleep(2.5); s.look("after-question-" + str(n + 1), False)
+        else: return
+        if not n: s.say("no question about the location")
     def shot(s):
         r = sim("io", UDID, "screenshot", "/tmp/shot.png")
         if r.returncode: raise RuntimeError(r.stderr[:200])

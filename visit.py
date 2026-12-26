@@ -70,7 +70,7 @@ def s_popup(p): popup(p, 'li[data-id="crystal-mountain-wa"] .snow', "crystal")
 def s_hold(p): p.hold(ROW + " .snow", 1); p.look("one-day-explained")
 def s_map(p): p.tap("#ways [data-to=map]"); time.sleep(1); p.look("map"); r = p.rect(".board"); p.pinch(r[0] + r[2] / 2, r[1] + r[3] / 2); p.look("map-closer"); p.over(".board", -90, 60); p.look("map-dragged"); p.tap(".daypick [data-day='1']"); p.look("map-next-day")
 # ---- Boston parent: first visit, location refused, a family ski day
-def b_first(p): p.open(LIVE); time.sleep(4); p.look("first-visit", False); p.ask("location"); p.ready(); p.names(); p.text("tour", "#tour"); p.look("first-visit-answered")
+def b_first(p): p.open(LIVE); time.sleep(5); p.look("first-visit", False); p.ask("location"); p.ready(); time.sleep(3); p.names(); p.text("tour", "#tour"); p.look("first-visit-answered")
 def b_tour(p):
     for i in range(10):
         r = p.rect("#tour .next")
