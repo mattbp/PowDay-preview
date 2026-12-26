@@ -48,7 +48,7 @@ jobs:
           echo "SAY $WHO seconds to start $(( $(date +%s) - S ))"; tail -25 emulator.log; adb devices; adb shell getprop sys.boot_completed | grep -q 1
       - if: env.NOBODY != '1'
         run: |
-          export PATH="$ANDROID_HOME/platform-tools:$PATH"; pip install -q websocket-client==1.8.0 pillow==11.0.0; timeout 900 python -B visit.py android ${{ matrix.n }}
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"; pip install -q websocket-client==1.8.0 pillow==11.0.0; timeout 900 python -B visit.py android ${{ matrix.n }} || { echo "the phone still runs: $(pgrep -fc qemu-system)"; tail -25 emulator.log | cut -c1-300; sudo dmesg | tail -8 | cut -c1-200; free -m | sed -n 2p; exit 1; }
   iphone:
     if: contains(github.event.head_commit.message, '[round]') && contains(github.event.head_commit.message, 'iphone:')
     strategy: { fail-fast: false, matrix: { include: [ { n: 0, machine: xcode-27 }, { n: 1, machine: macos-26 }, { n: 2, machine: xcode-27 }, { n: 3, machine: macos-26 } ] } } # iOS 27 and iOS 26, two each. GitHub runs up to five Macs at once for free

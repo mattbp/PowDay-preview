@@ -47,7 +47,7 @@ class Device:
         for _ in range(3):
             if s.js("!document.querySelector('#skiers').hidden"): break
             s.tap("#skier")
-        s.js(f"[...document.querySelectorAll('#skiers button')].forEach(b => {{ if (b.innerText.includes({json.dumps(name)})) b.id = 'pickOne'; }})"); s.tap("#pickOne"); s.js("document.querySelector('#pickOne')?.removeAttribute('id')")
+        s.tap("#skiers [data-view=%s]" % {"PowDay": "pow", "BlueBird": "blue", "GroomerDay": "groom", "GreatDay": "great"}[name]) # the menu draws itself again when its counts arrive
     def close(s): s.js("document.querySelectorAll('dialog[open]').forEach(d => d.close())"); time.sleep(.5)
     def visit(s, name):
         v = visitors()[name]; s.who, s.n, s.clumsy, t = name, 0, 0, time.time(); s.say("visits on", s.about())
