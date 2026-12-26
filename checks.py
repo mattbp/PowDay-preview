@@ -76,6 +76,21 @@ def w_found(p):
     p.go("?zip=98103&pass=snow#powday"); p.tap("#onlyHeadlines"); time.sleep(1.5); p.look("all-before", False); p.tap("#clear"); time.sleep(2.5); p.say("ALL", "after Show all resorts", p.js(see)); p.look("all-after", False)
     p.js("localStorage.removeItem('powday.v1.tips')"); p.go("?zip=98103#powday"); p.js("Object.keys(localStorage)"); p.say("kept", p.js("JSON.stringify(Object.keys(localStorage))"))
     for n in range(5): moves.resort(nth=n, swipe=0, close="x")(p)
+LOG = """(() => { window.scrolls = []; const t0 = performance.now(), put = (who, x) => { if (scrolls.length < 60) scrolls.push([Math.round(performance.now() - t0), who, Math.round(scrollY), Math.round(visualViewport.offsetTop), x ?? '']); };
+ for (const k of ['scrollTo', 'scrollBy']) { const f = window[k].bind(window); window[k] = (...a) => { put('page calls ' + k, JSON.stringify(a).slice(0, 40)); f(...a); }; }
+ addEventListener('scroll', () => put('scrolled')); visualViewport.addEventListener('scroll', () => put('seen part moved')); visualViewport.addEventListener('resize', () => put('seen part resized', Math.round(visualViewport.height)));
+ const q = document.querySelector('#search'); for (const k of ['focus', 'blur', 'keydown', 'input']) q.addEventListener(k, e => put(k, q.value)); })()"""
+HOLD = "(() => { const q = document.querySelector('#search'); q.addEventListener('focus', () => { const y = Math.round(scrollY), stay = () => { if (document.activeElement === q) { if (Math.round(scrollY) !== y) scrollTo(0, y); } else { removeEventListener('scroll', stay); visualViewport.removeEventListener('scroll', stay); } }; addEventListener('scroll', stay); visualViewport.addEventListener('scroll', stay); }); })()"
+FIXED = "(() => { document.head.insertAdjacentHTML('beforeend', '<style>.top.held{position:fixed!important;top:0!important;left:0;right:0;margin:0!important;padding:8px 16px 0!important;z-index:9}</style>'); const q = document.querySelector('#search'), h = document.querySelector('.top'), m = document.querySelector('main'); q.addEventListener('focus', () => { const b = h.getBoundingClientRect(); h.classList.add('held'); m.style.paddingTop = b.height + 'px'; }); q.addEventListener('blur', () => { h.classList.remove('held'); m.style.paddingTop = ''; }); })()"
+QUIET = "addEventListener('input', e => e.stopImmediatePropagation(), true)"
+def w_moves(p):
+    """What moves the search box on an iPhone while typing (#311), and what stops it? Each way is put into the test phone's page only"""
+    see = "(() => { const r = document.querySelector('#search').getBoundingClientRect(), v = visualViewport; return { list: Math.round(scrollY), seenFrom: Math.round(v.offsetTop), boxSeenAt: Math.round(r.top - v.offsetTop), typed: document.querySelector('#search').value, rows: document.querySelectorAll('#rows>li').length, bar: document.querySelector('main').className }; })()"
+    p.dark(False); time.sleep(4)
+    for name, change in (("0-as-it-is", "1"), ("1-list-stays", QUIET), ("2-held", HOLD), ("3-header-fixed", FIXED)):
+        for w in ("beach mo", "crystal", "beech"):
+            p.go("?zip=98103#powday"); p.js(LOG); p.js(change); p.tap("#search"); time.sleep(2); a = p.js(see); p.keys(w); time.sleep(2); b = p.js(see); p.say("MOVES", name, w, "| tapped", json.dumps(a), "| typed", json.dumps(b)); p.say("LOG", name, w, json.dumps(p.js("scrolls")))
+        p.look(name, False)
 def w_clock(p):
     """the clock's bar 2, 5 and 15 seconds after the tour closes, with the line at the top edge and without it (#286)"""
     p.dark(False); time.sleep(6)
@@ -112,5 +127,5 @@ def same_days(p):
     for n in (1, 2): p.tap("#popup .arr.r"); time.sleep(.8); same_look(p, f"arrow-{n}", "#popup", "#popup .arr.r", "#popup .sure", "#popup .blow", "#popup .heat", top=False)
 CHECKS = {
  "same": dict(dark=False, first=True, at=(47.66, -122.34), country="US", steps=[same_tour, same_kinds, same_popup, same_region, same_menus, same_tip, same_feedback, same_dark, same_days]),
- "found": dict(dark=False, steps=[w_found]), "glance": dict(dark=False, steps=[w_search, w_clock]), "live": dict(dark=False, steps=[w_tour, w_live]), "why": dict(steps=[w_feedback]), "last": dict(dark=False, steps=[w_tour, w_top]), "strip": dict(dark=False, steps=[w_strip]), "below": dict(dark=False, steps=[w_below]),
+ "moves": dict(dark=False, steps=[w_moves]), "found": dict(dark=False, steps=[w_found]), "glance": dict(dark=False, steps=[w_search, w_clock]), "live": dict(dark=False, steps=[w_tour, w_live]), "why": dict(steps=[w_feedback]), "last": dict(dark=False, steps=[w_tour, w_top]), "strip": dict(dark=False, steps=[w_strip]), "below": dict(dark=False, steps=[w_below]),
 }
