@@ -50,7 +50,7 @@ js("(() => { window.hit = null; for (const k of ['touchstart', 'click', 'pointer
 do("tap", x=20, y=H // 2); time.sleep(1); hit = js("window.hit"); js("window.free = true")
 if hit is None: look("no-touch"); raise SystemExit("the page got no touch: something covers it")
 TOP = H // 2 - hit; say("touch", hit, "page starts at", TOP, "of", [W, H])
-def the_list(): swipe(W / 2, 560, W / 2, 160); look("list-swiped")
+def the_list(): look("list"); swipe(W / 2, 560, W / 2, 160); look("list-swiped")
 def filters(): y = mid("#all")[1]; swipe(W * .8, y, W * .15, y); look("filters-swiped")
 def popup(): tap('li[data-id="crystal-mountain-wa"] .snow'); look("popup")
 def hours(): y = mid("#popup .scr", .8)[1]; swipe(W * .85, y, W * .2, y); look("hours-swiped")
@@ -71,6 +71,11 @@ def feedback():
     tap("#tell .x"); time.sleep(1); say("Feedback closed, list at", js("Math.round(scrollY)")); look("feedback-closed")
 def big_text(): sim("ui", UDID, "content_size", "extra-extra-extra-large"); time.sleep(1); js("location.hash = '#powday'"); fresh(); look("large-text"); say("name height with large text", js("document.querySelector('#rows .name').getBoundingClientRect().height"), js("getComputedStyle(document.querySelector('#rows .name')).fontSize")); sim("ui", UDID, "content_size", "large")
 def turned(): http("POST", S + "/orientation", {"orientation": "LANDSCAPE"}); time.sleep(2); look("turned"); say("turned", js("[innerWidth, innerHeight]"), "sideways scroll", js("document.documentElement.scrollWidth - innerWidth")); http("POST", S + "/orientation", {"orientation": "PORTRAIT"})
-WEB = http("GET", S + "/context"); say("context", WEB)
-for f in (the_list, filters, popup, hours, behind, edge, hold, the_map, picker, feedback, big_text, turned): step(f)
+def feedback_why():
+    log = "(() => { window.L = []; const n = performance.now(), w = k => L.length < 30 && L.push(k + ' ' + Math.round(performance.now() - n) + 'ms y' + Math.round(scrollY) + ' seen ' + Math.round(visualViewport.height) + '+' + Math.round(visualViewport.offsetTop)); addEventListener('scroll', () => w('scroll')); visualViewport.addEventListener('resize', () => w('keyboard')); visualViewport.addEventListener('scroll', () => w('vv')); addEventListener('focusin', () => w('focus')); })()"
+    fixed = "(() => { const b = document.body.style; b.position = 'fixed'; b.top = -scrollY + 'px'; b.left = b.right = '0'; })()"
+    for name, before, undo in (("as it is", "1", "1"), ("body fixed", fixed, "(() => { const b = document.body.style, y = -parseFloat(b.top); b.position = b.top = b.left = b.right = ''; scrollTo(0, y); })()"), ("put back on close", "window.was = scrollY", "scrollTo(0, was)")):
+        js("location.hash = '#powday'"); fresh(); js("scrollTo(0, 600)"); time.sleep(.7); js("scrollTo(0, 300)"); time.sleep(1); js(log); tap("#feedback"); time.sleep(1); js(before); tap("#tellText"); time.sleep(2); l = js("L.join(' | ')"); r = js("(() => { const r = document.querySelector('#tell').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), Math.round(visualViewport.height), Math.round(visualViewport.offsetTop)]; })()"); look("why-" + name.replace(" ", "-")); tap("#tell .x"); time.sleep(1); js(undo); time.sleep(.6); say("Feedback,", name + ": from 300 to", js("Math.round(scrollY)"), "sheet and seen", r, "::", l[:900])
+WEB = http("GET", S + "/context"); do("dragFromToWithVelocity", pressDuration=.05, holdDuration=.05, velocity=600, fromX=200, fromY=500, toX=200, toY=470); time.sleep(1)
+for f in ([feedback_why] if os.path.exists('why.txt') else [the_list, filters, popup, hours, behind, edge, hold, the_map, picker, feedback, big_text, turned]): step(f)
 say("minutes in Safari", round((time.time() - T1) / 60, 1))

@@ -23,7 +23,7 @@ jobs:
         run: sw_vers; xcodebuild -version; xcrun simctl list runtimes; xcrun simctl list devices available | grep -i iphone; node -v; sysctl -n hw.ncpu hw.memsize; df -h / | tail -1
       - name: Nothing is sent
         run: |
-          printf '127.0.0.1 www.googletagmanager.com\n127.0.0.1 challenges.cloudflare.com\n127.0.0.1 powday-feedback.powday.workers.dev\n' | sudo tee -a /etc/hosts; sudo dscacheutil -flushcache
+          printf '127.0.0.1 www.googletagmanager.com\n127.0.0.1 challenges.cloudflare.com\n127.0.0.1 powday-feedback.powday.workers.dev\n' | sudo tee -a /etc/hosts; sudo dscacheutil -flushcache; sudo systemsetup -settimezone America/Los_Angeles > /dev/null; date
       - name: Start the newest iPhone, and meanwhile fetch Appium, which drives it
         run: |
           ( S=$(date +%s); npm install -g appium@4.1.0 --no-fund --no-audit --loglevel=error; appium driver install --source=npm appium-xcuitest-driver@13.13.1 2>&1 | tail -3
