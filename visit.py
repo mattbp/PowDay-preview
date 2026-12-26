@@ -118,8 +118,25 @@ def w_live(p):
     for n, y in ((1, 300), (2, 300), (3, 1200)):
         p.go("?zip=98103#powday"); p.js(f"scrollTo(0, {y + 300})"); time.sleep(.7); p.js(f"scrollTo(0, {y})"); time.sleep(1); a = p.y(); p.tap("#feedback"); time.sleep(4); b = p.js(see); p.js("document.activeElement.blur()"); time.sleep(2); c = p.js(see); p.tap("#tellText"); time.sleep(3); d = p.js(see); p.keys("ab"); e = p.js(see); p.look(f"typed-{n}", False); p.tap("#tell .x"); time.sleep(1.5); f = p.y(); p.look(f"closed-{n}", False); p.down()
         p.say("Feedback live", n, "| list before", a, "opened", b, "keyboard away", c, "tapped", d, "typed", e, "closed", f, "then a swipe moves it to", p.y())
+# What could darken the part behind Safari's bar (#281)? Each way is tried in the test phone only, on the tour as the page has it now
+POP = "#tour{width:100%!important;height:100%!important;margin:0!important;border:0!important;padding:0!important;background:none!important;overflow:visible!important}"
+BELOW = {
+ "0-as-it-is": ("", ""),
+ "1-strip-in-the-page": ("#tour::after{content:none!important}#tourBelow{position:absolute;left:0;right:0;height:50vh;z-index:70;background:#03121ed9;pointer-events:none}",
+   "const e = document.createElement('div'); e.id = 'tourBelow'; const put = () => e.style.top = scrollY + innerHeight + 'px'; put(); document.body.append(e); addEventListener('scroll', put); addEventListener('resize', put);"),
+ "2-backdrop-below-only": ("#tour::after{content:none!important}" + POP + "#tour::backdrop{background:#03121ed9;clip-path:inset(var(--vh) 0 -50vh 0)}",
+   "const t = document.querySelector('#tour'); document.documentElement.style.setProperty('--vh', innerHeight + 'px'); t.popover = 'manual'; t.showPopover();"),
+ "3-backdrop-all": ("#tour::after{content:none!important}#tour .shade{fill:none!important}" + POP + "#tour::backdrop{background:#03121ed9}", "const t = document.querySelector('#tour'); t.popover = 'manual'; t.showPopover();"),
+ "4-fixed-taller": ("#tour::after{content:none!important}#tourBelow{position:fixed;left:0;right:0;top:50vh;height:100vh;z-index:69;background:#d8430f}", "const e = document.createElement('div'); e.id = 'tourBelow'; document.body.append(e);"),
+}
+def w_below(p):
+    p.dark(False)
+    for name, (css, run) in BELOW.items():
+        p.fresh(True); p.go("?zip=98103#powday"); time.sleep(2.5)
+        p.say("below", name, p.js("(() => { try { document.head.insertAdjacentHTML('beforeend', '<style>' + " + json.dumps(css) + " + '</style>'); " + run + " const a = getComputedStyle(document.querySelector('#tour'), '::after'); return [innerHeight, a.content, a.top, a.height, a.backgroundColor, document.documentElement.scrollHeight]; } catch (e) { return String(e); } })()")); p.look(name + "-step1", False)
+        r = p.rect("#tour .next"); p.press(r[0] + r[2] / 2, r[1] + r[3] / 2); time.sleep(1.4); p.look(name + "-step2", False)
 VISITORS = {
- "why": dict(steps=[w_feedback]), "live": dict(dark=False, steps=[w_tour, w_live]),
+ "below": dict(dark=False, steps=[w_below]), "why": dict(steps=[w_feedback]), "live": dict(dark=False, steps=[w_tour, w_live]),
  "seattle": dict(steps=[s_list, s_headlines, s_popup, s_hold, s_map]),
  "boston": dict(dark=False, zone="America/New_York", first=True, steps=[b_first, b_tour, b_bluebird, b_region, b_search]),
  "denver": dict(zone="America/Denver", steps=[d_list, d_popup, d_pass, d_turn, d_map]),
