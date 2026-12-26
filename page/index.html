@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-build="81ca6b515c1a" data-tour="tour.js?v=2b0a57235690" data-regions="regions.js?v=bcf09dc1bf0a" data-feedback="feedback.js?v=ed3c223acbc7" data-picture="picture.js?v=ebc48321a990">
+<html lang="en" data-build="c7780cfbd552" data-tour="tour.js?v=2b0a57235690" data-regions="regions.js?v=bcf09dc1bf0a" data-feedback="feedback.js?v=ed3c223acbc7" data-picture="picture.js?v=ebc48321a990">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PowDay: tips</title>
-<meta name="claude:search" content="A clickable mock-up of a ski resort list on real forecast data that explains numbers like 4+7". A small tip shows once beside the first such number after a scroll and a pause. Three buttons at the foot switch what a tap on a number does: a line in the resort's popup, a bubble in the popup, or a bubble in the list.">
+<meta name="claude:search" content="A clickable mock-up of a ski resort list on real forecast data that explains numbers like 4+7". A tap on a resort opens its popup, and a small bubble beside the first such number says what is there by 9 AM and what comes by 4 PM. It comes back until it was seen. A button at the foot starts over as a new visitor.">
 <meta name="description" content="Where the next powder day is: snow by day, wind, drive time and percent open for each ski resort.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#061a2a" media="(prefers-color-scheme: dark)">
 <!-- A test address with a ZIP code in it (?zip=) sends nothing: the tag would put the whole address in each message, whatever it is told -->
@@ -362,18 +362,17 @@ body:has(#search:focus) #invite{display:none}
 @media(max-width:899px){.great .tile .beside{display:none}} 
 
 
-#hint{position:fixed;z-index:60;max-width:calc(100vw - 16px);padding:9px 13px;border-radius:11px;background:var(--ink);color:var(--bg);font-size:15px;line-height:20px;font-weight:600;box-shadow:0 5px 20px rgba(3,20,33,.45);cursor:pointer;animation:hint .28s ease-out}
-#hint::before{content:"";position:absolute;left:var(--tip);top:-6px;width:14px;height:14px;margin-left:-7px;border-radius:3px 0 0 0;background:inherit;transform:rotate(45deg)}#hint.over::before{top:auto;bottom:-6px;border-radius:0 0 3px 0}
-@keyframes hint{from{opacity:0;transform:translateY(5px)}}@media(prefers-reduced-motion:reduce){#hint{animation:none}}
-.part{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.part+.part{margin-left:13px}
+#hint{position:fixed;z-index:60;padding:7px 11px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:14px;line-height:19px;font-weight:600;white-space:nowrap;box-shadow:0 5px 20px rgba(3,20,33,.45);cursor:pointer}
+#hint.first{animation:hint .45s ease-out}
+#hint::before{content:"";position:absolute;left:var(--tip);top:-5px;width:12px;height:12px;margin-left:-6px;border-radius:3px 0 0 0;background:inherit;transform:rotate(45deg)}
+@keyframes hint{from{opacity:0;transform:translateY(6px)}}@media(prefers-reduced-motion:reduce){#hint.first{animation:none}}
+.part{display:inline-flex;align-items:center;gap:5px}.plus{margin:0 8px}
 .part i{flex:none;width:11px;height:11px;border-radius:3px;background:var(--peak);box-shadow:0 0 0 1px color-mix(in srgb,currentColor 35%,transparent)}.part .light{background:color-mix(in srgb,var(--peak) 62%,#fff)}
-.parts{display:grid;margin:0 -16px;padding-top:7px}#popup .parts p{grid-area:1/1;position:relative;visibility:hidden;margin:0;padding:6px 6px;min-height:32px;text-align:center;font-size:14px;line-height:20px;color:var(--ink);background:var(--panel)}#popup .parts .on{visibility:visible}.parts p>b{margin-right:7px}
-.parts p::before{content:"";position:absolute;left:calc((var(--at) + .5)*12.5%);top:-5px;width:11px;height:11px;margin-left:-5.5px;background:inherit;transform:rotate(45deg)}
-@media(max-width:350px){.part+.part{margin-left:8px}#hint{font-size:14px;padding-inline:10px}#popup .parts p{font-size:13px}}
+@media(max-width:350px){#hint{font-size:13px;padding-inline:8px;letter-spacing:-.01em}.plus{margin:0 5px}.part{gap:4px}}
 
-#mock{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;width:min(400px,calc(100% - 16px));padding:5px;border-radius:16px;background:var(--panel);box-shadow:0 4px 18px rgba(3,20,33,.4),0 0 0 1px var(--ln)}
-#mock p{padding:4px 8px 6px;font-size:14px;line-height:18px;font-weight:600;text-align:center;text-wrap:balance}#mock div{display:flex;gap:2px}#mock button{flex:1;height:44px;border-radius:11px;font-weight:600;font-size:15px}#mock [aria-pressed=true]{background:var(--ink);color:var(--bg)}#mock #again{flex:2.2;text-decoration:underline}
-main{padding-bottom:140px}#invite,#feedback{display:none!important}
+#mock{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;width:min(400px,calc(100% - 16px));padding:7px;border-radius:16px;background:var(--panel);box-shadow:0 4px 18px rgba(3,20,33,.4),0 0 0 1px var(--ln);display:flex;align-items:center;gap:10px}
+#mock p{flex:1;padding-left:8px;font-size:14px;line-height:18px;font-weight:600;text-wrap:balance}#mock button{flex:none;height:44px;padding:0 14px;border-radius:11px;font-weight:600;font-size:15px;background:var(--ink);color:var(--bg)}
+main{padding-bottom:110px}#invite,#feedback{display:none!important}
 </style>
 
 </head>
@@ -465,7 +464,7 @@ main{padding-bottom:140px}#invite,#feedback{display:none!important}
 </details>
 <footer>Forecasts: <a href="https://www.weather.gov/">National Weather Service</a>, and NOAA and Environment Canada models by <a href="https://open-meteo.com/">Open-Meteo</a>. Snow and % open: each resort's own page, or % open from <a href="https://www.onthesnow.com/">OnTheSnow</a> or, for some Wisconsin hills, the state's snow report. Drive times and lift positions: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> and <a href="https://openskimap.org/">OpenSkiMap</a>.</footer>
 </main>
-<div id="mock" role="group" aria-label="Looks to compare"><p id="says"></p><div><button type="button" data-l="1">1</button><button type="button" data-l="2">2</button><button type="button" data-l="3">3</button><button type="button" id="again">Show the tip</button></div></div>
+<div id="mock" role="group" aria-label="The mock-up"><p id="says"></p><button type="button" id="again">Start over</button></div>
 <button type="button" id="feedback">Feedback</button>
 <dialog id="popup" tabindex="-1" aria-labelledby="popupTitle"><div class="shut"><button type="button" class="x" aria-label="Close"><svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.500 1.500l9 9M10.500 1.500l-9 9"/></svg></button></div><div id="popupBody"></div></dialog>
 <div id="tip" role="status"></div>
@@ -476,7 +475,6 @@ m.config = (() => {
 const CONFIG = {
   name: 'PowDay',                    // working name, and the powder view's name
   views: { pow: 'PowDay', blue: 'BlueBird', groom: 'GroomerDay', great: 'GreatDay' }, // the three kinds of skier, and the best days of all three. A link such as #bluebird opens one
-  tipLook: (() => { try { const v = localStorage.getItem('tips.look'); if ('123'.includes(v ?? 'x')) return +v; } catch { /* no storage */ } return 1; })(),
   analyticsId: 'G-8HKEKVB8PM',       // Google Analytics, for this page and the stats page: change it here, then build both (stats/README.md). taps.js counts the taps
   lowRows: true,                     // PowDay rows as tall as their snow (#185). false brings back rows of one height
   bigNumbers: true,                  // PowDay's inches grow with the snow, partly behind the mountain, with an inch mark (#190). false brings back small ones. Needs lowRows
@@ -1492,18 +1490,18 @@ const skeletonHTML = (n, spots = [1, 1, 1, 1, 1.5]) => `<li class="row skeleton 
 const trim = (tall, off) => tall.includes(null) ? 0 : +(1 - Math.min(1, Math.max(off ? .62 : .3, ...tall))).toFixed(2);
 const aged = (row, date) => isOld(row, date) ? `<p class="old" title="From ${longDate(row.date)}">from ${dayName(row.date).slice(0, 3)}</p>` : '';
 const faded = row => row.stale ? ' stale' : '';
-function popupHTML(row, resort, date, hours = '', { sure = '', depth = '', warns = '', counted = '', said = '' } = {}) {
+function popupHTML(row, resort, date, hours = '', { sure = '', depth = '', warns = '', counted = '' } = {}) {
   const today = row.days[0], due = todayText(today), some = f => row.days.some(f), windyDays = some(windOf), foggy = some(d => d.fog);
   const inDay = d => units.snow === 'cm' && parts(d) ? both(d) : bothRange(d); // no room for "cm" behind two numbers, and the days beside it have it
   const under = row.days.map((d, i) => `<div class="col${d.off ? ' dim' : ''}" title="${esc(dayTip('', row.date == null ? '' : sayDay(row, i), d, { today: i === 0, counted }).trim().replace(/^[a-z]/, c => c.toUpperCase()))}"><b class="day">${dayName(row.date, i).slice(0, 3) || '–'}</b><span class="amount${inDay(d).length > 6 ? ' long longest' : inDay(d).length > 5 ? ' long' : ''}">${parts(d) ? `${parts(d).am}<i class="add">${esc(inDay(d).slice(parts(d).am.length))}</i>` : esc(range(d))}</span>`
     + (windyDays ? `<span class="gust">${i ? '' : '<i class="sr">wind</i>'}${windOf(d) ? windNumber(d) : ''}</span>` : '') + (foggy ? `<span class="fog">${d.fog ? 'fog' : ''}</span>` : '') + '</div>').join('');
   return `<h2 id="popupTitle">${esc(resort.label ?? resort.name)}</h2>${sure}${aged(row, date)}<div class="trim sides${faded(row)}${hours ? ' wk' : ''}" style="--quiet:${trim(row.days.map(d => d.hi == null || partly(d) ? null : d.hi / FULL_DAY), row.off)}">${hours && '<i class="clip" aria-hidden="true"><i class="win"></i></i>'}${ridge(row.days.map((d, i) => ({ d, w: 100, full: FULL_DAY, far: i >= FAR })), powDays(row), 6)}${nowLine(nowIn(row, undefined, !!today.ski))}${band(row)}<div class="cols">${under}</div></div>`
-    + said + hours + (hours ? '' : due ? `<p class="due">Today: ${esc(due)}</p>` : '')
-    + warns + foot((isOld(row, date) || !countLine(today) ? '' : `<p>${esc(countLine(today))}</p>`) + skiLine(row, !!said) + depth);
+    + hours + (hours ? '' : due ? `<p class="due">Today: ${esc(due)}</p>` : '')
+    + warns + foot((isOld(row, date) || !countLine(today) ? '' : `<p>${esc(countLine(today))}</p>`) + skiLine(row) + depth);
 }
-function skiLine(row, said) { // the line under the days has the example
+function skiLine(row) {
   if (!row.days[0].ski) return '';
-  const i = row.days.findIndex((d, i) => i && parts(d)?.am), p = !said && parts(row.days[i]), u = snowUnit();
+  const i = row.days.findIndex((d, i) => i && parts(d)?.am), p = parts(row.days[i]), u = snowUnit();
   return `<p class="skiday">Each day counts snow from 4 PM the day before to 4 PM.${p ? ` ${dayName(row.date, i).slice(0, 3)}'s ${esc(both(row.days[i]) + u)} is ${esc(p.am + u)} at 9 AM and ${esc(p.pm + u)} more while the lifts run.` : ''}</p>`;
 }
 return { svg, arms, unknown, sunShape, rainMark, liftMark, windNumber, ridge, lowOf, lowStyle, eightNames, fiveNames, shade, rowHTML, snowRow, cloudStyles, sunStyles, trailsHTML, skyRow, greatLow, greatRow, skyPopupHTML, menuHTML, skeletonHTML, popupHTML };
@@ -1721,20 +1719,14 @@ const waitingLine = '<div class="sure"><p class="on"></p></div>'; // keeps its r
 return { confidentOf, confidentHTML, confidentLine, dayLines, showLine, waitingLine };
 })();
 m.tips = (() => {
-const { parts, range, amount, partly, wasSeen, esc, dayName } = m.words;
+const { parts, wasSeen, esc } = m.words;
 const { snowUnit } = m.units;
 const said = (blue, words) => `<span class="part"><i class="${blue}"></i>${esc(words)}</span>`;
 function partsHTML(d, today = false) {
-  const p = parts(d), u = snowUnit(), seen = today && wasSeen(d);
-  if (p) return (p.am && said('dark', `${p.am}${u} ${seen ? 'reported' : 'by 9 AM'}`)) + said('light', p.am ? `${p.pm}${u} more by 4 PM` : `${p.pm}${u} from 9 AM to 4 PM`);
-  if (d?.lo == null || d.gone || partly(d)) return '';
-  if (d.hi === 0) return seen ? 'No new snow reported' : 'No new snow';
-  return said('dark', seen ? `${range(d.report ?? d)} reported` : amount(d).includes('–') || d.hi < 1 || !(d.pm < .5) ? `${range(d)} by 4 PM` : `${range(d)} by 9 AM`);
+  const p = parts(d), u = snowUnit(); if (!p) return '';
+  return p.am ? `${said('dark', `${p.am}${u} ${today && wasSeen(d) ? 'reported' : 'by 9 AM'}`)}<b class="plus">+</b>${said('light', `${p.pm}${u} more by 4 PM`)}` : said('light', `${p.pm}${u} from 9 AM to 4 PM`);
 }
-const partLines = (row, on) => `<div class="parts">${row.days.map((d, i) => `<p style="--at:${i}"${i === on ? ' class="on"' : ''}><b>${dayName(row.date, i).slice(0, 3)}</b> ${partsHTML(d, i === 0)}</p>`).join('')}</div>`;
-const showPart = (popup, day) => popup.querySelectorAll('.parts>p').forEach((p, i) => p.classList.toggle('on', i === day));
-const partDay = (row, levels) => { const top = Math.max(...levels), at = top > 0 ? levels.indexOf(top) : row.days.findIndex(d => parts(d)?.am); return at < 0 ? 0 : at; };
-return { partsHTML, partLines, showPart, partDay };
+return { partsHTML };
 })();
 m.report = (() => {
 const { CONFIG } = m.config;
@@ -1951,7 +1943,7 @@ return { tapName, tapped };
 })();
 m.app = (() => {
 const { CONFIG } = m.config;
-const { powDays, skied, totalSnow, openPct, blankRow, best, firstDay, lineUp, recent, dayOffset, onlyCounts, sameDay, closedToday } = m.rules;
+const { skied, totalSnow, openPct, blankRow, best, firstDay, lineUp, recent, dayOffset, onlyCounts, sameDay, closedToday } = m.rules;
 const { parts, headline, longDate, distance, whyUnknown, passesText, noPassText, smallTip, countedText, openText, esc } = m.words;
 const { rowHTML, lowOf, greatLow, popupHTML, skyPopupHTML, menuHTML, skeletonHTML, fiveNames, eightNames, sunStyles, cloudStyles, trailsHTML } = m.look;
 const { SKIERS, weekOf, viewFrom, keyText, noneText, whySky } = m.skiers;
@@ -1960,7 +1952,7 @@ const { hoursOf, rolling, hoursHTML, waitingHTML, runHours } = m.hours;
 const { extrasOf } = m.ground;
 const { confidentOf, confidentLine, dayLines, showLine, waitingLine } = m.confident;
 const { reportHTML, whyReport } = m.report;
-const { partsHTML, partLines, showPart, partDay } = m.tips;
+const { partsHTML } = m.tips;
 const { load, save, toured, owesTour } = m.saved;
 const { units, unitsFor, speedUnit, degree } = m.units;
 const { footHTML, restate } = m.settings;
@@ -2539,21 +2531,18 @@ addEventListener('resize', () => { if (state.order.length) paint(true); });
 let moving = null, ready = null; // the hours in the popup: what moves them, and what starts them once the popup has its size
 const viewOf = id => state.view !== 'great' ? state.view : weekFor(id).best.kinds[0] ?? 'pow';
 let popView = 'pow'; // whose popup is open. GreatDay has none of its own: the pressed day opens the one of the view that it is best in
-let tappedDay = null; // the day whose number opened the popup
 function fillPopup(id) {
   if (!state.resorts[id]) return popup.close();
   popup.dataset.id = id;
   const pow = popView === 'pow', same = popup.open && popup.dataset.shown === `${popView} ${id}`, was = same ? moving?.place() : null, told = same && !!moving?.told();
-  if (!same) popup.dataset.part = '';
   popup.dataset.view = popView; popup.dataset.shown = `${popView} ${id}`;
   moving?.stop(); moving = null;
   const row = rowOf(id), own = state.reports.get(id), current = own?.version === dataVersion() && own.done, file = current || same ? own?.file : null, each = pow ? hoursOf(row, file) : null, h = each && rolling(each, row, file, saved.snowHours), waits = !h && !current && row.date != null, lines = h && dayLines(row, state.resorts[id], file);
-  const part = popup.dataset.part || (tappedDay ?? partDay(row, powDays(row)));
-  $('popupBody').innerHTML = pow ? popupHTML(row, state.resorts[id], state.date, h ? hoursHTML(h, row) : waits ? waitingHTML : '', { ...extrasOf(row, file), counted: countedText(file?.lastCount), said: CONFIG.tipLook === 1 && row.date != null && row.days[0].ski ? partLines(row, +part) : '', sure: lines ? lines.html : waits ? waitingLine : confidentLine(row, confidentOf(row, state.resorts[id], file)) }) : skyPopupHTML(weekFor(id, popView), row, state.resorts[id], state.date, extrasOf(row, file));
+  $('popupBody').innerHTML = pow ? popupHTML(row, state.resorts[id], state.date, h ? hoursHTML(h, row) : waits ? waitingHTML : '', { ...extrasOf(row, file), counted: countedText(file?.lastCount), sure: lines ? lines.html : waits ? waitingLine : confidentLine(row, confidentOf(row, state.resorts[id], file)) }) : skyPopupHTML(weekFor(id, popView), row, state.resorts[id], state.date, extrasOf(row, file));
   fitPopup();
-  if (CONFIG.tipLook === 1 && lines && !same && tappedDay != null || popup.dataset.part && lines) showLine(popup, +part); // both lines are about the day that was tapped
-  const line = { told: told || lines?.day == null, inView: day => { showLine(popup, day); if (popup.dataset.part !== `${day}`) { popup.dataset.part = day; showPart(popup, day); } } };
+  const line = { told: told || lines?.day == null, inView: day => { showLine(popup, day); hintTo(day); } };
   if (h) { if (popup.open) moving = runHours(popup, h, row.date, was, line); else ready = () => { moving = runHours(popup, h, row.date, null, line); }; }
+  putHint(); // the popup may have grown
   if (!current && row.date != null) readReport(id).then(() => { if (popup.open && popup.dataset.shown === `${popView} ${id}`) fillPopup(id); });
 }
 function fitPopup(top = parseFloat(popup.style.top)) { if (popup.open) popup.style.top = `${Math.max(8, Math.min(top, innerHeight - popup.offsetHeight - 8))}px`; }
@@ -2567,16 +2556,14 @@ list.addEventListener('click', e => {
   if (e.target.closest('.say')) { if (!state.opened.delete(id)) state.opened.add(id); return paint(true); }
   if (open) return say(open, open.title, e);
   if (!cell) return;
-  const spot = state.view === 'pow' && e.detail && document.elementsFromPoint(e.clientX, e.clientY).find(x => x.classList.contains('spot')), day = spot && dayAt(spot, id), split = day && parts(day.d);
-  if (split && CONFIG.tipLook === 3 && hintWas !== `${id} ${day.i}`) { learned(); return hintOn(spot, partsHTML(day.d, day.i === 0), `${id} ${day.i}`); }
-  if (split && CONFIG.tipLook === 1) learned();
-  const off = day ? dayOffset(rowOf(id).date ?? state.date, state.date) : 0; tappedDay = day && day.d.lo != null && !day.d.gone ? day.i + off : null;
   popView = e.target.closest('[data-kind]')?.dataset.kind ?? e.target.closest('[data-plain]')?.dataset.plain ?? viewOf(id);
   fillPopup(id);
   popup.showModal(); popup.focus(); // not its first link
   ready?.(); ready = null;
   const r = cell.getBoundingClientRect(), y = e.detail ? e.clientY : r.top + r.height / 2; // Enter key has no tap point
   fitPopup(y - popup.offsetHeight / 2);
+  const spot = state.view === 'pow' && e.detail && document.elementsFromPoint ? [...li.querySelectorAll('.spot')].findIndex(s => { const b = s.getBoundingClientRect(); return e.clientX >= b.left && e.clientX < b.right; }) : -1;
+  offerTip(spot < 0 || spot > 3 ? null : spot + dayOffset(rowOf(id).date ?? state.date, state.date));
 });
 popup.addEventListener('click', e => {
   if (e.target.closest('.x')) return popup.close();
@@ -2590,9 +2577,9 @@ popup.addEventListener('click', e => {
   else if (moving && e.target.closest('.roll')) { // 24 or 12 hours of snow in each bar, kept for the next visit
     saved.snowHours = 36 - saved.snowHours; save(saved);
     fillPopup(popup.dataset.id); popup.querySelector('.roll')?.focus({ preventScroll: true });
-  } else if (CONFIG.tipLook === 2 && popView === 'pow' && e.detail && e.target.closest('.wk')) { // the hours go to that day too
-    const cols = [...popup.querySelectorAll('.col')], i = cols.findIndex(c => { const r = c.getBoundingClientRect(); return e.clientX >= r.left && e.clientX < r.right; }), d = rowOf(popup.dataset.id).days[i];
-    if (d && parts(d) && hintWas !== `popup ${i}`) { learned(); hintOn(cols[i].querySelector('.amount'), partsHTML(d, i === 0), `popup ${i}`, popup); }
+  } else if (popView === 'pow' && e.detail && e.target.closest('.wk')) { // the hours go to that day too
+    const day = [...popup.querySelectorAll('.col')].findIndex(c => { const r = c.getBoundingClientRect(); return e.clientX >= r.left && e.clientX < r.right; }), d = rowOf(popup.dataset.id).days[day];
+    if (d && parts(d) && hintWas !== day) hintOn(day, false);
   } else if (moving && e.target.closest('.hours,.wk')) return; // the hours and the week move, and don't close it
   else popup.close();
 });
@@ -2652,38 +2639,42 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') unsay(); });
 addEventListener('scroll', () => { if (shown && !pressed) unsay(); }, { passive: true });
 document.addEventListener('contextmenu', e => { if (pressed || (e.pointerType === 'touch' && e.target.closest('#rows,.chips'))) e.preventDefault(); });
 document.addEventListener('click', e => { if (pressed) { e.preventDefault(); e.stopPropagation(); pressed = false; } }, true);
-const TIPS = `${CONFIG.storageKey}.tips`;
-let hint = null, hintAt = 0, hintKey = null, hintDue = 0, moved = false, tipped = (() => { try { return localStorage.getItem(TIPS) != null; } catch { return true; } })(); // without storage it would come back every time
-const learned = () => { tipped = true; clearTimeout(hintDue); try { localStorage.setItem(TIPS, 'split'); } catch { /* fine */ } };
-function hintOn(about, html, key, on = about.closest('li,#popup')) { // under what it explains, or over it where there is no room
+const TIPS = `${CONFIG.storageKey}.tips`, READ = 4000, TIMES = 3;
+let hint = null, hintDue = 0, hintClock = 0, hintWas = null; // hint: {el, day, own}, own when it came by itself. hintWas: the day it was about when this press began
+let tips = (() => { try { return +(localStorage.getItem(TIPS) ?? 0); } catch { return TIMES; } })(); // how often it has come. TIMES: never again. Without storage it would never end, so it never comes by itself
+const setTips = n => { tips = n; try { localStorage.setItem(TIPS, n); } catch { /* fine */ } tipsMoved?.(); };
+let tipsMoved = null;
+const twoOf = day => { const d = rowOf(popup.dataset.id).days[day]; return d && parts(d)?.am ? d : null; };
+function putHint() { // under the day's inches, and as far from the 24-hour switch as its point allows
+  if (!hint) return;
+  const about = popup.querySelectorAll('.col')[hint.day]?.querySelector('.amount'); if (!about) return hintOff();
+  const r = about.getBoundingClientRect(), box = popup.getBoundingClientRect(), roll = popup.querySelector('.roll')?.getBoundingClientRect(), w = hint.el.offsetWidth, mid = r.left + r.width / 2, least = box.left + 4, most = box.right - w - 4;
+  let x = mid - w / 2; if (roll && x + w > roll.left - 6) x = Math.min(x, Math.max(roll.left - 6 - w, mid - w + 17));
+  x = Math.max(least, Math.min(x, most));
+  Object.assign(hint.el.style, { left: `${x}px`, top: `${r.bottom + 6}px` }); hint.el.style.setProperty('--tip', `${Math.max(14, Math.min(mid - x, w - 14))}px`);
+}
+function hintOn(day, own) {
   hintOff();
-  hint = Object.assign(document.createElement('div'), { id: 'hint', innerHTML: html }); hint.setAttribute('role', 'status'); hintKey = key; hintAt = Date.now();
-  hint.style.setProperty('--peak', getComputedStyle(on).getPropertyValue('--peak'));
-  (popup.open ? popup : document.body).append(hint);
-  const r = about.getBoundingClientRect(), w = hint.offsetWidth, h = hint.offsetHeight, wide = document.documentElement.clientWidth, mid = r.left + r.width / 2, x = Math.max(8, Math.min(mid - w / 2, wide - w - 8)), over = r.bottom + 9 + h > innerHeight - 8;
-  hint.classList.toggle('over', over);
-  Object.assign(hint.style, { left: `${x}px`, top: `${over ? r.top - h - 9 : r.bottom + 9}px` }); hint.style.setProperty('--tip', `${Math.max(16, Math.min(mid - x, w - 16))}px`);
+  const el = Object.assign(document.createElement('div'), { id: 'hint', className: own ? 'first' : '', innerHTML: partsHTML(twoOf(day) ?? rowOf(popup.dataset.id).days[day], day === 0) }); el.setAttribute('role', 'status');
+  popup.append(el); hint = { el, day, own }; putHint();
+  if (!own) return setTips(TIMES); // they asked for it
+  setTips(tips + 1);
+  let on = 0; hintClock = setInterval(() => { if (!document.hidden && (on += 250) >= READ) { clearInterval(hintClock); setTips(TIMES); } }, 250);
 }
-function hintOff() { if (!hint) return null; const key = hintKey; hint.remove(); hint = hintKey = null; return key; }
-function dayAt(spot, id) { const i = [...spot.parentNode.children].indexOf(spot); return i < 0 || i > 3 || isRegion(id) ? null : { d: lineUp(rowOf(id), state.date).days[i], i, spot }; }
-function offerTip() {
-  if (tipped || hint || !moved || state.view !== 'pow' || document.hidden || busy() || typing() || asking || shown) return;
-  const from = $('days').getBoundingClientRect().bottom, to = innerHeight - 60;
-  for (const n of list.querySelectorAll('.two>span:first-child:not(.add)')) {
-    const spot = n.closest('.spot'), id = n.closest('li').dataset.id, r = n.getBoundingClientRect(); if (r.top < from || spot.getBoundingClientRect().bottom > to) continue;
-    const day = dayAt(spot, id); if (!day) continue;
-    hintOn(spot, partsHTML(day.d, day.i === 0), 'tip'); tipped = true; return; // none again in this visit
-  }
+function hintOff() { clearTimeout(hintDue); clearInterval(hintClock); hint?.el.remove(); hint = null; }
+function tipDay(pressed) {
+  const line = [...popup.querySelectorAll('.sure>p')].findIndex(p => p.className === 'on');
+  return [pressed, line, 1, 2, 3, 4, 5, 6, 7, 0].find(i => i != null && i >= 0 && twoOf(i)) ?? null;
 }
-const waitTip = () => { clearTimeout(hintDue); if (!tipped) hintDue = setTimeout(offerTip, 1500); };
-const doneTip = () => { if (hintKey === 'tip' && Date.now() - hintAt > 1500) learned(); };
-for (const type of ['wheel', 'touchmove', 'keydown']) addEventListener(type, () => { if (!touring()) moved = true; }, { passive: true, capture: true }); // their own move, not one that the page or the tour makes
-addEventListener('scroll', () => { if (hint && Date.now() - hintAt > 150) { doneTip(); hintOff(); } waitTip(); }, { passive: true });
-let hintWas = null; // what the bubble was about when this tap began
-document.addEventListener('pointerdown', e => { if (!touring()) moved = true; hintWas = hintKey; if (hint) { if (hintKey === 'tip') learned(); if (!hint.contains(e.target)) hintOff(); } waitTip(); }, true);
-document.addEventListener('click', e => { if (hint?.contains(e.target)) { e.preventDefault(); e.stopPropagation(); hintOff(); } }, true);
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && hint) { doneTip(); hintOff(); } waitTip(); });
-addEventListener('resize', hintOff); popup.addEventListener('close', hintOff);
+function offerTip(pressed) {
+  clearTimeout(hintDue);
+  if (tips >= TIMES || popView !== 'pow' || touring() || telling()) return;
+  hintDue = setTimeout(() => { if (!popup.open || hint || touring() || telling()) return; const day = tipDay(pressed); if (day != null) hintOn(day, true); }, 500);
+}
+function hintTo(day) { if (!hint?.own || hint.day === day) return; if (!twoOf(day)) return hintOff(); hint.day = day; hint.el.innerHTML = partsHTML(twoOf(day), day === 0); putHint(); }
+document.addEventListener('pointerdown', e => { hintWas = hint?.day ?? null; if (hint && !hint.el.contains(e.target)) hintOff(); else if (!hint) clearTimeout(hintDue); }, true);
+popup.addEventListener('click', e => { if (hint?.el.contains(e.target)) { e.stopImmediatePropagation(); setTips(TIMES); hintOff(); } }, true);
+popup.addEventListener('close', hintOff); popup.addEventListener('scroll', putHint, { passive: true }); addEventListener('resize', putHint);
 const LOOK = 12; // the example resort is one of the first few, so the list doesn't run off to find one
 const soon = (work, ms) => Promise.race([work, new Promise(r => setTimeout(r, ms))]);
 const touring = () => !!window.powdayTour?.touring();
@@ -2716,7 +2707,7 @@ async function showAround() {
     const tour = await loadTour();
     if (!tour.roomForTour()) return upright.addEventListener('change', showAround, { once: true }); // a phone on its side
     if (touring()) return;
-    toured(); invite(false); moved = false; // a tip waits until they use the page themselves
+    toured(); invite(false);
     if (!state.sky) freshSky(); // for the counts in the menu
     const kept = { onlyFavorites: saved.onlyFavorites, onlySmall: saved.onlySmall, onlyHeadlines: saved.onlyHeadlines }, typed = $('search').value, { sort } = state, region = area?.now(), narrow = typed || sort || region || Object.values(kept).includes(true);
     if (narrow) { Object.assign(saved, { onlyFavorites: false, onlySmall: false, onlyHeadlines: false }); $('search').value = ''; state.sort = null; area?.set(null); show(); }
@@ -2771,10 +2762,8 @@ if (back) { $('search').value = back.search; $('howto').open = back.howto; }
 document.head.insertAdjacentHTML('beforeend', `<style>${sunStyles()}${cloudStyles()}</style>`); document.body.insertAdjacentHTML('beforeend', trailsHTML());
 dress(); if (eight()) waiting();
 {
-  const bar = $('mock'), SAYS = ['', "1. A tap on a number opens the popup, with that day in words", '2. The popup stays as it is. A tap on a number in it shows the bubble', '3. A tap on a number in the list shows the bubble. Tap again for the popup'];
-  const look = l => { CONFIG.tipLook = l; $('says').textContent = SAYS[l]; for (const b of bar.querySelectorAll('[data-l]')) b.setAttribute('aria-pressed', +b.dataset.l === l); try { localStorage.setItem('tips.look', l); } catch { /* fine */ } };
-  look(CONFIG.tipLook);
-  bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.l) return look(+b.dataset.l); try { localStorage.removeItem(TIPS); } catch { /* fine */ } if (popup.open) popup.close(); const now = () => { tipped = false; moved = true; clearTimeout(hintDue); offerTip(); }; now(); if (!hint) { scrollTo(0, 0); setTimeout(now, 350); } });
+  const say_ = tipsMoved = () => { $('says').textContent = !tips ? 'New visitor: open any resort' : tips >= TIMES ? 'Seen: it only comes on a tap on a number like 4+7"' : `Shown ${tips === 1 ? 'once' : 'twice'}, not long enough: it comes back`; };
+  say_(); $('again').addEventListener('click', () => { hintOff(); setTips(0); });
 }
 check();
 document.fonts?.ready.then(() => { if (state.order.length) paint(true); }); // until its font is there, a report's words can take more lines
