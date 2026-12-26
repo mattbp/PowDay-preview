@@ -105,8 +105,21 @@ def w_feedback(p):
         p.go("?zip=98103#powday"); p.js("scrollTo(0, 600)"); time.sleep(.7); p.js("scrollTo(0, 300)"); time.sleep(1); p.tap("#feedback"); p.js(change); time.sleep(4); a = p.js(see); p.look("open-" + name.replace(" ", "-"), False)
         p.js("document.activeElement.blur()"); time.sleep(2); b = p.js(see); p.tap("#tellText"); time.sleep(3); c = p.js(see); p.look("typed-" + name.replace(" ", "-"), False); p.keys("ab"); d = p.js(see); p.tap("#tell .x"); time.sleep(1.5)
         p.say("Feedback,", name, "| [list, seen height, seen from, sheet top, sheet bottom] opened", a, "keyboard away", b, "tapped", c, "typed", d, "closed", p.y())
+def w_tour(p):
+    """The tour on a first visit, in light and in dark: does its dark layer reach the bottom of the screen? (#281)"""
+    for color in ("light", "dark"):
+        p.dark(color == "dark"); p.fresh(True); p.go("?zip=98103#powday"); time.sleep(3); p.say(color, p.js("[innerHeight, screen.height, ...['#tour', '#tour .shade'].flatMap(q => { const e = document.querySelector(q); if (!e) return [q, null]; const r = e.getBoundingClientRect(); return [q, Math.round(r.top), Math.round(r.bottom)]; })]")); p.look(f"tour-{color}-1", False)
+        for i in range(2, 8 if color == "light" else 4):
+            r = p.rect("#tour .next"); p.press(r[0] + r[2] / 2, r[1] + r[3] / 2); time.sleep(1.4); p.look(f"tour-{color}-{i}", False)
+    p.js("localStorage.setItem('powday.v1.toured', '1')")
+def w_live(p):
+    """Feedback on the page as it is now: opened, keyboard away, box tapped, typed, closed (#277, #259)"""
+    see = "[Math.round(scrollY), Math.round(visualViewport.height), Math.round(visualViewport.offsetTop), Math.round(document.querySelector('#tell').getBoundingClientRect().top), Math.round(document.querySelector('#tell').getBoundingClientRect().bottom)]"
+    for n, y in ((1, 300), (2, 300), (3, 1200)):
+        p.go("?zip=98103#powday"); p.js(f"scrollTo(0, {y + 300})"); time.sleep(.7); p.js(f"scrollTo(0, {y})"); time.sleep(1); a = p.y(); p.tap("#feedback"); time.sleep(4); b = p.js(see); p.js("document.activeElement.blur()"); time.sleep(2); c = p.js(see); p.tap("#tellText"); time.sleep(3); d = p.js(see); p.keys("ab"); e = p.js(see); p.look(f"typed-{n}", False); p.tap("#tell .x"); time.sleep(1.5); f = p.y(); p.look(f"closed-{n}", False); p.down()
+        p.say("Feedback live", n, "| list before", a, "opened", b, "keyboard away", c, "tapped", d, "typed", e, "closed", f, "then a swipe moves it to", p.y())
 VISITORS = {
- "why": dict(steps=[w_feedback]),
+ "why": dict(steps=[w_feedback]), "live": dict(dark=False, steps=[w_tour, w_live]),
  "seattle": dict(steps=[s_list, s_headlines, s_popup, s_hold, s_map]),
  "boston": dict(dark=False, zone="America/New_York", first=True, steps=[b_first, b_tour, b_bluebird, b_region, b_search]),
  "denver": dict(zone="America/Denver", steps=[d_list, d_popup, d_pass, d_turn, d_map]),
