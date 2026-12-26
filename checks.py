@@ -70,7 +70,7 @@ def w_found(p):
         p.tap("#search"); time.sleep(2); a = p.js(see); p.keys(w); time.sleep(1.5); p.say("BOX", tag, w, "| tapped", a, "| typed", p.js(see)); p.look(f"box-{tag}", False); time.sleep(3); p.say("BOX", tag, w, "| later", p.js(see))
         if away: p.js("document.activeElement.blur()"); time.sleep(2); p.say("BOX", tag, w, "| away", p.js(see)); p.look(f"box-{tag}-away", False)
     clear = "(() => { const e = document.querySelector('#search'); e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); e.blur(); })()"
-    p.dark(True); time.sleep(5); p.fresh(True); p.go(""); time.sleep(2); moves.tour(3)(p); p.js("scrollTo(0, 0)"); words("first-after-tour", "beach moutain", False); p.js(clear); time.sleep(1); words("second-same-visit", "beech", False); p.js(clear); time.sleep(1); words("third-same-visit", "crystal")
+    p.dark(True); time.sleep(5); p.fresh(True); p.go("?zip=30301#powday"); time.sleep(3); moves.tour(3)(p); p.js("scrollTo(0, 0)"); words("first-after-tour", "beach moutain", False); p.js(clear); time.sleep(1); words("second-same-visit", "beech", False); p.js(clear); time.sleep(1); words("third-same-visit", "crystal")
     p.dark(False); time.sleep(5); p.js("localStorage.setItem('powday.v1.toured', '1')")
     for n, w in enumerate(("beach mo", "crystal", "alpental night", "crystal", "zz")): p.go("?zip=98103#powday"); words(f"fresh-{n + 1}", w)
     p.go("?zip=98103&pass=snow#powday"); p.tap("#onlyHeadlines"); time.sleep(1.5); p.look("all-before", False); p.tap("#clear"); time.sleep(2.5); p.say("ALL", "after Show all resorts", p.js(see)); p.look("all-after", False)
