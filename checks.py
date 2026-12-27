@@ -135,6 +135,12 @@ def w_blackout(p):
         for n in ("Snowbird", "Steamboat", "Big Sky"):
             p.js("(() => { const e = document.querySelector('#search'); e.value = %s; e.dispatchEvent(new Event('input', { bubbles: true })); })()" % json.dumps(n)); time.sleep(1.5); resort(n, swipe=1)(p)
             p.say("OFF", n, json.dumps(p.js("[...document.querySelectorAll('#rows>li:first-child .spot')].map(e => [e.className, e.innerText.trim(), getComputedStyle(e.querySelector('b') ?? e).color, getComputedStyle(e.querySelector('b') ?? e).opacity, e.title || e.closest('[title]')?.title || ''])"))[:900])
+PLAIN = """(() => { const c = document.createElement('canvas'); c.width = c.height = 120; c.id = 'plain'; c.style.cssText = 'position:fixed;left:40px;top:%dpx;width:120px;height:120px;z-index:99999;%s'; document.body.append(c); const g = c.getContext('webgl', { alpha: %s, antialias: false, depth: false }); g.clearColor(1, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT); const b = new Uint8Array(4); g.readPixels(5, 5, 1, 1, g.RGBA, g.UNSIGNED_BYTE, b); return [...b]; })()"""
+def w_plain(p):
+    """Is a plain red WebGL square seen on this device at all? If not, a WebGL picture that is missing is the device's doing, not the page's (Dec 27)"""
+    p.go("?zip=59801#powday"); p.say("PLAIN with alpha", p.js(PLAIN % (300, "", "true")), "without", p.js(PLAIN % (450, "", "false"))); p.js("(() => { const c = document.createElement('canvas'); c.width = c.height = 120; c.style.cssText = 'position:fixed;left:220px;top:300px;z-index:99999'; document.body.append(c); const x = c.getContext('2d'); x.fillStyle = 'lime'; x.fillRect(0, 0, 120, 120); })()"); time.sleep(2); p.look("plain-squares", False); time.sleep(3); p.look("plain-squares-later", False)
+    p.js(HOOK); p.tap("#ways [data-to=map]"); time.sleep(6); p.look("map-with-squares", False)
+    p.js("(() => { const c = document.querySelector('.board canvas'); const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; d.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:50;pointer-events:none'; c.parentElement.append(d); d.getContext('2d').drawImage(c, 0, 0); })()"); time.sleep(1); p.look("copied-to-a-flat-canvas", False)
 def w_clock(p):
     """the clock's bar 2, 5 and 15 seconds after the tour closes, with the line at the top edge and without it (#286)"""
     p.dark(False); time.sleep(6)
@@ -171,5 +177,5 @@ def same_days(p):
     for n in (1, 2): p.tap("#popup .arr.r"); time.sleep(.8); same_look(p, f"arrow-{n}", "#popup", "#popup .arr.r", "#popup .sure", "#popup .blow", "#popup .heat", top=False)
 CHECKS = {
  "same": dict(dark=False, first=True, at=(47.66, -122.34), country="US", steps=[same_tour, same_kinds, same_popup, same_region, same_menus, same_tip, same_feedback, same_dark, same_days]),
- "blackout": dict(dark=True, steps=[w_blackout]), "fall": dict(dark=True, steps=[w_fall]), "rest": dict(dark=False, steps=[w_rest]), "fingers": dict(dark=False, steps=[w_fingers]), "moves": dict(dark=False, steps=[w_moves]), "found": dict(dark=False, steps=[w_found]), "glance": dict(dark=False, steps=[w_search, w_clock]), "live": dict(dark=False, steps=[w_tour, w_live]), "why": dict(steps=[w_feedback]), "last": dict(dark=False, steps=[w_tour, w_top]), "strip": dict(dark=False, steps=[w_strip]), "below": dict(dark=False, steps=[w_below]),
+ "blackout": dict(dark=True, steps=[w_blackout]), "plain": dict(dark=True, steps=[w_plain]), "fall": dict(dark=True, steps=[w_fall]), "rest": dict(dark=False, steps=[w_rest]), "fingers": dict(dark=False, steps=[w_fingers]), "moves": dict(dark=False, steps=[w_moves]), "found": dict(dark=False, steps=[w_found]), "glance": dict(dark=False, steps=[w_search, w_clock]), "live": dict(dark=False, steps=[w_tour, w_live]), "why": dict(steps=[w_feedback]), "last": dict(dark=False, steps=[w_tour, w_top]), "strip": dict(dark=False, steps=[w_strip]), "below": dict(dark=False, steps=[w_below]),
 }
