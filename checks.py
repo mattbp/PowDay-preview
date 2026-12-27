@@ -116,6 +116,25 @@ def w_rest(p):
     p.go("?zip=98103&pass=snow#powday"); p.tap("#onlyHeadlines"); time.sleep(1.5); p.look("all-before", False); p.tap("#clear"); time.sleep(2.5); p.say("ALL", "after Show all resorts", p.js(see)); p.look("all-after", False)
     p.js("localStorage.removeItem('powday.v1.tips')"); p.go("?zip=98103#powday"); p.js("Object.keys(localStorage)"); p.say("kept", p.js("JSON.stringify(Object.keys(localStorage))"))
     for n in range(5): moves.resort(nth=n, swipe=0, close="x")(p)
+HOOK = """(() => { window.glog = []; const make = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, o) { const g = make.call(this, kind, kind === 'webgl' && window.keepit ? { ...o, preserveDrawingBuffer: true } : o); if (kind === 'webgl') { window.gg = g; window.gc = this; if (!g) glog.push('no webgl'); else { const d = g.getExtension('WEBGL_debug_renderer_info'); glog.push(d ? g.getParameter(d.UNMASKED_RENDERER_WEBGL) : 'renderer unknown', 'largest texture ' + g.getParameter(g.MAX_TEXTURE_SIZE)); const link = g.linkProgram.bind(g), pic = g.texImage2D.bind(g), arr = g.drawArrays.bind(g); window.draws = 0;
+ g.linkProgram = p => { link(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) glog.push('link failed ' + g.getProgramInfoLog(p)); }; g.texImage2D = (...a) => { pic(...a); const e = g.getError(); if (e) glog.push('texture error ' + e); };
+ g.drawArrays = (...a) => { arr(...a); draws++; if (draws > 400 && draws % 50 > 1) return; const w = Math.min(g.drawingBufferWidth, 300), h = Math.min(g.drawingBufferHeight, 300), small = !!g.getParameter(g.FRAMEBUFFER_BINDING), b = new Uint8Array(w * h * 4); g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, b); let n = 0; for (let i = 0; i < b.length; i += 4) if (b[i] || b[i + 1]) n++; (small ? window.inField ??= [] : window.onScreen ??= []).push(n); const e = g.getError(); if (e && glog.length < 12) glog.push('draw error ' + e); }; } } return g; }; })()"""
+FALL = "(() => { const b = document.querySelector('.fell'), c = window.gc, s = c && getComputedStyle(c); return { says: b?.innerText.replace(/\\s+/g, ' '), label: b?.getAttribute('aria-label'), draws: window.draws, field: (window.inField ?? []).slice(-3), screen: (window.onScreen ?? []).slice(-3), size: c && [c.width, c.height, c.clientWidth, c.clientHeight], seen: s && [s.visibility, s.opacity, s.display, s.transform, s.mixBlendMode], log: window.glog, less: matchMedia('(prefers-reduced-motion:reduce)').matches }; })()"
+def w_fall(p):
+    """Does the last 24 hours of snow show on the map (#316) on a phone, also as a still? Missoula's Android showed none on Dec 27"""
+    p.dark(True); time.sleep(4)
+    for name, keep in (("as-it-is", False), ("kept-buffer", True)):
+        p.go("?zip=59801#powday"); p.js(HOOK); p.js("window.keepit = " + str(keep).lower()); p.tap("#ways [data-to=map]")
+        for n in range(4): time.sleep(2); p.say("FALL", name, n, json.dumps(p.js(FALL))); p.look(f"{name}-{n}", False)
+        p.js("document.querySelector('.fell')?.scrollIntoView({ block: 'center' })"); time.sleep(1); p.tap(".fell"); time.sleep(.6); p.say("FALL", name, "tapped", json.dumps(p.js(FALL))); p.look(name + "-tapped", False); time.sleep(12); p.say("FALL", name, "later", json.dumps(p.js(FALL))); p.look(name + "-later", False)
+def w_blackout(p):
+    """With Ikon Base in the holiday week: how does a blacked out day without snow look, in the list and in the popup?"""
+    from moves import resort
+    for dark in (True, False):
+        p.dark(dark); time.sleep(4); p.go("?zip=84101&pass=ikon-base#powday"); p.look("list")
+        for n in ("Snowbird", "Steamboat", "Big Sky"):
+            p.js("(() => { const e = document.querySelector('#search'); e.value = %s; e.dispatchEvent(new Event('input', { bubbles: true })); })()" % json.dumps(n)); time.sleep(1.5); resort(n, swipe=1)(p)
+            p.say("OFF", n, json.dumps(p.js("[...document.querySelectorAll('#rows>li:first-child .spot')].map(e => [e.className, e.innerText.trim(), getComputedStyle(e.querySelector('b') ?? e).color, getComputedStyle(e.querySelector('b') ?? e).opacity, e.title || e.closest('[title]')?.title || ''])"))[:900])
 def w_clock(p):
     """the clock's bar 2, 5 and 15 seconds after the tour closes, with the line at the top edge and without it (#286)"""
     p.dark(False); time.sleep(6)
@@ -152,5 +171,5 @@ def same_days(p):
     for n in (1, 2): p.tap("#popup .arr.r"); time.sleep(.8); same_look(p, f"arrow-{n}", "#popup", "#popup .arr.r", "#popup .sure", "#popup .blow", "#popup .heat", top=False)
 CHECKS = {
  "same": dict(dark=False, first=True, at=(47.66, -122.34), country="US", steps=[same_tour, same_kinds, same_popup, same_region, same_menus, same_tip, same_feedback, same_dark, same_days]),
- "rest": dict(dark=False, steps=[w_rest]), "fingers": dict(dark=False, steps=[w_fingers]), "moves": dict(dark=False, steps=[w_moves]), "found": dict(dark=False, steps=[w_found]), "glance": dict(dark=False, steps=[w_search, w_clock]), "live": dict(dark=False, steps=[w_tour, w_live]), "why": dict(steps=[w_feedback]), "last": dict(dark=False, steps=[w_tour, w_top]), "strip": dict(dark=False, steps=[w_strip]), "below": dict(dark=False, steps=[w_below]),
+ "blackout": dict(dark=True, steps=[w_blackout]), "fall": dict(dark=True, steps=[w_fall]), "rest": dict(dark=False, steps=[w_rest]), "fingers": dict(dark=False, steps=[w_fingers]), "moves": dict(dark=False, steps=[w_moves]), "found": dict(dark=False, steps=[w_found]), "glance": dict(dark=False, steps=[w_search, w_clock]), "live": dict(dark=False, steps=[w_tour, w_live]), "why": dict(steps=[w_feedback]), "last": dict(dark=False, steps=[w_tour, w_top]), "strip": dict(dark=False, steps=[w_strip]), "below": dict(dark=False, steps=[w_below]),
 }
