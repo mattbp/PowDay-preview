@@ -1,74 +1,74 @@
 {
- "grandjunction": {
-  "place": "Grand Junction, CO",
+ "anchorage": {
+  "place": "Anchorage, AK",
   "at": [
-   39.06,
-   -108.55
+   61.22,
+   -149.9
   ],
-  "zone": "America/Denver",
-  "find": "colorado",
+  "zone": "America/Anchorage",
+  "find": "alaska",
   "country": "US",
-  "pass": "power",
+  "pass": "indy-base",
   "dark": true
  },
- "sacramento": {
-  "place": "Sacramento, CA",
+ "toronto": {
+  "place": "Toronto, ON",
   "at": [
-   38.58,
-   -121.49
+   43.65,
+   -79.38
   ],
-  "zone": "America/Los_Angeles",
-  "find": "california",
-  "country": "US",
-  "pass": "snow",
-  "dark": false
- },
- "atlanta": {
-  "place": "Atlanta, GA",
-  "at": [
-   33.75,
-   -84.39
-  ],
-  "zone": "America/New_York",
-  "find": "north carolina",
-  "country": "US",
-  "pass": "alliance",
-  "dark": true
- },
- "flagstaff": {
-  "place": "Flagstaff, AZ",
-  "at": [
-   35.2,
-   -111.65
-  ],
-  "zone": "America/Phoenix",
-  "find": "arizona",
-  "country": "US",
-  "pass": "alliance",
-  "dark": false
- },
- "charlotte": {
-  "place": "Charlotte, NC",
-  "at": [
-   35.23,
-   -80.84
-  ],
-  "zone": "America/New_York",
-  "find": "north carolina",
-  "country": "US",
-  "pass": "epic-local",
-  "dark": false
- },
- "thunderbay": {
-  "place": "Thunder Bay, ON",
-  "at": [
-   48.38,
-   -89.25
-  ],
-  "zone": "America/Thunder_Bay",
+  "zone": "America/Toronto",
   "find": "ontario",
   "country": "CA",
+  "pass": "collective",
+  "dark": true
+ },
+ "moncton": {
+  "place": "Moncton, NB",
+  "at": [
+   46.09,
+   -64.77
+  ],
+  "zone": "America/Moncton",
+  "find": "new brunswick",
+  "country": "CA",
   "pass": "epic",
+  "dark": true
+ },
+ "reno": {
+  "place": "Reno, NV",
+  "at": [
+   39.53,
+   -119.81
+  ],
+  "zone": "America/Los_Angeles",
+  "find": "nevada",
+  "country": "US",
+  "pass": null,
+  "dark": true
+ },
+ "rapidcity": {
+  "place": "Rapid City, SD",
+  "at": [
+   44.08,
+   -103.23
+  ],
+  "zone": "America/Denver",
+  "find": "south dakota",
+  "country": "US",
+  "pass": "freedom",
   "dark": false
+ },
+ "missoula": {
+  "place": "Missoula, MT",
+  "at": [
+   46.87,
+   -113.99
+  ],
+  "zone": "America/Denver",
+  "find": "montana",
+  "country": "US",
+  "pass": null,
+  "dark": true
  }
 }

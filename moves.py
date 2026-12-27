@@ -143,3 +143,11 @@ def to_day(p, days, by="arrow", most=18):
     p.look(f"reached-{want}-by-{by}")
 @move
 def tips(p, on=False): p.tap("#popup .x") if p.js("!!document.querySelector('#popup[open]')") else None; p.js("scrollTo(0, 0)"); p.tap("#skier"); p.tap("#skiers .gear"); p.look("settings"); p.tap(f"#skiers [data-tips={'On' if on else 'Off'}]"); p.look("tips-" + ("on" if on else "off")); p.tap("#skier"); p.say("tips are kept as", p.js("JSON.parse(localStorage.getItem('powday.v1'))?.tips"), "shown so far", p.js("localStorage.getItem('powday.v1.tips')"))
+FELL = "(() => { const b = document.querySelector('.fell'), c = document.querySelector('.board canvas'); return { shown: !!b && !b.hidden, says: b?.innerText.replace(/\\s+/g, ' '), label: b?.getAttribute('aria-label'), drawn: c && getComputedStyle(c).visibility }; })()"
+@move
+def snowmap(p, stop=True):
+    """the map with the last 24 hours of snow playing over it (#316): what does it say, can it be stopped, and is it clear what the colors mean?"""
+    p.js("scrollTo(0, 0)"); p.tap("#ways [data-to=map]")
+    for n in range(4): time.sleep(1.2); p.say("SNOWMAP", n, "|", json.dumps(p.js(FELL), ensure_ascii=False)); p.look(f"snowmap-{n}", False)
+    if stop and p.js("document.querySelector('.fell')?.hidden === false"): p.tap(".fell"); time.sleep(1); p.say("SNOWMAP after a tap |", json.dumps(p.js(FELL), ensure_ascii=False)); p.look("snowmap-tapped")
+    time.sleep(8); p.say("SNOWMAP later |", json.dumps(p.js(FELL), ensure_ascii=False)); p.look("snowmap-later")
