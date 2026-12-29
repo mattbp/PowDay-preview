@@ -85,7 +85,8 @@ def away(p, seconds=8): """puts the phone away, or goes to another tab, and retu
 @move
 def wrong(p, sel, nth=0, what="wrong tap"):
     """taps something that looks as if it does something. What does the page do?"""
-    if ".logo" in sel: return p.say(what, "| not tapped: it opens the resort's own site, and later taps would land there (Dec 27)")
+    away = p.js(f"document.querySelectorAll({json.dumps(sel)})[{nth}]?.closest('a')?.host ?? ''") # a logo, a name (Dec 27) and a drive time (Dec 29) are links to other sites, and later taps would land there
+    if away or ".logo" in sel: return p.say(what, "| not tapped: it's a link to", away)
     a = p.js(SEEN); p.tap(sel, nth); b = p.js(SEEN); p.say(what, "|", "nothing happened" if a == b else json.dumps(b, ensure_ascii=False)); p.look("tapped-" + what.replace(" ", "-")); p.close()
 @move
 def tour(p, leave=99):
