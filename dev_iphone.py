@@ -50,6 +50,9 @@ class IPhone(Device):
     def back(s): s.tap("#popup .x") # an iPhone has no Back button
     def keys(s, t):
         """Taps the phone's own keys where it can. The other way types as from a keyboard with a wire: the phone's own keyboard goes away and comes back at each letter, and Safari then moves the page. That made a fault that no visitor has (#311, Dec 26)"""
+        for _ in range(8): # a slow Mac brings its keyboard late (Dec 27)
+            if s.js("visualViewport.height < 460"): break
+            time.sleep(.7)
         if t.replace(" ", "").isalpha() and t.isascii() and s.js("visualViewport.height < 460 && screen.height > innerWidth + 200"): return s.fingers(t.lower())
         s.say("typed as from a wired keyboard, so a page that moves here is no finding"); s.do("keys", keys=list(t)); time.sleep(1)
     def fingers(s, t): # taps the phone's own keys, as a visitor does. Places read from pictures of an iPhone 17 upright

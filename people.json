@@ -1,74 +1,74 @@
 {
- "anchorage": {
-  "place": "Anchorage, AK",
+ "jackson": {
+  "place": "Jackson, WY",
   "at": [
-   61.22,
-   -149.9
-  ],
-  "zone": "America/Anchorage",
-  "find": "alaska",
-  "country": "US",
-  "pass": "indy-base",
-  "dark": true
- },
- "toronto": {
-  "place": "Toronto, ON",
-  "at": [
-   43.65,
-   -79.38
-  ],
-  "zone": "America/Toronto",
-  "find": "ontario",
-  "country": "CA",
-  "pass": "collective",
-  "dark": true
- },
- "moncton": {
-  "place": "Moncton, NB",
-  "at": [
-   46.09,
-   -64.77
-  ],
-  "zone": "America/Moncton",
-  "find": "new brunswick",
-  "country": "CA",
-  "pass": "epic",
-  "dark": true
- },
- "reno": {
-  "place": "Reno, NV",
-  "at": [
-   39.53,
-   -119.81
-  ],
-  "zone": "America/Los_Angeles",
-  "find": "nevada",
-  "country": "US",
-  "pass": null,
-  "dark": true
- },
- "rapidcity": {
-  "place": "Rapid City, SD",
-  "at": [
-   44.08,
-   -103.23
+   43.48,
+   -110.76
   ],
   "zone": "America/Denver",
-  "find": "south dakota",
+  "find": "wyoming",
   "country": "US",
-  "pass": "freedom",
+  "pass": "ikon",
+  "dark": true
+ },
+ "calgary": {
+  "place": "Calgary, AB",
+  "at": [
+   51.05,
+   -114.07
+  ],
+  "zone": "America/Edmonton",
+  "find": "alberta",
+  "country": "CA",
+  "pass": "epic-local",
   "dark": false
  },
- "missoula": {
-  "place": "Missoula, MT",
+ "ottawa": {
+  "place": "Ottawa, ON",
   "at": [
-   46.87,
-   -113.99
+   45.42,
+   -75.7
+  ],
+  "zone": "America/Toronto",
+  "find": "quebec",
+  "country": "CA",
+  "pass": null,
+  "dark": false
+ },
+ "hartford": {
+  "place": "Hartford, CT",
+  "at": [
+   41.76,
+   -72.69
+  ],
+  "zone": "America/New_York",
+  "find": "connecticut",
+  "country": "US",
+  "pass": "indy",
+  "dark": true
+ },
+ "saltlake": {
+  "place": "Salt Lake City, UT",
+  "at": [
+   40.76,
+   -111.89
   ],
   "zone": "America/Denver",
-  "find": "montana",
+  "find": "utah",
   "country": "US",
-  "pass": null,
+  "pass": "ikon-base",
   "dark": true
+ },
+ "indianapolis": {
+  "place": "Indianapolis, IN",
+  "at": [
+   39.77,
+   -86.16
+  ],
+  "zone": "America/Indiana/Indianapolis",
+  "find": "indiana",
+  "country": "US",
+  "pass": "epic",
+  "dark": false
  }
 }

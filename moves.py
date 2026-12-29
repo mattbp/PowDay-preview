@@ -85,6 +85,7 @@ def away(p, seconds=8): """puts the phone away, or goes to another tab, and retu
 @move
 def wrong(p, sel, nth=0, what="wrong tap"):
     """taps something that looks as if it does something. What does the page do?"""
+    if ".logo" in sel: return p.say(what, "| not tapped: it opens the resort's own site, and later taps would land there (Dec 27)")
     a = p.js(SEEN); p.tap(sel, nth); b = p.js(SEEN); p.say(what, "|", "nothing happened" if a == b else json.dumps(b, ensure_ascii=False)); p.look("tapped-" + what.replace(" ", "-")); p.close()
 @move
 def tour(p, leave=99):
@@ -151,3 +152,28 @@ def snowmap(p, stop=True):
     for n in range(4): time.sleep(1.2); p.say("SNOWMAP", n, "|", json.dumps(p.js(FELL), ensure_ascii=False)); p.look(f"snowmap-{n}", False)
     if stop and p.js("document.querySelector('.fell')?.hidden === false"): p.tap(".fell"); time.sleep(1); p.say("SNOWMAP after a tap |", json.dumps(p.js(FELL), ensure_ascii=False)); p.look("snowmap-tapped")
     time.sleep(8); p.say("SNOWMAP later |", json.dumps(p.js(FELL), ensure_ascii=False)); p.look("snowmap-later")
+
+@move
+def pickday(p, days=(), place=0, swipe=0):
+    """"Pick My Great Day" (#342), or "Compare favorites" when Favorites is on (#340): the button at the bottom, days switched on or off (0 is today), then one of the places"""
+    if not p.tap("#pickday"): return p.say("no such button")
+    time.sleep(1.2); p.text("PICK opens", "#mine", 1200); p.look("pick-opens")
+    for d in days: p.tap(f"#mine [data-pick='{d}']")
+    if days: p.text("PICK days " + " ".join(map(str, days)), "#mine", 1200); p.look("pick-days")
+    if swipe and p.rect("#mine .sbs"): p.over("#mine .sbs", -220); p.look("pick-swiped")
+    if place is not None and p.tap("#mineBody [data-id]", place): time.sleep(1.2); p.text("PICK's place", "#popup", 1300); p.look("pick-place"); p.tap("#popup .x"); time.sleep(.8); p.look("pick-again")
+    p.close(); p.close(); state(p, "left the picker")
+@move
+def reach(p, minutes):
+    """the longest drive for Best day (#398): 180, 360, 600 or 0 for any"""
+    p.js("scrollTo(0, 0)"); p.tap(f"[data-reach='{minutes}']"); time.sleep(1); p.names(f"best within {minutes}"); p.look(f"reach-{minutes}")
+@move
+def links(p):
+    """in an open popup: which links are at the bottom, and where do they go? They are never tapped"""
+    p.say("LINKS", json.dumps(p.js("[...document.querySelectorAll('#popup a')].map(a => [a.innerText.trim() || a.getAttribute('aria-label') || a.title, a.host])"), ensure_ascii=False)); p.js("(() => { const e = document.querySelector('#popup'); e.scrollTop = e.scrollHeight; })()"); p.look("popup-bottom")
+@move
+def tile(p, name, nth=2):
+    """taps one day of a resort in the list, as many days on as nth, and sees whether the popup opens there (#412)"""
+    p.js(f"(() => {{ document.querySelectorAll('[data-mine]').forEach(e => delete e.dataset.mine); const l = [...document.querySelectorAll('#rows>li')].find(e => e.querySelector('.name')?.innerText.toLowerCase().includes({json.dumps(name.lower())})); if (l) l.querySelectorAll('.spot')[{nth}].dataset.mine = 1; }})()")
+    if not p.tap("[data-mine]"): return p.say("couldn't find", name)
+    time.sleep(1); p.say("TILE", name, nth, "|", json.dumps(p.js(HOURS), ensure_ascii=False)); p.text("popup", "#popup", 1300); p.look("a-later-day"); p.tap("#popup .x"); p.close()
