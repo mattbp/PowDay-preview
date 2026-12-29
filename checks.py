@@ -187,7 +187,7 @@ def w_missed(p):
         do(f"{n} headlines", "#onlyHeadlines"); p.js("(() => { const e = document.querySelector('#sort'); e.value = 'pow'; e.dispatchEvent(new Event('change', { bubbles: true })); })()"); time.sleep(1.5)
         do(f"{n} reach", "[data-reach='600']"); do(f"{n} map", "#ways [data-to=map]"); time.sleep(3); p.look(f"missed-{n}-map", False); do(f"{n} map again", "#ways [data-to=map]"); do(f"{n} list", "#ways [data-to=list]"); p.look(f"missed-{n}-list", False)
 CHECKS = {
- "missed": dict(dark=True, steps=[w_missed]),
+ "missed": dict(dark=True, at=(47.66, -122.34), country="US", steps=[w_missed]),
  "same": dict(dark=False, first=True, at=(47.66, -122.34), country="US", steps=[same_tour, same_kinds, same_popup, same_region, same_menus, same_tip, same_feedback, same_dark, same_days]),
  "blackout": dict(dark=True, steps=[w_blackout]), "plain": dict(dark=True, steps=[w_plain]), "fall": dict(dark=True, steps=[w_fall]), "rest": dict(dark=False, steps=[w_rest]), "fingers": dict(dark=False, steps=[w_fingers]), "moves": dict(dark=False, steps=[w_moves]), "found": dict(dark=False, steps=[w_found]), "glance": dict(dark=False, steps=[w_search, w_clock]), "live": dict(dark=False, steps=[w_tour, w_live]), "why": dict(steps=[w_feedback]), "last": dict(dark=False, steps=[w_tour, w_top]), "strip": dict(dark=False, steps=[w_strip]), "below": dict(dark=False, steps=[w_below]),
 }
