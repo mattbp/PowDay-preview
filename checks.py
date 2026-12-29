@@ -175,7 +175,19 @@ def same_days(p):
     """the hours' arrows, two days on (#298)"""
     p.dark(False); time.sleep(5); p.go("#powday"); p.tap('li[data-id="crystal-mountain-wa"] .snow'); time.sleep(1.5)
     for n in (1, 2): p.tap("#popup .arr.r"); time.sleep(.8); same_look(p, f"arrow-{n}", "#popup", "#popup .arr.r", "#popup .sure", "#popup .blow", "#popup .heat", top=False)
+def w_missed(p):
+    """Seattle, Dec 29, Android: from a friend's link a tap on a resort opened nothing, and with Headlines on a tap on Map switched Headlines off. What does the page get?"""
+    log = "(() => { window.got = []; for (const k of ['pointerdown', 'pointerup', 'pointercancel', 'click']) addEventListener(k, e => got.push([k, Math.round(e.clientX), Math.round(e.clientY), (e.target.id || e.target.className?.baseVal || e.target.className || e.target.tagName) + '']), true); })()"
+    see = "(() => { const g = window.got; window.got = []; return { got: g, on: [...document.querySelectorAll('#ways [aria-pressed=true], .chips [aria-pressed=true]')].map(e => e.innerText.replace(/\\s+/g, ' ')), popup: !!document.querySelector('#popup[open]'), at: location.search, y: Math.round(scrollY), high: innerHeight, seen: [visualViewport.height, visualViewport.offsetTop, visualViewport.scale] }; })()"
+    def do(what, sel): r = p.rect(sel); p.tap(sel); time.sleep(1); p.say("MISSED", what, "| there", [round(v) for v in r[:4]] if r else r, "|", json.dumps(p.js(see), ensure_ascii=False))
+    for n, link in enumerate(("?pass=epic#powday", "?pass=epic#powday", "#powday", "?pass=epic#greatday")):
+        if n == 1: # as Seattle did: a popup, the list scrolled, then the link
+            p.go(""); p.down(); p.js("scrollTo(0, 0)"); p.tap("#rows>li .snow", 2); p.tap("#popup .x")
+        p.go(link); p.js(log); do(f"{n} resort", 'li[data-id="stevens-pass-wa"] .snow'); p.look(f"missed-{n}-resort", False); p.close(); p.js(see)
+        do(f"{n} headlines", "#onlyHeadlines"); p.js("(() => { const e = document.querySelector('#sort'); e.value = 'pow'; e.dispatchEvent(new Event('change', { bubbles: true })); })()"); time.sleep(1.5)
+        do(f"{n} reach", "[data-reach='600']"); do(f"{n} map", "#ways [data-to=map]"); time.sleep(3); p.look(f"missed-{n}-map", False); do(f"{n} map again", "#ways [data-to=map]"); do(f"{n} list", "#ways [data-to=list]"); p.look(f"missed-{n}-list", False)
 CHECKS = {
+ "missed": dict(dark=True, steps=[w_missed]),
  "same": dict(dark=False, first=True, at=(47.66, -122.34), country="US", steps=[same_tour, same_kinds, same_popup, same_region, same_menus, same_tip, same_feedback, same_dark, same_days]),
  "blackout": dict(dark=True, steps=[w_blackout]), "plain": dict(dark=True, steps=[w_plain]), "fall": dict(dark=True, steps=[w_fall]), "rest": dict(dark=False, steps=[w_rest]), "fingers": dict(dark=False, steps=[w_fingers]), "moves": dict(dark=False, steps=[w_moves]), "found": dict(dark=False, steps=[w_found]), "glance": dict(dark=False, steps=[w_search, w_clock]), "live": dict(dark=False, steps=[w_tour, w_live]), "why": dict(steps=[w_feedback]), "last": dict(dark=False, steps=[w_tour, w_top]), "strip": dict(dark=False, steps=[w_strip]), "below": dict(dark=False, steps=[w_below]),
 }
