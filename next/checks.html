@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<!-- Checks that need a real browser: where things sit, clipping, scrolling, and how long drawing takes. Copy this file beside
+     a built index.html and open it. It opens the page at several sizes and writes a line for each check. -->
+<meta charset="utf-8"><title>Browser checks</title>
+<style>body{margin:0;font:13px/1.4 monospace}pre{white-space:pre-wrap;margin:8px}iframe{border:0}</style>
+<p>Checks start in a moment</p><pre id="out"></pre>
+<script type="module">
+const out = document.getElementById('out'), zip = '?zip=98027', sleep = ms => new Promise(r => setTimeout(r, ms));
+const STARS = 'crystal-mountain-wa hurricane-ridge-wa tamarack-id stowe-vt mammoth-mountain-ca cypress-mountain-bc granlibakken-ca'.split(' ');
+localStorage.setItem('powday.v1', JSON.stringify({ favorites: STARS })); // starred resorts have reports under them
+let bad = 0;
+const line = (ok, text) => { if (ok === false) bad++; out.textContent += `${ok === null ? '     ' : ok ? 'pass ' : 'FAIL '}${text}\n`; };
+async function open(width, height, hash = '#powday') {
+  document.querySelector('iframe')?.remove();
+  const f = document.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.style.cssText = `width:${width}px;height:${height}px`; f.src = `index.html${zip}&t=${Math.random()}${hash}`; document.body.append(f);
+  await new Promise(r => f.onload = r);
+  const w = f.contentWindow, d = w.document, errors = [];
+  w.addEventListener('error', e => errors.push(e.message));
+  for (let i = 0; i < 100 && !d.querySelector('#rows li[data-id]'); i++) await sleep(100);
+  f.style.width = `${width + w.innerWidth - d.documentElement.clientWidth}px`; // a phone's scroll bar takes no room
+  await sleep(1200); // drive times
+  return { w, d, errors, $: id => d.getElementById(id), rows: () => [...d.querySelectorAll('#rows li')] };
+}
+const frame = w => new Promise(r => w.requestAnimationFrame(r)), rect = e => e.getBoundingClientRect();
+async function run() {
+  if (!location.search.includes('scroll')) await places();
+  await scrolling();
+  out.textContent += bad ? `DONE, ${bad} FAILED` : 'DONE, all pass';
+}
+async function places() {
+  for (const [width, height] of [[1360, 860], [1000, 800], [900, 700], [390, 844], [360, 640], [320, 568]]) for (const hash of ['#powday', '#bluebird', '#groomerday']) {
+    const p = await open(width, height, hash), at = `${width} px ${hash.slice(1)}`, { w, d } = p, faults = [], marks = new Map();
+    if (d.documentElement.scrollWidth > w.innerWidth) faults.push(`page is ${d.documentElement.scrollWidth} px wide`);
+    const seen = () => { // the rows cover the view, one right under the other, with the day names on top
+      for (const a of d.getAnimations()) a.finish(); // the top bar's slide
+      const li = p.rows().map(rect), names = rect(p.$('days'));
+      if (new Set(p.rows().filter(l => !l.matches('.told')).map(l => rect(l).height)).size > 1) faults.push('rows of different heights');
+      for (const c of d.querySelectorAll('.under > span')) if (c.children.length) { const l = rect(c.firstElementChild).left, r = rect(c.lastElementChild).right, b = rect(c); if (r - l > b.width) marks.set(c.children.length, Math.max(marks.get(c.children.length) ?? 0, Math.round(r - l - b.width))); }
+      if (li.some((r, i) => i && Math.abs(r.top - li[i - 1].bottom) > .6)) faults.push(`rows don't meet at ${w.scrollY}`);
+      if (li.at(-1).bottom < w.innerHeight - 1 && w.scrollY < 40000) faults.push(`empty below at ${w.scrollY}`);
+      const bar = rect(d.querySelector('.top')), shown = width >= 900 || d.querySelector('main').matches('.bar');
+      if (w.scrollY > 400 && Math.abs(bar.top - (shown ? 0 : -bar.height)) > 1) faults.push(`the top bar is at ${Math.round(bar.top)} at ${w.scrollY}`);
+      if (w.scrollY > 400 && (li[0].top > names.bottom || Math.abs(names.top - (shown ? bar.height : 0)) > 1)) faults.push(`empty above, or the day names moved, at ${w.scrollY}`);
+      for (const h of d.querySelectorAll('#rows .spot .hatch')) { const a = rect(h), b = rect(h.closest('.spot')); if (a.left < b.left - 1 || a.right > b.right + 1 || a.bottom > b.bottom + 1) faults.push(`a hatch leaves its box at ${w.scrollY}`); }
+      for (const e of d.querySelectorAll('.who h2 .report')) if (e.clientWidth < 60 && e.scrollWidth > e.clientWidth) faults.push(`${e.closest('li').dataset.id} has no room for its name`);
+      for (const e of d.querySelectorAll('#rows .who, #rows .facts')) if (rect(e).right > width + 1) faults.push(`${e.closest('li').dataset.id} is cut off`);
+    };
+    seen();
+    if (hash === '#powday') { // every report opened, then closed again further down
+      for (const id of STARS) d.querySelector(`[data-id="${id}"] .say`)?.click();
+      await sleep(30);
+      for (const y of [0, 700, 1500, 2600]) { w.scrollTo(0, y); await frame(w); await sleep(30); seen(); for (const e of d.querySelectorAll('.rep *')) if (rect(e).right > width + 1 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' && !e.closest('.sr,svg,.wn')) faults.push(`report: ${e.className || e.tagName} ${e.textContent.slice(0, 20)}`); }
+      for (let y = 0; y < 4000; y += 250) { w.scrollTo(0, y); await frame(w); for (const id of [...d.querySelectorAll('.say[aria-expanded=true]')].map(b => b.closest('li').dataset.id)) d.querySelector(`[data-id="${id}"] .say`).click(); }
+      w.scrollTo(0, 0); await frame(w); await sleep(60);
+      if (d.querySelectorAll('.rep').length < 2) faults.push('no reports');
+    }
+    for (const y of [3000, 3300, 21000, 900]) { w.scrollTo(0, y); await frame(w); await frame(w); await sleep(30); seen(); }
+    for (const y of [0, 9000]) {
+      w.scrollTo(0, y); await frame(w); await sleep(60);
+      const cells = p.rows().map(l => l.querySelector('.snow')).filter(c => rect(c).top > rect(p.$('days')).bottom && rect(c).bottom < w.innerHeight);
+      for (const c of [cells[0], cells.at(-1)]) {
+        const r = rect(c); c.dispatchEvent(new w.MouseEvent('click', { bubbles: true, detail: 1, clientX: r.left + 20, clientY: r.top + r.height / 2 }));
+        const b = rect(p.$('popup'));
+        if (!p.$('popup').open || b.left < 0 || b.top < 0 || b.right > w.innerWidth || b.bottom > w.innerHeight || p.$('popup').scrollWidth > p.$('popup').clientWidth) faults.push(`popup ${[b.left, b.top, b.right, b.bottom].map(Math.round)}`);
+        const flags = [...d.querySelectorAll('#popup .wn')].map(rect); if (flags.some((f, i) => i && Math.abs(f.top - flags[i - 1].top) < 2 && f.left < flags[i - 1].right)) faults.push('wind flags touch');
+        p.$('popup').close();
+      }
+    }
+    p.$('onlySmall').click(); await sleep(60); for (const y of [0, 3000, 9000]) { w.scrollTo(0, y); await frame(w); await sleep(30); seen(); }
+    p.$('all').click();
+    w.scrollTo(0, 5000); await frame(w); await sleep(60); p.$('sort').value = 'resort'; p.$('sort').dispatchEvent(new w.Event('change')); const off = () => Math.abs(rect(p.rows()[0]).top - rect(p.$('days')).bottom); for (let i = 0; i < 20 && off() > 2; i++) await sleep(50);
+    if (off() > 2) faults.push(`a new sort does not start at the first row: row ${p.rows()[0].ariaPosInSet} is off by ${Math.round(off())} at ${w.scrollY}`);
+    if (marks.size) faults.push(`marks too wide by ${[...marks].map(([n, px]) => `${px} px with ${n}`).join(', ')}`);
+    line(!faults.length && !p.errors.length, `${at}: no gaps, nothing cut off, popup on screen${faults.length || p.errors.length ? `: ${[...new Set([...faults, ...p.errors])].slice(0, 6).join('; ')}` : ''}`);
+  }
+  for (const [width, height] of [[1360, 860], [390, 844]]) { // the top bar
+    const p = await open(width, height), { w, d } = p, faults = [], wide = width >= 900, to = async y => { w.scrollTo(0, y); await frame(w); await frame(w); await sleep(260); }, bar = () => Math.round(rect(d.querySelector('.top')).top), high = rect(d.querySelector('.top')).height, first = () => Math.abs(rect(p.rows()[0]).top - rect(p.$('days')).bottom) <= 2 && p.rows()[0].ariaPosInSet === '1';
+    await to(5000); if (bar() !== (wide ? 0 : -high)) faults.push(`after going down it is at ${bar()}`);
+    await to(4980); if (!wide && bar() === 0) faults.push('it comes back too soon');
+    await to(4940); if (bar() !== 0) faults.push('it does not come back on the way up');
+    await to(4960); if (bar() !== (wide ? 0 : -high)) faults.push('it does not leave again');
+    await to(4900); p.$('search').focus({ preventScroll: true }); await to(5200); if (bar() !== 0) faults.push('it leaves while the search is in use');
+    for (const text of ['m', 'mo', 'mou']) { p.$('search').value = text; p.$('search').dispatchEvent(new w.Event('input', { bubbles: true })); await sleep(120); if (d.activeElement !== p.$('search') || bar() !== 0) faults.push(`typing "${text}" moves it`); }
+    if (!first()) faults.push('a search does not start at the first row');
+    p.$('search').value = ''; p.$('search').dispatchEvent(new w.Event('input')); p.$('search').blur();
+    for (const [name, act] of [['a filter', () => p.$('onlySmall').click()], ['all', () => p.$('all').click()], ['a view', () => { p.$('skier').click(); d.querySelector('#skiers [data-view=blue]').click(); }]]) { await to(3000); await to(2900); act(); await sleep(400); if (!first() || bar() !== 0) faults.push(`${name} does not start at the first row`); }
+    await to(3000); await to(2900); p.$('pass').click(); await sleep(60); const m = rect(p.$('passes')); if (m.top < 0 || m.bottom > w.innerHeight) faults.push('the pass list leaves the screen');
+    line(!faults.length && !p.errors.length, `the top bar at ${width} px${faults.length || p.errors.length ? `: ${[...faults, ...p.errors].join('; ')}` : ''}`);
+  }
+  for (const width of [320, 390, 430, 1360]) { // the arrows beside the filters
+    const p = await open(width, 844), { w, d } = p, s = d.querySelector('.chips'), faults = [], room = s.scrollWidth - s.clientWidth, on = () => ['toLeft', 'toRight'].map(id => !p.$(id).hidden).join();
+    const at = async (x, want, name) => { s.scrollTo(x, 0); await sleep(150); if (on() !== want) faults.push(`${name}: ${on()}`); };
+    await at(0, `false,${room > 16}`, 'at the start'); if (room > 60) await at(room / 2, 'true,true', 'in the middle'); await at(room, `${room > 16},false`, 'at the end');
+    if (room > 16) { s.scrollTo(0, 0); await sleep(150); const a = rect(p.$('toRight')); if (d.elementFromPoint(a.right - 12, a.top + 22).closest('.arrow') !== p.$('toRight') || Math.abs(a.right - w.innerWidth) > 1 && a.right > w.innerWidth) faults.push('the arrow is not on top at the edge'); p.$('toRight').click(); await sleep(900); if (s.scrollLeft < Math.min(room, 100) - 1) faults.push('a tap does not move the filters'); }
+    if (d.documentElement.scrollWidth > w.innerWidth) faults.push('the page is wider than the screen');
+    line(!faults.length && !p.errors.length, `the filter arrows at ${width} px, ${Math.round(room)} px out of view${faults.length || p.errors.length ? `: ${[...faults, ...p.errors].join('; ')}` : ''}`);
+  }
+  { // new data while the visitor is further down. The change is made in this page's memory only.
+    const p = await open(390, 844), { w } = p, real = w.fetch.bind(w);
+    w.scrollTo(0, 6000); await frame(w); await sleep(100);
+    const mid = () => { const r = p.rows().find(l => rect(l).bottom > 400); return `${r.dataset.id} ${Math.round(rect(r).top)}`; }, before = [w.scrollY, mid()];
+    let next = false;
+    w.fetch = async (u, o) => { const res = await real(u, o); if (!next || !/latest|table/.test(u)) return res; const j = await res.json(); if (j.files) j.version += 'x'; if (j.rows) [j.rows[2].days, j.rows[3].days] = [j.rows[3].days, j.rows[2].days]; return new w.Response(JSON.stringify(j)); };
+    next = true; p.d.dispatchEvent(new w.Event('visibilitychange')); await sleep(2500);
+    line(w.scrollY === before[0] && mid() === before[1], `new data leaves the view where it was: ${before.join(', ')} and then ${w.scrollY}, ${mid()}`);
+  }
+}
+async function scrolling() {
+  for (const hash of ['#powday', '#bluebird', '#groomerday']) { // drawing time for each frame of a steady scroll
+    const p = await open(390, 844, hash), { w } = p;
+    for (const step of [20, 60, 150]) {
+      const cost = []; w.scrollTo(0, 0); await sleep(200);
+      for (let i = 0; i < 240; i++) { await frame(w); const t = w.performance.now(); w.scrollBy(0, step); w.dispatchEvent(new w.Event('scroll')); p.$('rows').offsetHeight; cost.push(w.performance.now() - t); }
+      const s = [...cost].sort((a, b) => a - b), q = x => s[Math.floor(x * (s.length - 1))].toFixed(1), slow = cost.filter(c => c * 4 > 16.7).length;
+      line(null, `scroll ${hash.slice(1)} ${step * 60} px a second: per frame half ${q(.5)}, 95% ${q(.95)}, worst ${q(1)} ms; at a quarter of the speed ${slow} of ${cost.length} frames take over 16.7 ms`);
+    }
+  }
+}
+setTimeout(() => run().catch(e => { out.textContent += `STOPPED ${e.stack}`; }), 6000);
+</script>

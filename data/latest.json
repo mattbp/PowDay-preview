@@ -1,0 +1,16 @@
+{
+ "version": "20270102T1947Z",
+ "files": {
+  "table": "table.20270102T1947Z.json",
+  "resorts": "resorts.json",
+  "drive": "drive/issaquah-wa.json",
+  "reports": {}
+ },
+ "units": {
+  "snow": "in",
+  "temp": "F",
+  "wind": "mph",
+  "rain": "in",
+  "height": "ft"
+ }
+}

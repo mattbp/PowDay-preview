@@ -1,0 +1,16 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Icon check</title>
+<style>body{font:12px sans-serif;margin:8px}div.i{display:inline-block;width:150px;height:62px;overflow:hidden;vertical-align:top}.t{display:inline-block;background:#f1f5f8;padding:4px;border-radius:6px}img{width:34px;height:34px;vertical-align:top}</style>
+<div id="g"></div>
+<script>
+(async () => {
+  const rows = (await (await fetch('../data/resorts.json')).json()).resorts.filter(r => !r.logo);
+  for (const r of rows) {
+    const d = document.createElement('div'); d.className = 'i'; document.getElementById('g').append(d);
+    const say = t => d.append(document.createElement('br'), `${r.id.slice(0, 22)} ${t}`);
+    if (!r.report) { say('no page'); continue; }
+    const host = new URL(r.report).hostname; if (/facebook|instagram|(^|\.)x\.com|twitter/.test(host)) { say('social'); continue; }
+    const i = new Image(), t = document.createElement('span'); t.className = 't'; t.append(i); d.append(t);
+    i.onload = () => say(i.naturalWidth); i.onerror = () => say('failed'); i.src = `https://www.google.com/s2/favicons?domain=${host}&sz=64`;
+  }
+})();
+</script>

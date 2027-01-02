@@ -1,0 +1,4 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Speed</title><style>body{margin:0;font:13px monospace}iframe{border:0;width:390px;height:844px}pre{white-space:pre-wrap}</style><pre id="o"></pre><script>
+addEventListener('message',e=>{o.textContent+=JSON.stringify(e.data,null,1).replace(/\n\s*/g,' ')+'\n\n';if(e.data.page==='plain')add('held.html?zip=98027&v='+Date.now()+'#powday');else o.textContent+='DONE'});
+const add=u=>{document.querySelector('iframe')?.remove();const f=document.createElement('iframe');f.src=u;document.body.append(f)};
+add('plain.html?zip=98027&v='+Date.now()+'#powday')</script>
